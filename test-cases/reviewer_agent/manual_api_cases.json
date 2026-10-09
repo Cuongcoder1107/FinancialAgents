@@ -1,0 +1,257 @@
+[
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "answer": {
+      "status": "calculated",
+      "metric": "ROE",
+      "result": 10.0,
+      "unit": "%",
+      "tool_name": "calculate_roe",
+      "arguments": {
+        "net_income": 120,
+        "beginning_equity": 1000,
+        "ending_equity": 1400
+      },
+      "citations": [
+        {
+          "argument_name": "net_income",
+          "evidence_id": "ev_roe",
+          "quote": "Lợi nhuận sau thuế năm 2024 là 120 tỷ đồng"
+        },
+        {
+          "argument_name": "beginning_equity",
+          "evidence_id": "ev_roe",
+          "quote": "Vốn chủ sở hữu đầu năm là 1.000 tỷ đồng"
+        },
+        {
+          "argument_name": "ending_equity",
+          "evidence_id": "ev_roe",
+          "quote": "Vốn chủ sở hữu cuối năm là 1.400 tỷ đồng"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_roe",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 120 tỷ đồng. Vốn chủ sở hữu đầu năm là 1.000 tỷ đồng. Vốn chủ sở hữu cuối năm là 1.400 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_roe",
+      "result": 10.0
+    }
+  },
+  {
+    "question": "Tính hệ số thanh toán hiện hành của AAA năm 2024.",
+    "answer": {
+      "status": "calculated",
+      "metric": "current ratio",
+      "result": 2.0,
+      "unit": "lần",
+      "tool_name": "calculate_current_ratio",
+      "arguments": {
+        "current_assets": 2500,
+        "current_liabilities": 1250
+      },
+      "citations": [
+        {
+          "argument_name": "current_assets",
+          "evidence_id": "ev_cr",
+          "quote": "tài sản ngắn hạn là 2.500 tỷ đồng"
+        },
+        {
+          "argument_name": "current_liabilities",
+          "evidence_id": "ev_cr",
+          "quote": "Nợ ngắn hạn là 1.250 tỷ đồng"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_cr",
+        "raw_text": "Tài sản ngắn hạn là 2.500 tỷ đồng. Nợ ngắn hạn là 1.250 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_current_ratio",
+      "result": 2.0
+    }
+  },
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "answer": {
+      "status": "calculated",
+      "metric": "ROE",
+      "result": 4.0,
+      "unit": "%",
+      "tool_name": "calculate_roa",
+      "arguments": {
+        "net_income": 120,
+        "beginning_total_assets": 2000,
+        "ending_total_assets": 4000
+      },
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_roe",
+        "raw_text": "Lợi nhuận sau thuế là 120 tỷ đồng. Vốn chủ sở hữu đầu năm là 1.000 tỷ đồng. Vốn chủ sở hữu cuối năm là 1.400 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_roa",
+      "result": 4.0
+    }
+  },
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "answer": {
+      "status": "needs_data",
+      "missing_fields": [
+        "vốn chủ sở hữu đầu năm",
+        "vốn chủ sở hữu cuối năm"
+      ],
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_profit",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 120 tỷ đồng."
+      }
+    ],
+    "tool_trace": null
+  },
+  {
+    "question": "Tính biên lợi nhuận ròng của AAA năm 2024.",
+    "answer": {
+      "status": "calculated",
+      "metric": "net margin",
+      "result": 0.06,
+      "unit": "lần",
+      "tool_name": "calculate_net_margin",
+      "arguments": {
+        "net_income": 180,
+        "net_revenue": 3000
+      },
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_nm",
+        "raw_text": "Lợi nhuận sau thuế là 180 tỷ đồng. Doanh thu thuần là 3.000 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_net_margin",
+      "result": 6.0
+    }
+  },
+  {
+    "question": "Tính tỷ suất nợ trên tổng tài sản của AAA.",
+    "answer": {
+      "status": "calculated",
+      "metric": "debt to asset",
+      "result": 50.0,
+      "unit": "%",
+      "tool_name": "calculate_debt_to_asset_ratio",
+      "arguments": {
+        "total_liabilities": 3000,
+        "total_assets": 7500
+      },
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_da",
+        "raw_text": "Tổng nợ phải trả là 3.000 tỷ đồng. Tổng tài sản là 7.500 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_debt_to_asset_ratio",
+      "result": 40.0
+    }
+  },
+  {
+    "question": "Tính ROE của AAA năm 2024 báo cáo hợp nhất.",
+    "answer": {
+      "status": "calculated",
+      "metric": "ROE",
+      "result": 10.0,
+      "unit": "%",
+      "citations": [
+        {
+          "argument_name": "net_income",
+          "evidence_id": "ev_scope",
+          "quote": "báo cáo riêng lẻ"
+        }
+      ]
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_scope",
+        "report_type": "riêng lẻ",
+        "raw_text": "Số liệu trong báo cáo tài chính riêng lẻ năm 2024."
+      }
+    ],
+    "tool_trace": null
+  },
+  {
+    "question": "Doanh thu AAA năm 2024 là bao nhiêu?",
+    "answer": {
+      "status": "answered",
+      "final_answer": "Doanh thu AAA năm 2024 là 9.999 tỷ đồng.",
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_rev",
+        "raw_text": "Doanh thu thuần năm 2024 là 3.000 tỷ đồng."
+      }
+    ],
+    "tool_trace": null
+  },
+  {
+    "question": "Tính hệ số thanh toán hiện hành của AAA năm 2024.",
+    "answer": {
+      "status": "calculated",
+      "metric": "current ratio",
+      "result": 2.0,
+      "unit": "lần",
+      "tool_name": "calculate_current_ratio",
+      "arguments": {
+        "current_assets": 2500,
+        "current_liabilities": 1250
+      },
+      "citations": []
+    },
+    "evidence": [
+      {
+        "evidence_id": "ev_cr",
+        "raw_text": "Tài sản ngắn hạn là 2.500 tỷ đồng. Nợ ngắn hạn là 1.250 tỷ đồng."
+      }
+    ],
+    "tool_trace": {
+      "tool_name": "calculate_current_ratio",
+      "result": 2.0
+    },
+    "prior_findings": [
+      {
+        "category": "missing_evidence",
+        "severity": "blocking",
+        "description": "Thiếu nợ ngắn hạn",
+        "evidence_ids": [],
+        "action": "query_more"
+      }
+    ]
+  },
+  {
+    "question": "So sánh hiệu quả của công ty này năm nay.",
+    "answer": {
+      "status": "unsupported",
+      "explanation": "Câu hỏi thiếu công ty, năm và chỉ tiêu cần so sánh.",
+      "citations": []
+    },
+    "evidence": [],
+    "tool_trace": null
+  }
+]

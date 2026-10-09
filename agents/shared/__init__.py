@@ -1,0 +1,1 @@
+"""Shared clients, schemas, and infrastructure for all agents."""

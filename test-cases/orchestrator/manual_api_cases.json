@@ -1,0 +1,74 @@
+[
+  {
+    "question": "Doanh thu thuần của AAA năm 2024 là bao nhiêu?",
+    "top_k": 5,
+    "vector_weight": 0.5,
+    "keyword_weight": 0.5,
+    "thread_id": "manual-workflow-001",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "top_k": 5,
+    "thread_id": "manual-workflow-002",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Tính hệ số thanh toán hiện hành của AAA năm 2024.",
+    "top_k": 5,
+    "thread_id": "manual-workflow-003",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "So sánh doanh thu của công ty AAA và công ty A32 trong năm 2025.",
+    "top_k": 5,
+    "thread_id": "manual-workflow-004",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Lợi nhuận sau thuế của ACB trong quý 2 năm 2025 là bao nhiêu?",
+    "top_k": 5,
+    "thread_id": "manual-workflow-005",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Tổng tài sản của ACB năm 2024 trong báo cáo riêng lẻ là bao nhiêu?",
+    "top_k": 5,
+    "thread_id": "manual-workflow-006",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Thuyết minh hàng tồn kho của AAA năm 2024 nói gì?",
+    "top_k": 5,
+    "thread_id": "manual-workflow-007",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Tính tỷ suất nợ trên tổng tài sản của AAA năm 2024.",
+    "top_k": 5,
+    "thread_id": "manual-workflow-008",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Xin chào, bạn có thể giúp gì?",
+    "top_k": 5,
+    "thread_id": "manual-workflow-009",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  },
+  {
+    "question": "Tính tỷ lệ tăng trưởng doanh thu thuần của AAA năm 2024 so với năm 2023.",
+    "top_k": 5,
+    "thread_id": "manual-workflow-010",
+    "max_retrieval_rounds": 3,
+    "max_review_rounds": 2
+  }
+]

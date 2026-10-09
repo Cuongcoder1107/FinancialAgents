@@ -1,0 +1,95 @@
+[
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_roe_aaa_2024",
+        "company_code": "AAA",
+        "report_year": 2024,
+        "reporting_period": "cả năm",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 120 tỷ đồng. Vốn chủ sở hữu đầu năm là 1.000 tỷ đồng. Vốn chủ sở hữu cuối năm là 1.400 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính ROA của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_roa_aaa_2024",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 200 tỷ đồng. Tổng tài sản đầu năm là 4.000 tỷ đồng. Tổng tài sản cuối năm là 6.000 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính hệ số thanh toán hiện hành của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_current_ratio",
+        "raw_text": "Tại ngày 31/12/2024, tài sản ngắn hạn là 2.500 tỷ đồng. Nợ ngắn hạn là 1.250 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính hệ số thanh toán nhanh của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_quick_ratio",
+        "raw_text": "Tài sản ngắn hạn là 3.000 tỷ đồng. Hàng tồn kho là 800 tỷ đồng. Nợ ngắn hạn là 1.100 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính hệ số thanh toán tiền mặt của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_cash_ratio",
+        "raw_text": "Tiền và các khoản tương đương tiền là 600 tỷ đồng. Nợ ngắn hạn là 1.200 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính tỷ suất nợ trên tổng tài sản của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_debt_asset",
+        "raw_text": "Tổng nợ phải trả là 3.000 tỷ đồng. Tổng tài sản là 7.500 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính tỷ số nợ trên vốn chủ sở hữu của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_debt_equity",
+        "raw_text": "Tổng nợ phải trả là 2.400 tỷ đồng. Vốn chủ sở hữu là 1.200 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính biên lợi nhuận gộp của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_gross_margin",
+        "raw_text": "Lợi nhuận gộp năm 2024 là 450 tỷ đồng. Doanh thu thuần năm 2024 là 3.000 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính biên lợi nhuận ròng của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_net_margin",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 180 tỷ đồng. Doanh thu thuần năm 2024 là 3.000 tỷ đồng."
+      }
+    ]
+  },
+  {
+    "question": "Tính ROE của AAA năm 2024.",
+    "evidence": [
+      {
+        "evidence_id": "ev_missing_equity",
+        "raw_text": "Lợi nhuận sau thuế năm 2024 là 120 tỷ đồng."
+      }
+    ]
+  }
+]
