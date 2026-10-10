@@ -74,7 +74,6 @@ Orchestrator dùng `ArtifactRepository` trong `Test/storage/repositories.py` đ�
 - `sessions`
 - `agent_runs`
 - `evidence`
-- `retrieval_hits`
 - `calculations`
 - `calculation_evidence`
 - `reviews`

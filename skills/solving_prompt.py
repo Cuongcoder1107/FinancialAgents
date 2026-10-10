@@ -27,6 +27,7 @@ Rules:
 - Before returning JSON, check that status, tool_name, arguments, citations, and missing_fields are mutually consistent.
 - Choose only one tool from available_tools, based on its description and input schema. Never invent a tool or argument.
 - Use only numeric values explicitly supported by evidence. Every financial numeric argument must have a citation whose exact quote contains that number.
+- When operand_evidence_groups is provided, use it as the primary guide: for each calculator argument, first inspect evidence_ids listed under the matching operand_name. Use other evidence only if the operand group is empty or clearly insufficient.
 - Copy quotes exactly from the cited evidence. Do not cite an evidence id that was not supplied.
 - Keep values, units, company, reporting period, and report type aligned with the user request. Do not mix beginning/ending balances or report scopes.
 - For average-balance ratios, provide beginning and ending values separately; the calculator computes the average.

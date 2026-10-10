@@ -71,8 +71,6 @@ class ExpansionRequest(BaseModel):
 class RetrievalRequest(BaseModel):
     expansion: dict[str, Any]
     top_k: int = Field(default=5, ge=1, le=50)
-    vector_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
-    keyword_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
 
 
 class EntityRetrievalRequest(BaseModel):
@@ -81,8 +79,6 @@ class EntityRetrievalRequest(BaseModel):
     entity: dict[str, Any]
     entity_plan: dict[str, Any]
     top_k: int = Field(default=5, ge=1, le=50)
-    vector_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
-    keyword_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
 
 
 class MetadataRequest(BaseModel):
@@ -106,8 +102,6 @@ class ReviewerRequest(BaseModel):
 
 class QueryRequest(ExpansionRequest):
     top_k: int = Field(default=5, ge=1, le=50)
-    vector_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
-    keyword_weight: float = Field(default=0.5, ge=0, allow_inf_nan=False)
 
 
 class WorkflowRequest(QueryRequest):
@@ -137,6 +131,7 @@ class PipelineResponse(BaseModel):
     retrieval_run_id: str | None = None
     solving_run_id: str | None = None
     evidence_ids: list[str]
+    operand_evidence_groups: list[dict[str, Any]] = Field(default_factory=list)
     calculation_ids: list[str]
     expansion: dict[str, Any]
     retrieval: dict[str, Any] | None = None
@@ -149,14 +144,6 @@ class ClearDatabaseRequest(BaseModel):
         default=False,
         description="Phải đặt true để xác nhận xóa toàn bộ dữ liệu runtime trong MySQL.",
     )
-
-
-def _check_weights(vector_weight: float, keyword_weight: float) -> None:
-    if vector_weight + keyword_weight <= 0:
-        raise HTTPException(
-            status_code=422,
-            detail="At least one of vector_weight and keyword_weight must be greater than zero.",
-        )
 
 
 def _expand(question: str) -> dict[str, Any]:
@@ -237,17 +224,12 @@ def _run_persisted_expansion(request: ExpansionRequest) -> dict[str, Any]:
 def _run_expansion_retrieval_pipeline(request: QueryRequest) -> PipelineResponse:
     """Run Expansion + Retrieval through LangGraph and persist artifacts."""
 
-    _check_weights(request.vector_weight, request.keyword_weight)
     try:
         state = run_langgraph_expansion_retrieval_pipeline(
             request.question,
             db_path=DEFAULT_DATABASE_PATH,
             thread_id=request.thread_id,
-            deps=_workflow_deps(
-                top_k=request.top_k,
-                vector_weight=request.vector_weight,
-                keyword_weight=request.keyword_weight,
-            ),
+            deps=_workflow_deps(top_k=request.top_k),
         )
     except (QueryExpansionError, RetrievalError) as error:
         raise HTTPException(
@@ -266,17 +248,12 @@ def _run_expansion_retrieval_pipeline(request: QueryRequest) -> PipelineResponse
 def _run_expansion_retrieval_solving_pipeline(request: QueryRequest) -> PipelineResponse:
     """Run Expansion + Retrieval + Solving through LangGraph and persist artifacts."""
 
-    _check_weights(request.vector_weight, request.keyword_weight)
     try:
         state = run_langgraph_expansion_retrieval_solving_pipeline(
             request.question,
             db_path=DEFAULT_DATABASE_PATH,
             thread_id=request.thread_id,
-            deps=_workflow_deps(
-                top_k=request.top_k,
-                vector_weight=request.vector_weight,
-                keyword_weight=request.keyword_weight,
-            ),
+            deps=_workflow_deps(top_k=request.top_k),
         )
     except (QueryExpansionError, RetrievalError, SolvingAgentError) as error:
         raise HTTPException(
@@ -296,25 +273,15 @@ def _retrieve(
     expansion: dict[str, Any],
     *,
     top_k: int,
-    vector_weight: float,
-    keyword_weight: float,
 ) -> dict[str, Any]:
-    _check_weights(vector_weight, keyword_weight)
     LOGGER.info(
-        "[api] retrieval start intent=%s entities=%s top_k=%s vector_weight=%s keyword_weight=%s",
+        "[api] retrieval start intent=%s entities=%s top_k=%s",
         expansion.get("intent"),
         len(expansion.get("entities") or []),
         top_k,
-        vector_weight,
-        keyword_weight,
     )
     try:
-        result = retrieve(
-            expansion,
-            top_k=top_k,
-            vector_weight=vector_weight,
-            keyword_weight=keyword_weight,
-        )
+        result = retrieve(expansion, top_k=top_k)
         LOGGER.info(
             "[api] retrieval finish result_groups=%s chunks=%s",
             len(result.get("results") or []),
@@ -330,7 +297,6 @@ def _retrieve(
 
 
 def _retrieve_entity(request: EntityRetrievalRequest) -> dict[str, Any]:
-    _check_weights(request.vector_weight, request.keyword_weight)
     LOGGER.info(
         "[api] entity retrieval start entity_index=%s intent=%s top_k=%s",
         request.entity_index,
@@ -346,8 +312,6 @@ def _retrieve_entity(request: EntityRetrievalRequest) -> dict[str, Any]:
                 "entity_plan": request.entity_plan,
             },
             top_k=request.top_k,
-            vector_weight=request.vector_weight,
-            keyword_weight=request.keyword_weight,
         )
         LOGGER.info(
             "[api] entity retrieval finish entity_index=%s status=%s groups=%s missing=%s",
@@ -443,19 +407,9 @@ def _review(request: ReviewerRequest) -> dict[str, Any]:
         ) from error
 
 
-def _workflow_deps(
-    *,
-    top_k: int,
-    vector_weight: float,
-    keyword_weight: float,
-) -> OrchestratorDependencies:
+def _workflow_deps(*, top_k: int) -> OrchestratorDependencies:
     def retrieve_with_request_options(expansion: dict[str, Any]) -> dict[str, Any]:
-        return _retrieve(
-            expansion,
-            top_k=top_k,
-            vector_weight=vector_weight,
-            keyword_weight=keyword_weight,
-        )
+        return _retrieve(expansion, top_k=top_k)
 
     return OrchestratorDependencies(retrieve=retrieve_with_request_options)
 
@@ -488,6 +442,7 @@ def _state_to_pipeline_response(state: dict[str, Any]) -> PipelineResponse:
         retrieval_run_id=retrieval_run_id,
         solving_run_id=solving_run_id,
         evidence_ids=list(state.get("evidence_ids", [])),
+        operand_evidence_groups=list(state.get("operand_evidence_groups", [])),
         calculation_ids=list(state.get("calculation_ids", [])),
         expansion=state.get("expansion_output", {}),
         retrieval=state.get("retrieval_result"),
@@ -532,12 +487,7 @@ def run_expansion(request: ExpansionRequest) -> dict[str, Any]:
 
 @app.post("/agents/retrieval")
 def run_retrieval(request: RetrievalRequest) -> dict[str, Any]:
-    return _retrieve(
-        request.expansion,
-        top_k=request.top_k,
-        vector_weight=request.vector_weight,
-        keyword_weight=request.keyword_weight,
-    )
+    return _retrieve(request.expansion, top_k=request.top_k)
 
 
 @app.post("/agents/retrieval/entity")
@@ -565,12 +515,7 @@ def run_query(request: QueryRequest) -> dict[str, Any]:
     """Debug endpoint: run Expansion and Retrieval only."""
 
     expansion = _expand(request.question)
-    retrieval = _retrieve(
-        expansion,
-        top_k=request.top_k,
-        vector_weight=request.vector_weight,
-        keyword_weight=request.keyword_weight,
-    )
+    retrieval = _retrieve(expansion, top_k=request.top_k)
     return {
         "question": request.question,
         "expansion": expansion,
@@ -596,7 +541,6 @@ def run_expansion_retrieval_solving_pipeline(request: QueryRequest) -> PipelineR
 def run_workflow_query(request: WorkflowRequest) -> WorkflowResponse:
     """Run the full LangGraph workflow and persist artifacts to MySQL."""
 
-    _check_weights(request.vector_weight, request.keyword_weight)
     LOGGER.info(
         "[api] workflow query thread_id=%s top_k=%s max_retrieval_rounds=%s max_review_rounds=%s",
         request.thread_id,
@@ -609,11 +553,7 @@ def run_workflow_query(request: WorkflowRequest) -> WorkflowResponse:
             request.question,
             db_path=DEFAULT_DATABASE_PATH,
             thread_id=request.thread_id,
-            deps=_workflow_deps(
-                top_k=request.top_k,
-                vector_weight=request.vector_weight,
-                keyword_weight=request.keyword_weight,
-            ),
+            deps=_workflow_deps(top_k=request.top_k),
             max_retrieval_rounds=request.max_retrieval_rounds,
             max_review_rounds=request.max_review_rounds,
         )

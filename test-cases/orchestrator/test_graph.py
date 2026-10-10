@@ -62,7 +62,6 @@ class OrchestratorGraphTests(unittest.TestCase):
                                 "table_unit": "tỷ đồng",
                                 "page_start": 10,
                                 "page_end": 10,
-                                "rrf_score": 0.02,
                             }
                         ],
                     }

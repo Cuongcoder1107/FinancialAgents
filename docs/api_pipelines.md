@@ -34,9 +34,7 @@ Request body:
 ```json
 {
   "question": "So sánh ROE của AAA và ACB năm 2024 trong báo cáo tài chính hợp nhất",
-  "top_k": 5,
-  "vector_weight": 0.5,
-  "keyword_weight": 0.5
+  "top_k": 5
 }
 ```
 
@@ -46,7 +44,6 @@ Artifact được lưu:
 - `agent_runs` cho Expansion và Retrieval
 - `expansion_outputs` với `output_type=entity` và `output_type=plan`
 - `evidence`
-- `retrieval_hits`
 
 Response chính:
 
@@ -98,9 +95,7 @@ Request body:
 ```json
 {
   "question": "Tính ROE của AAA năm 2024 trong báo cáo tài chính hợp nhất",
-  "top_k": 5,
-  "vector_weight": 0.5,
-  "keyword_weight": 0.5
+  "top_k": 5
 }
 ```
 
@@ -110,7 +105,6 @@ Artifact được lưu:
 - `agent_runs` cho Expansion, Retrieval và Solving
 - `expansion_outputs` với `output_type=entity` và `output_type=plan`
 - `evidence`
-- `retrieval_hits`
 - `calculations` nếu Solving trả về `calculated`, `needs_data`, `error` hoặc `unsupported`
 - `calculation_evidence` nếu output Solving có citation hợp lệ
 

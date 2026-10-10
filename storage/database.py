@@ -140,30 +140,6 @@ SCHEMA_SQL = [
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
     """,
     """
-    CREATE TABLE IF NOT EXISTS retrieval_hits (
-        hit_id VARCHAR(80) PRIMARY KEY,
-        session_id VARCHAR(80) NOT NULL,
-        retrieval_run_id VARCHAR(80) NOT NULL,
-        evidence_id VARCHAR(80) NOT NULL,
-        entity_json JSON NOT NULL,
-        vector_score DOUBLE,
-        vector_rank INT,
-        keyword_score INT NOT NULL DEFAULT 0,
-        keyword_rank INT,
-        rrf_score DOUBLE NOT NULL,
-        created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-        CONSTRAINT fk_retrieval_hits_session
-            FOREIGN KEY (session_id) REFERENCES sessions(session_id)
-            ON DELETE CASCADE,
-        CONSTRAINT fk_retrieval_hits_run
-            FOREIGN KEY (retrieval_run_id) REFERENCES agent_runs(run_id)
-            ON DELETE CASCADE,
-        CONSTRAINT fk_retrieval_hits_evidence
-            FOREIGN KEY (evidence_id) REFERENCES evidence(evidence_id)
-            ON DELETE CASCADE
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
-    """,
-    """
     CREATE TABLE IF NOT EXISTS calculations (
         calculation_id VARCHAR(80) PRIMARY KEY,
         session_id VARCHAR(80) NOT NULL,
@@ -280,7 +256,6 @@ INDEX_SQL = [
     "CREATE INDEX idx_expansion_outputs_run_type ON expansion_outputs(agent_run_id, output_type)",
     "CREATE INDEX idx_evidence_session_run ON evidence(session_id, retrieval_run_id)",
     "CREATE INDEX idx_evidence_session_chunk ON evidence(session_id, chunk_id)",
-    "CREATE INDEX idx_retrieval_hits_session_run_score ON retrieval_hits(session_id, retrieval_run_id, rrf_score DESC)",
     "CREATE INDEX idx_calculations_session_metric_created ON calculations(session_id, metric, created_at)",
     "CREATE INDEX idx_tool_calls_session_run ON tool_calls(session_id, run_id)",
     "CREATE INDEX idx_reviews_session_verdict_created ON reviews(session_id, verdict, created_at)",
@@ -334,7 +309,6 @@ REQUIRED_TABLES = {
     "agent_runs",
     "expansion_outputs",
     "evidence",
-    "retrieval_hits",
     "calculations",
     "calculation_evidence",
     "tool_calls",

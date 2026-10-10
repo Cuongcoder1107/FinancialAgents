@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+import inspect
 import logging
 from dataclasses import dataclass
 from pathlib import Path
@@ -56,6 +57,46 @@ def _repo(state: OrchestratorState) -> tuple[Any, ArtifactRepository]:
 
 def _append_agent_run(state: OrchestratorState, run_id: str) -> list[str]:
     return [*_state_list(state, "agent_run_ids"), run_id]
+
+
+def _solve_with_optional_operand_groups(
+    solver: Callable[..., dict[str, Any]],
+    question: str,
+    evidence: list[dict[str, Any]],
+    operand_evidence_groups: list[dict[str, Any]],
+) -> dict[str, Any]:
+    try:
+        signature = inspect.signature(solver)
+    except (TypeError, ValueError):
+        return solver(question, evidence, operand_evidence_groups=operand_evidence_groups)
+    if "operand_evidence_groups" in signature.parameters:
+        return solver(question, evidence, operand_evidence_groups=operand_evidence_groups)
+    return solver(question, evidence)
+
+
+def _operand_evidence_groups(retrieval_result: dict[str, Any]) -> list[dict[str, Any]]:
+    groups: list[dict[str, Any]] = []
+    for result in retrieval_result.get("results") or []:
+        if not isinstance(result, dict):
+            continue
+        entity_index = result.get("entity_index")
+        for group in result.get("evidence_groups") or []:
+            if not isinstance(group, dict) or group.get("purpose") != "operand":
+                continue
+            evidence_ids = [
+                evidence_id
+                for evidence_id in group.get("evidence_ids") or []
+                if isinstance(evidence_id, str) and evidence_id.strip()
+            ]
+            groups.append(
+                {
+                    "entity_index": entity_index,
+                    "operand_name": group.get("operand_name"),
+                    "query": group.get("query") or {},
+                    "evidence_ids": evidence_ids,
+                }
+            )
+    return groups
 
 
 def _record_failed_run(
@@ -116,6 +157,7 @@ def _initialize_node(state: OrchestratorState) -> OrchestratorState:
             "max_review_rounds": state.get("max_review_rounds", 2),
             "agent_run_ids": _state_list(state, "agent_run_ids"),
             "evidence_ids": _state_list(state, "evidence_ids"),
+            "operand_evidence_groups": _state_list(state, "operand_evidence_groups"),
             "calculation_ids": _state_list(state, "calculation_ids"),
             "review_ids": _state_list(state, "review_ids"),
         }
@@ -203,19 +245,22 @@ def _retrieve_node_factory(deps: OrchestratorDependencies) -> Callable[[Orchestr
                 retrieval_run_id=run_id,
                 retrieval_result=retrieval_result,
             )
+            operand_groups = _operand_evidence_groups(retrieval_result)
             repo.finish_agent_run(run_id, status="completed", output_payload=retrieval_result)
             LOGGER.info(
-                "[orchestrator] exit node=retrieve session_id=%s run_id=%s evidence_saved=%s result_groups=%s",
+                "[orchestrator] exit node=retrieve session_id=%s run_id=%s evidence_saved=%s result_groups=%s operand_groups=%s",
                 state["session_id"],
                 run_id,
                 len(evidence_ids),
                 len(retrieval_result.get("results") or []),
+                len(operand_groups),
             )
             return {
                 "current_node": RETRIEVE,
                 "retrieval_round": retrieval_round,
                 "retrieval_result": retrieval_result,
                 "evidence_ids": [*_state_list(state, "evidence_ids"), *evidence_ids],
+                "operand_evidence_groups": [*_state_list(state, "operand_evidence_groups"), *operand_groups],
                 "agent_run_ids": _append_agent_run(state, run_id),
             }
         except Exception as error:
@@ -244,7 +289,11 @@ def _solve_node_factory(deps: OrchestratorDependencies) -> Callable[[Orchestrato
         run_id = repo.create_agent_run(
             session_id=state["session_id"],
             agent_name="solving",
-            input_payload={"question": state["user_question"], "evidence_ids": state.get("evidence_ids", [])},
+            input_payload={
+                "question": state["user_question"],
+                "evidence_ids": state.get("evidence_ids", []),
+                "operand_evidence_groups": state.get("operand_evidence_groups", []),
+            },
             round_no=solve_attempt,
         )
         LOGGER.info(
@@ -254,7 +303,12 @@ def _solve_node_factory(deps: OrchestratorDependencies) -> Callable[[Orchestrato
             len(evidence),
         )
         try:
-            solving_output = deps.solve_financial_question(state["user_question"], evidence)
+            solving_output = _solve_with_optional_operand_groups(
+                deps.solve_financial_question,
+                state["user_question"],
+                evidence,
+                state.get("operand_evidence_groups", []),
+            )
             calculation_ids = _state_list(state, "calculation_ids")
             if solving_output.get("status") in {"calculated", "needs_data", "error", "unsupported"}:
                 calculation_id = repo.save_calculation(

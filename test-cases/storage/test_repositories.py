@@ -66,11 +66,6 @@ class ArtifactRepositoryTests(unittest.TestCase):
                             "table_unit": "tỷ đồng",
                             "page_start": 10,
                             "page_end": 10,
-                            "vector_score": 0.9,
-                            "vector_rank": 1,
-                            "keyword_score": 1,
-                            "keyword_rank": 1,
-                            "rrf_score": 0.02,
                         }
                     ],
                 }

@@ -75,29 +75,40 @@ sẽ tạo retrieval plan ưu tiên `table`.
 
 ## Áp Dụng Trong Retrieval
 
-Retrieval cũng áp dụng policy như lớp bảo vệ thứ hai.
+Retrieval cũng áp dụng policy như lớp bảo vệ thứ hai khi chọn chunk từ outline.
 
-Nếu Expansion output cũ không có `required_chunk_type`, Retrieval vẫn tự infer trước khi query Neo4j.
+Nếu Expansion output cũ không có `required_chunk_type`, Retrieval vẫn tự infer trước khi chọn chunk.
 
-Neo4j query dùng filter:
+Outline selector hiện nhận tree gọn chỉ gồm section và table metadata:
 
 ```cypher
-WHERE ($required_chunk_type IS NULL OR chunk.type = $required_chunk_type)
+{
+  "sections": [
+    {
+      "id": "section-id",
+      "title": "Tên section",
+      "tables": [
+        {
+          "id": "table-source-chunk-id",
+          "table_description": "Mô tả bảng",
+          "type": "table"
+        }
+      ]
+    }
+  ]
+}
 ```
 
-Vì vậy:
+Vì vậy, với flow hiện tại, outline routing ưu tiên chọn bảng. Full content, unit và page range chỉ được lấy sau khi đã chọn `table.id`.
 
-- `required_chunk_type = "table"`: chỉ lấy bảng.
-- `required_chunk_type = "text"`: chỉ lấy text.
-- `required_chunk_type = null`: lấy cả text và table.
+## Outline Retrieval
 
-## Fallback Tương Lai
-
-Base hiện tại là table-first. Sau này có thể nâng cấp thành:
+Table-first là bộ lọc loại chunk, còn outline là chiến lược chọn chunk. Retrieval hiện dùng outline cho cả câu hỏi search và calculate:
 
 ```text
-query table
--> nếu không có evidence đủ tốt
--> fallback text + table
--> ghi rõ fallback trong retrieval debug
+query outline theo metadata tài liệu
+-> chọn table phù hợp với plan
+-> tải full table chunk
 ```
+
+Nếu outline không tìm được chunk phù hợp, Retrieval trả `needs_evidence`; hiện không có vector/keyword fallback.

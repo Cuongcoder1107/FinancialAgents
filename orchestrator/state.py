@@ -30,6 +30,7 @@ class OrchestratorState(TypedDict, total=False):
 
     agent_run_ids: list[str]
     evidence_ids: list[str]
+    operand_evidence_groups: list[dict[str, Any]]
     calculation_ids: list[str]
     review_ids: list[str]
     missing_fields: list[str]

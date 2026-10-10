@@ -10,8 +10,9 @@ Luồng mới ưu tiên xử lý theo từng entity:
 entity + entity_plan
 -> tạo retrieval task
 -> nếu calculate: tạo task theo từng operand trong formula_plan
--> query chunk theo metadata entity
--> rank từng evidence group
+-> lấy outline section/chunk theo metadata entity
+-> chọn chunk từ outline theo query, keywords và required_chunk_type
+-> tải nội dung đầy đủ của các chunk được chọn
 -> trả evidence_groups và missing_operands
 ```
 
@@ -21,7 +22,7 @@ entity + entity_plan
 
 - `Test/agents/retrieval/agent.py`
 - `Test/agents/retrieval/schema.py`
-- `Test/skills/retrieval_ranking_policy.py`
+- `Test/skills/financial_chunk_policy.py`
 - `Test/tools/chunk_retrieval.py`
 
 ## API Python Mới
@@ -35,8 +36,6 @@ retrieve_entity_plan(
         "entity_plan": {...}
     },
     top_k=5,
-    vector_weight=0.5,
-    keyword_weight=0.5,
 ) -> dict
 ```
 
@@ -56,7 +55,7 @@ Sau đó tạo một evidence group cho từng operand.
 retrieve(expansion_output, top_k=5, ...)
 ```
 
-Output vẫn có `results[].chunks` để `ArtifactRepository.save_retrieval_result()` hiện tại tiếp tục lưu được `evidence` và `retrieval_hits`.
+Output vẫn có `results[].chunks` để `ArtifactRepository.save_retrieval_result()` hiện tại tiếp tục lưu được `evidence`.
 
 Ngoài ra mỗi result có thêm:
 
@@ -161,18 +160,20 @@ Request mẫu:
 `Test/tools/chunk_retrieval.py` chứa Neo4j adapter:
 
 - `connect_neo4j()`
-- `query_entity_chunks()`
-- `ENTITY_CHUNKS_QUERY`
+- `query_document_outline()`
+- `query_entity_chunks_by_source_ids()`
 
-Tool nhận metadata entity và `required_chunk_type`. Nếu `required_chunk_type = table`, chỉ trả table chunks.
+Outline chứa tiêu đề section/subsection, loại chunk, preview của chunk text hoặc mô tả bảng. Retrieval chọn các chunk phù hợp từ outline rồi mới tải nội dung đầy đủ. `required_chunk_type` tiếp tục lọc `text`/`table` nếu được chỉ định.
 
-## Ranking
+## Chọn chunk
 
-Mỗi task được rank bằng:
+Việc chọn chunk dùng tín hiệu trong outline:
 
-- vector similarity giữa query embedding và chunk embedding;
-- keyword match trên `text` và `table_description`;
-- weighted RRF từ vector rank và keyword rank.
+- điểm ưu tiên bảng theo operand với calculate;
+- khớp keywords và semantic query với section/subsection, preview text hoặc mô tả bảng;
+- giới hạn theo `top_k` cho query thông thường; calculate chọn tối đa một bảng cho mỗi operand.
+
+Mọi intent đều sử dụng outline. Nếu outline không chọn được chunk, nhóm evidence để trống và status là `needs_evidence`; không fallback sang embedding/vector hoặc keyword ranking trên toàn bộ chunks. Lỗi truy vấn outline được trả thành lỗi Retrieval.
 
 Với calculate flow, chunks cũng được flatten lại thành `results[].chunks` để tương thích storage cũ. Chunk trùng giữa nhiều operand được merge và có `matched_operands`.
 
@@ -182,7 +183,7 @@ Retrieval không ghi storage. Orchestrator hoặc API wrapper chịu trách nhi�
 
 - tạo `agent_runs`;
 - lưu retrieval output vào `agent_runs.output_json`;
-- gọi `save_retrieval_result()` để tạo `evidence` và `retrieval_hits`;
+- gọi `save_retrieval_result()` để tạo `evidence`;
 - cập nhật `expansion_outputs.status` theo `entity_index` khi luồng entity-by-entity được nối.
 
 ## Giới Hạn Hiện Tại
@@ -190,3 +191,36 @@ Retrieval không ghi storage. Orchestrator hoặc API wrapper chịu trách nhi�
 - Orchestrator full workflow vẫn gọi `retrieve(expansion_output)` một lần, chưa lặp từng row `expansion_outputs`.
 - Chưa có evidence preparation agent để chọn chính xác một evidence cho từng operand.
 - Chưa có retry query theo reviewer finding.
+
+## Cập Nhật Outline Hiện Tại
+
+`query_document_outline()` hiện trả tree gọn để giảm context khi đưa cho Retrieval/LLM:
+
+```json
+{
+  "document": {
+    "document_id": "...",
+    "source": "...",
+    "company_code": "AAA",
+    "company_name": "...",
+    "report_year": 2024,
+    "reporting_period": "cả năm",
+    "report_type": "hợp nhất"
+  },
+  "sections": [
+    {
+      "id": "section-id",
+      "title": "Tên section",
+      "tables": [
+        {
+          "id": "table-source-chunk-id",
+          "table_description": "Mô tả bảng",
+          "type": "table"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Outline không còn truyền `subsection_title`, `preview`, `page_start`, `page_end`, `table_unit` hoặc full text. Sau khi chọn `table.id`, Retrieval mới gọi `query_entity_chunks_by_source_ids()` để lấy full chunk/table.

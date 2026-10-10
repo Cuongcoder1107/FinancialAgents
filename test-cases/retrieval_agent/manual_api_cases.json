@@ -1,8 +1,6 @@
 [
   {
     "top_k": 5,
-    "vector_weight": 0.5,
-    "keyword_weight": 0.5,
     "expansion": {
       "intent": "search",
       "entities": [
@@ -26,8 +24,6 @@
   },
   {
     "top_k": 3,
-    "vector_weight": 0.7,
-    "keyword_weight": 0.3,
     "expansion": {
       "intent": "search",
       "entities": [

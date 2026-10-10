@@ -33,7 +33,6 @@ Database nên dùng `utf8mb4` để lưu tiếng Việt.
 - `agent_runs`
 - `expansion_outputs`
 - `evidence`
-- `retrieval_hits`
 - `calculations`
 - `calculation_evidence`
 - `tool_calls`
@@ -79,7 +78,7 @@ save_review(...)
   - `completed`
   - `failed`
   - `skipped`
-- Retrieval result được lưu thành `evidence` và `retrieval_hits`.
+- Retrieval result được lưu thành `evidence`.
 - Solving output được lưu thành `calculations` và `calculation_evidence`.
 - Reviewer output được lưu thành `reviews` và `review_findings`.
 - Không expose SQL tự do cho agent.
@@ -125,7 +124,7 @@ Nhưng vẫn giữ:
 results[].chunks
 ```
 
-để `save_retrieval_result()` tiếp tục lưu `evidence` và `retrieval_hits`.
+để `save_retrieval_result()` tiếp tục lưu `evidence`.
 
 ## Xóa Dữ Liệu Test
 

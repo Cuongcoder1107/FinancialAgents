@@ -9,7 +9,6 @@ sessions
   -> agent_runs
   -> expansion_outputs
   -> evidence
-  -> retrieval_hits
   -> calculations
   -> calculation_evidence
   -> tool_calls
@@ -24,7 +23,6 @@ sessions
 | `agent_runs` | Lưu từng lần chạy agent. |
 | `expansion_outputs` | Lưu output theo từng entity của Expansion: `entity`, `plan`. |
 | `evidence` | Lưu chunks được Retrieval chọn làm bằng chứng. |
-| `retrieval_hits` | Lưu điểm/rank của từng chunk Retrieval. |
 | `calculations` | Lưu kết quả Solving. |
 | `calculation_evidence` | Nối calculation với evidence đã dùng. |
 | `tool_calls` | Lưu log gọi tool. |
@@ -119,24 +117,6 @@ Lưu chunks được Retrieval chọn ra.
 | `subsection_title` | Tiêu đề subsection. |
 | `page_start` | Trang bắt đầu. |
 | `page_end` | Trang kết thúc. |
-| `created_at` | Thời điểm lưu. |
-
-## `retrieval_hits`
-
-Lưu ranking/debug cho chunk Retrieval.
-
-| Cột | Ý nghĩa |
-| --- | --- |
-| `hit_id` | ID hit. |
-| `session_id` | Session chứa hit. |
-| `retrieval_run_id` | Run Retrieval sinh hit. |
-| `evidence_id` | Evidence tương ứng. |
-| `entity_json` | Entity dùng để truy vấn chunk. |
-| `vector_score` | Điểm vector similarity. |
-| `vector_rank` | Rank vector. |
-| `keyword_score` | Số keyword match. |
-| `keyword_rank` | Rank keyword. |
-| `rrf_score` | Điểm fusion. |
 | `created_at` | Thời điểm lưu. |
 
 ## `calculations`

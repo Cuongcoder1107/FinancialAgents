@@ -43,11 +43,6 @@ RETRIEVAL_CHUNK_KEYS = {
     "subsection_title",
     "page_start",
     "page_end",
-    "vector_score",
-    "vector_rank",
-    "keyword_score",
-    "keyword_rank",
-    "rrf_score",
 }
 
 __all__ = [

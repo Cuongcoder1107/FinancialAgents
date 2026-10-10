@@ -128,7 +128,6 @@ class ArtifactRepository:
             "tool_calls",
             "calculation_evidence",
             "calculations",
-            "retrieval_hits",
             "evidence",
             "expansion_outputs",
             "agent_runs",
@@ -369,7 +368,7 @@ class ArtifactRepository:
         retrieval_run_id: str,
         retrieval_result: JSONDict,
     ) -> list[str]:
-        """Persist retrieval chunks and hit scores, returning evidence IDs."""
+        """Persist retrieval chunks as evidence, returning evidence IDs."""
 
         session_id = _require_non_empty_string("session_id", session_id)
         retrieval_run_id = _require_non_empty_string("retrieval_run_id", retrieval_run_id)
@@ -382,29 +381,57 @@ class ArtifactRepository:
             for result in results:
                 if not isinstance(result, dict):
                     raise StorageRepositoryError("Each retrieval result must be an object.")
-                entity = result.get("entity", {})
+                entity_index = result.get("entity_index")
                 chunks = result.get("chunks", [])
                 if not isinstance(chunks, list):
                     raise StorageRepositoryError("retrieval result chunks must be a list.")
+                evidence_by_chunk_id: dict[str, str] = {}
                 for chunk in chunks:
                     evidence_id = self._insert_evidence(
                         session_id=session_id,
                         retrieval_run_id=retrieval_run_id,
                         chunk=chunk,
                     )
-                    self._insert_retrieval_hit(
-                        session_id=session_id,
-                        retrieval_run_id=retrieval_run_id,
-                        evidence_id=evidence_id,
-                        entity=entity,
-                        chunk=chunk,
-                    )
+                    chunk["evidence_id"] = evidence_id
+                    chunk_id = chunk.get("chunk_id")
+                    if isinstance(chunk_id, str):
+                        evidence_by_chunk_id[chunk_id] = evidence_id
                     evidence_ids.append(evidence_id)
+                self._annotate_evidence_groups(
+                    result=result,
+                    entity_index=entity_index,
+                    evidence_by_chunk_id=evidence_by_chunk_id,
+                )
             self.connection.commit()
         except Exception:
             self.connection.rollback()
             raise
         return evidence_ids
+
+    def _annotate_evidence_groups(
+        self,
+        *,
+        result: JSONDict,
+        entity_index: Any,
+        evidence_by_chunk_id: dict[str, str],
+    ) -> None:
+        evidence_groups = result.get("evidence_groups") or []
+        if not isinstance(evidence_groups, list):
+            return
+        for group in evidence_groups:
+            if not isinstance(group, dict):
+                continue
+            group["entity_index"] = entity_index
+            group_evidence_ids = []
+            for chunk in group.get("chunks") or []:
+                if not isinstance(chunk, dict):
+                    continue
+                chunk_id = chunk.get("chunk_id")
+                evidence_id = evidence_by_chunk_id.get(chunk_id) if isinstance(chunk_id, str) else None
+                if evidence_id:
+                    chunk["evidence_id"] = evidence_id
+                    group_evidence_ids.append(evidence_id)
+            group["evidence_ids"] = group_evidence_ids
 
     def _insert_evidence(
         self,
@@ -452,40 +479,6 @@ class ArtifactRepository:
         )
         cursor.close()
         return evidence_id
-
-    def _insert_retrieval_hit(
-        self,
-        *,
-        session_id: str,
-        retrieval_run_id: str,
-        evidence_id: str,
-        entity: JSONDict,
-        chunk: JSONDict,
-    ) -> str:
-        hit_id = new_id("hit")
-        cursor = self._execute(
-            """
-            INSERT INTO retrieval_hits (
-                hit_id, session_id, retrieval_run_id, evidence_id, entity_json,
-                vector_score, vector_rank, keyword_score, keyword_rank, rrf_score
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            """,
-            (
-                hit_id,
-                session_id,
-                retrieval_run_id,
-                evidence_id,
-                _json_dumps(entity),
-                chunk.get("vector_score"),
-                chunk.get("vector_rank"),
-                chunk.get("keyword_score") or 0,
-                chunk.get("keyword_rank"),
-                chunk.get("rrf_score") or 0.0,
-            ),
-        )
-        cursor.close()
-        return hit_id
 
     def get_evidence_by_ids(
         self,

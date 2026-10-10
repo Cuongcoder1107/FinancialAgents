@@ -2,8 +2,6 @@
   {
     "question": "Doanh thu thuần của AAA năm 2024 là bao nhiêu?",
     "top_k": 5,
-    "vector_weight": 0.5,
-    "keyword_weight": 0.5,
     "thread_id": "manual-workflow-001",
     "max_retrieval_rounds": 3,
     "max_review_rounds": 2

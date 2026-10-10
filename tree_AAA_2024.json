@@ -1,0 +1,766 @@
+{
+  "document": {
+    "document_id": "db3ae799908cf6234aaeecd4d3db4271339e288e179f149a6f59cffc725496b9",
+    "source": "D:\\Đồ án tốt nghiệp\\My_Thesis\\Test\\data\\AAA\\2024\\AAA_Baocaotaichinh_2024_Kiemtoan_Hopnhat\\AAA_Baocaotaichinh_2024_Kiemtoan_Hopnhat_extracted.txt",
+    "company_code": "AAA",
+    "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
+    "report_year": 2024,
+    "reporting_period": "cả năm",
+    "report_type": "hợp nhất"
+  },
+  "sections": [
+    {
+      "id": "section-001",
+      "title": "MỤC LỤC",
+      "tables": [
+        {
+          "id": "chunk-00001",
+          "table_description": "Mục lục các báo cáo tài chính hợp nhất bao gồm thông tin chung, báo cáo của Ban Tổng Giám đốc, báo cáo kiểm toán độc lập, bằng cân đối kế toán, báo cáo kết quả hoạt động kinh doanh, báo cáo lưu chuyển tiền tệ và thuyết minh báo cáo tài chính.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-002",
+      "title": "THÔNG TIN CHUNG",
+      "tables": [
+        {
+          "id": "chunk-00005",
+          "table_description": "Danh sách các thành viên Hội đồng Quản trị bao gồm Chủ tịch và các Thành viên.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00007",
+          "table_description": "Danh sách các thành viên Ban Tổng Giám đốc bao gồm Tổng Giám đốc và các Phó Tổng Giám đốc.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00009",
+          "table_description": "Danh sách các thành viên Ban kiểm soát của công ty.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-003",
+      "title": "BÁO CÁO CỦA BAN TỔNG GIÁM ĐỐC",
+      "tables": []
+    },
+    {
+      "id": "section-004",
+      "title": "BÁO CÁO KIỂM TOÁN ĐỘC LẬP",
+      "tables": []
+    },
+    {
+      "id": "section-005",
+      "title": "BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT",
+      "tables": [
+        {
+          "id": "chunk-00022",
+          "table_description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản ngắn hạn của công ty tại ngày 31 tháng 12 năm 2024, bao gồm các khoản tiền, đầu tư tài chính ngắn hạn, các khoản phải thu ngắn hạn, hàng tồn kho và tài sản ngắn hạn khác.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00024",
+          "table_description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản dài hạn của công ty, bao gồm các khoản phải thu dài hạn, tài sản cố định, bất động sản đầu tư, tài sản dở dang dài hạn, đầu tư tài chính dài hạn và tài sản dài hạn khác, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00026",
+          "table_description": "Bảng cân đối kế toán hợp nhất thể hiện nguồn vốn của công ty, bao gồm nợ ngắn hạn, nợ dài hạn và vốn chủ sở hữu, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-006",
+      "title": "BÁO CÁO KÊT QUÀ HOAT ĐÔNG KINH DOANH HỢP NHẤT",
+      "tables": [
+        {
+          "id": "chunk-00032",
+          "table_description": "Bảng báo cáo lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm nay và năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00029",
+          "table_description": "Bảng báo cáo kết quả hoạt động kinh doanh hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu như doanh thu bán hàng, lợi nhuận gộp, lợi nhuận thuần từ hoạt động kinh doanh, và lợi nhuận sau thuế.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-007",
+      "title": "BÁO CÁO LƯU CHUYÊN TIÊN TỆ HỢP NHẤT",
+      "tables": [
+        {
+          "id": "chunk-00035",
+          "table_description": "Bảng báo cáo lưu chuyển tiền tệ hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu về lưu chuyển tiền từ hoạt động kinh doanh và đầu tư.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00037",
+          "table_description": "Bảng báo cáo lưu chuyển tiền từ hoạt động tài chính, bao gồm các chỉ tiêu như tiền thu từ đi vay, tiền trả nợ gốc vay, cổ tức đã trả, và lưu chuyển tiền thuần từ hoạt động tài chính trong năm tài chính kết thúc ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-008",
+      "title": "THUYẾT MINH BÁO CÁO TÀI CHÍNH HỢP NHẤT",
+      "tables": []
+    },
+    {
+      "id": "section-009",
+      "title": "1. THÔNG TIN VỀ CÔNG TY",
+      "tables": [
+        {
+          "id": "chunk-00043",
+          "table_description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con thuộc Tập đoàn An Phát tại ngày 31 tháng 12 năm 2024 và 2023.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00046",
+          "table_description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty tính đến ngày 31 tháng 12 năm 2024 và 2023.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00048",
+          "table_description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con tính đến ngày 31 tháng 12 năm 2024 và 2023, bao gồm địa chỉ và hoạt động chính của từng công ty.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-010",
+      "title": "2. CƠ SỞ TRÌNH BÀY",
+      "tables": []
+    },
+    {
+      "id": "section-011",
+      "title": "3. TÓM TẮT CÁC CHÍNH SÁCH KẾ TOÁN CHỦ YẾU",
+      "tables": [
+        {
+          "id": "chunk-00068",
+          "table_description": "Thời gian khấu hao ước tính cho các loại tài sản cố định hữu hình và vô hình, bao gồm nhà cửa, máy móc, phương tiện vận tải, thiết bị văn phòng, cây lâu năm, quyền sử dụng đất, bản quyền, và phần mềm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00071",
+          "table_description": "Thời gian khấu hao ước tính cho các loại tài sản cố định như nhà cửa, máy móc, phương tiện vận tải và tài sản khác.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-012",
+      "title": "4. CÁC SỰ KIỆN QUAN TRỌNG PHÁT SINH TRONG KỸ",
+      "tables": []
+    },
+    {
+      "id": "section-013",
+      "title": "5. TIỀN VÀ CÁC KHOÀN TƯƠNG ĐƯƠNG TIỀN",
+      "tables": [
+        {
+          "id": "chunk-00115",
+          "table_description": "Bảng tổng hợp số liệu về tiền mặt, tiền gửi ngân hàng và các khoản tương đương tiền của công ty tại thời điểm cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-014",
+      "title": "6. ĐẦU TƯ TÀI CHÍNH NGẮN HẠN",
+      "tables": [
+        {
+          "id": "chunk-00117",
+          "table_description": "Bảng tổng hợp số liệu tài chính về tiền gửi có kỳ hạn, bao gồm giá gốc, giá trị ghi sổ và dự phòng tại thời điểm cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-015",
+      "title": "7. PHÀI THU KHÁCH HÀNG VÀ TRẢ TRƯỚC CHO NGƯỜI BÁN",
+      "tables": [
+        {
+          "id": "chunk-00119",
+          "table_description": "Bảng tổng hợp các khoản phải thu ngắn hạn liên quan đến sản xuất và kinh doanh thương mại, bao gồm các khoản phải thu từ khách hàng và các bên liên quan, cùng với dự phòng phải thu khó đòi.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00122",
+          "table_description": "Bảng tổng hợp các khoản trả trước cho người bán ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các khoản trả trước khác nhau, cùng với tổng cộng và dự phòng trả trước khó đòi.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00121",
+          "table_description": "Bảng tổng hợp tình hình dự phòng phải thu khó đòi của công ty, bao gồm số đầu năm, số cuối năm, dự phòng trích lập và hoàn nhập trong năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-016",
+      "title": "8. PHẢI THU VỀ CHO VAY",
+      "tables": [
+        {
+          "id": "chunk-00124",
+          "table_description": "Bảng tổng hợp các khoản cho vay ngắn hạn và dài hạn, bao gồm cho vay các bên khác và cho vay bên liên quan, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00126",
+          "table_description": "Bảng tổng hợp thông tin về các khoản vay, bao gồm bên vay, mối quan hệ, số tiền cuối năm, kỳ hạn trả gốc và lãi, lãi suất, và tài sản đảm bảo.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00127",
+          "table_description": "Thông tin về khoản vay tín chấp của Công ty An Phát Holdings, bao gồm số tiền vay, lãi suất, kỳ hạn và loại hình vay.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00128",
+          "table_description": "Bảng tổng hợp số tiền vay của Công ty An Phát Holdings, với tổng số tiền vay cuối năm là 358.500.000.000 VND.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-017",
+      "title": "9. PHÀI THU KHÁC",
+      "tables": [
+        {
+          "id": "chunk-00129",
+          "table_description": "Bảng tổng hợp các khoản phải thu khác của công ty, bao gồm các khoản ngắn hạn và dài hạn, cùng với giá trị và dự phòng tương ứng tại thời điểm cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-018",
+      "title": "10. NỘ XÁU",
+      "tables": [
+        {
+          "id": "chunk-00132",
+          "table_description": "Bảng tổng hợp giá gốc và giá trị có thể thu hồi được của các công ty vào ngày 31 tháng 12 năm 2024, bao gồm các khoản mục như Công ty TNHH Oriente de Polimeros, Công ty TNHH Sản xuất Thương mại Xuất nhập khẩu Phúc Hưng, Công ty Cổ phần Nhựa Xanh và các khoản mục khác.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-019",
+      "title": "11. HÀNG TÔN KHO",
+      "tables": [
+        {
+          "id": "chunk-00133",
+          "table_description": "Bảng tổng hợp hàng tồn kho liên quan đến sản phẩm nhựa, bao gồm giá gốc và dự phòng cho các loại hàng hóa như nguyên vật liệu, hàng hóa, thành phẩm, công cụ dụng cụ, và hàng gửi bán, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00136",
+          "table_description": "Bảng chi tiết tình hình tăng, giảm dự phòng giảm giá hàng tồn kho trong năm, so sánh giữa năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-020",
+      "title": "12. CHI PHÍ TRÀ TRƯỚC",
+      "tables": [
+        {
+          "id": "chunk-00138",
+          "table_description": "Bảng tổng hợp chi phí trả trước ngắn hạn và dài hạn của công ty, bao gồm các mục như công cụ, dụng cụ xuất dùng, chi phí trả trước khác, quyền sử dụng đất, và tổng cộng cho năm tài chính.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-021",
+      "title": "13. TÀI SẢN CÓ ĐỊNH HỮU HÌNH",
+      "tables": [
+        {
+          "id": "chunk-00140",
+          "table_description": "Bảng tài sản cố định hữu hình bao gồm nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của các loại tài sản như nhà cửa, máy móc, thiết bị, phương tiện vận tải, và cây lâu năm, với số liệu đầu năm và cuối năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-022",
+      "title": "14. TÀI SẢN CÓ ĐỊNH THUÊ TÀI CHÍNH",
+      "tables": [
+        {
+          "id": "chunk-00142",
+          "table_description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của máy móc thiết bị và phương tiện vận tải, truyền dẫn, bao gồm số đầu năm, số cuối năm và các thay đổi trong năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-023",
+      "title": "15. TÀI SẢN CÓ ĐỊNH VÔ HÌNH",
+      "tables": [
+        {
+          "id": "chunk-00144",
+          "table_description": "Bảng tài sản cố định vô hình bao gồm quyền sử dụng đất, bản quyền, bằng sáng chế và phần mềm máy tính, với các chỉ tiêu nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại tính đến ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-024",
+      "title": "16. BÁT ĐỘNG SẢN ĐẦU TƯ",
+      "tables": [
+        {
+          "id": "chunk-00146",
+          "table_description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của tài sản cố định, bao gồm nhà cửa, máy móc, thiết bị và tài sản khác, tính đến cuối năm tài chính.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-025",
+      "title": "17. CHI PHÍ XÂY DỰNG CƠ BẢN DỒ DANG VÀ CHI PHÍ ĐI VAY ĐƯỢC VỐN HÓA",
+      "tables": [
+        {
+          "id": "chunk-00148",
+          "table_description": "Bảng tổng hợp chi phí xây dựng cơ bản dở dang của các dự án và nhà máy tính đến ngày 31 tháng 12 năm 2024, bao gồm số liệu cuối năm và đầu năm cho từng dự án cụ thể.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-026",
+      "title": "18. ĐẦU TƯ TÀI CHÍNH DÀI HẠN",
+      "tables": [
+        {
+          "id": "chunk-00151",
+          "table_description": "Bảng tổng hợp giá trị ghi số, dự phòng và giá trị hợp lý của các khoản đầu tư vào các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00160",
+          "table_description": "Bảng thể hiện tỷ lệ lợi ích, tỷ lệ quyền biểu quyết, giá trị ghi số, dự phòng và giá trị hợp lý của Công ty TNHHEcovance ViệtNam vào cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00155",
+          "table_description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00158",
+          "table_description": "Bảng tổng hợp giá trị đầu tư vào các công ty liên kết, bao gồm số đầu năm, tăng và giảm giá trị đầu tư, lợi nhuận từ công ty liên kết, cổ tức đã chia, và tổng giá trị vào cuối năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-027",
+      "title": "19. LỘI THẾ THƯƠNG MẠI",
+      "tables": [
+        {
+          "id": "chunk-00163",
+          "table_description": "Bảng tổng hợp nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại của các công ty vào ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-028",
+      "title": "20. PHẢI TRẢ NGƯỜI BÁN VÀ NGƯỜI MUA TRẢ TIỀN TRƯỚC",
+      "tables": [
+        {
+          "id": "chunk-00165",
+          "table_description": "Bảng tổng hợp các khoản phải trả người bán vào cuối năm và đầu năm, bao gồm các đối tác như Chevron Phillips Chemicals Asia PTE Ltd, SABIC Asia Pacific Pte Ltd, và Gulf Polymers Distribution Company FZCO.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00166",
+          "table_description": "Bảng tổng hợp số liệu về người mua trả tiền trước ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các đối tượng khác và khoản trả trước từ bên liên quan.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-029",
+      "title": "21. THUẾ VÀ CÁC KHOÀN PHẢI NỘP NHÀ NƯỚC",
+      "tables": [
+        {
+          "id": "chunk-00168",
+          "table_description": "Bảng tổng hợp các khoản thuế và các khoản phải nộp nhà nước, bao gồm thuế thu nhập doanh nghiệp, thuế giá trị gia tăng và các khoản phải nộp khác, với số liệu đầu năm, số phải nộp trong năm, số đã nộp trong năm và số cuối năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-030",
+      "title": "22. CHI PHÍ PHẢI TRẢ",
+      "tables": [
+        {
+          "id": "chunk-00169",
+          "table_description": "Bảng chi phí phải trả ngắn hạn vào ngày 31 tháng 12 năm 2024, bao gồm các khoản như trích trước lương tháng 13, chi phí xây dựng trích trước, chi phí lãi vay phải trả, và tổng cộng các khoản phải trả.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-031",
+      "title": "23. DOANH THU CHU'A THỰC HIỆN",
+      "tables": [
+        {
+          "id": "chunk-00171",
+          "table_description": "Bảng tổng hợp doanh thu chưa thực hiện từ cho thuê bất động sản và nhà xưởng, phân chia theo ngắn hạn và dài hạn, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-032",
+      "title": "24. PHẢI TRẢ KHÁC",
+      "tables": [
+        {
+          "id": "chunk-00173",
+          "table_description": "Bảng tổng hợp các khoản phải trả ngắn hạn và dài hạn, bao gồm các khoản như đặt cọc thuê lại quyền sử dụng đất, lãi vay, cổ tức phải trả và các khoản phải trả khác, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-033",
+      "title": "25. VAY VÀ NỘ THUÊ TÀI CHÍNH",
+      "tables": [
+        {
+          "id": "chunk-00175",
+          "table_description": "Bảng tổng hợp các khoản vay và nợ thuê tài chính ngắn hạn và dài hạn, bao gồm số đầu năm, phát sinh trong năm và số cuối năm, với các khoản vay ngân hàng, nợ thuê tài chính và trái phiếu phát hành.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00181",
+          "table_description": "Bảng tổng hợp các khoản vay ngân hàng của công ty tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và KRW, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00177",
+          "table_description": "Bảng tổng hợp các khoản vay ngân hàng tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và USD, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00185",
+          "table_description": "Bảng trình bày các khoản nợ thuê tài chính của Công ty TNHH MTV Cho thuê Tài chính Ngân hàng TMCP Ngoại thương Việt Nam tính đến ngày 31 tháng 12 năm 2024, bao gồm tổng số nợ, kỳ hạn trả gốc và lãi, và lãi suất.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00187",
+          "table_description": "Bảng trình bày các khoản nợ thuê tài chính ngắn hạn và dài hạn, bao gồm tổng khoản thanh toán tiền thuê tài chính tối thiểu, lãi thuê tài chính và nợ gốc vào cuối năm và đầu năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-034",
+      "title": "26. DỰ PHÒNG PHẢI TRẢ",
+      "tables": [
+        {
+          "id": "chunk-00189",
+          "table_description": "Bảng tài chính thể hiện số liệu dự phòng trợ cấp thất nghiệp tại thời điểm cuối năm và đầu năm, bao gồm tổng cộng cho khoản này.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-035",
+      "title": "27. QUỸ KHEN THƯỜNG, PHÚC LỢI",
+      "tables": [
+        {
+          "id": "chunk-00190",
+          "table_description": "Bảng tổng hợp quỹ khen thưởng và phúc lợi, bao gồm số đầu năm, tăng do mua công ty con, trích quỹ trong năm, sử dụng trong năm và số cuối năm cho năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-036",
+      "title": "28. VÓN CHỦ SỞ HỮU",
+      "tables": [
+        {
+          "id": "chunk-00192",
+          "table_description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, vốn khác của chủ sở hữu, chênh lệch tỷ giá hối đoái, quỹ đầu tư phát triển, quỹ khác thuộc chủ sở hữu, lợi nhuận sau thuế chưa phân phối và lợi ích cổ đông không kiểm soát cho năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00198",
+          "table_description": "Bảng tổng hợp vốn đầu tư đã góp của chủ sở hữu, bao gồm số đầu năm và số cuối năm cho năm nay và năm trước, cùng với cổ tức đã công bố.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00199",
+          "table_description": "Bảng tổng hợp số lượng và giá trị cổ phiếu đăng ký phát hành, cổ phiếu phổ thông, cổ phiếu đã bán ra công chúng và cổ phiếu đang lưu hành vào cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00201",
+          "table_description": "Bảng thể hiện chênh lệch tỷ giá do chuyển đổi báo cáo tài chính các công ty con ở nước ngoài lập bằng ngoại tệ sang VND, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00202",
+          "table_description": "Bảng tổng hợp quỹ đầu tư và phát triển cùng quỹ khác thuộc vốn chủ sở hữu vào cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00197",
+          "table_description": "Bảng tổng hợp số liệu về vốn góp và thặng dư vốn cổ phần của chủ sở hữu vào cuối năm và đầu năm tài chính 2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00194",
+          "table_description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, lợi nhuận sau thuế chưa phân phối và tổng cộng cho năm tài chính.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-037",
+      "title": "29. DOANH THU",
+      "tables": [
+        {
+          "id": "chunk-00204",
+          "table_description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ trong năm nay và năm trước, bao gồm doanh thu từ bán hàng hóa, bán thành phẩm, cung cấp dịch vụ, và các khoản giảm trừ doanh thu.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00208",
+          "table_description": "Bảng tổng hợp doanh thu hoạt động tài chính bao gồm lãi tiền gửi, lãi chênh lệch tỷ giá và doanh thu tài chính khác cho năm nay và năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00209",
+          "table_description": "Bảng tổng hợp thu nhập và chi phí liên quan đến bất động sản đầu tư trong năm tài chính, bao gồm thu nhập từ cho thuê, chi phí hoạt động kinh doanh và thu nhập từ kinh doanh bất động sản đầu tư.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00206",
+          "table_description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ, bao gồm doanh thu ghi nhận một lần và doanh thu phân bổ trong thời hạn thuê cho năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-038",
+      "title": "30. GIÁ VÓN HÀNG BÁN VÀ DỊCH VỤ CUNG CẤP",
+      "tables": [
+        {
+          "id": "chunk-00210",
+          "table_description": "Bảng tổng hợp giá vốn hàng hóa đã bán, giá vốn thành phẩm đã bán, giá vốn dịch vụ cung cấp và giá vốn cho thuê đất và hạ tầng khu công nghiệp cho năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-039",
+      "title": "31. CHI PHÍ TÀI CHÍNH",
+      "tables": [
+        {
+          "id": "chunk-00211",
+          "table_description": "Bảng tổng hợp chi phí tài chính bao gồm chi phí lãi vay, lỗ chênh lệch tỷ giá, chi phí phát hành trái phiếu và các khoản vay, và chi phí tài chính khác cho năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-040",
+      "title": "32. CHI PHÍ BÁN HÀNG VÀ CHI PHÍ QUẢN LÝ DOANH NGHIỆP",
+      "tables": [
+        {
+          "id": "chunk-00213",
+          "table_description": "Bảng chi tiết chi phí bán hàng và chi phí quản lý doanh nghiệp cho năm nay và năm trước, bao gồm các khoản chi phí như chi phí vận chuyển, quảng cáo, nhân công, khấu hao, và các chi phí khác.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00215",
+          "table_description": "Bảng tổng hợp chi phí dịch vụ chuyên nghiệp và các loại phí dịch vụ bảo đảm của Công ty mẹ và các công con trong năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-041",
+      "title": "33. THU NHẬP VÀ CHI PHÍ KHÁC",
+      "tables": [
+        {
+          "id": "chunk-00217",
+          "table_description": "Bảng tổng hợp thu nhập và chi phí khác trong năm nay và năm trước, bao gồm các khoản thu nhập từ hủy hợp đồng, lãi từ thanh lý tài sản, chi phí khác và lỗ/lợi nhuận khác thuần.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-042",
+      "title": "34. CHI PHÍ SẢN XUẤT, KINH DOANH THEO YẾU TÓ",
+      "tables": [
+        {
+          "id": "chunk-00219",
+          "table_description": "Bảng tổng hợp chi phí sản xuất và kinh doanh theo yếu tố, bao gồm chi phí nguyên vật liệu, nhân công, khấu hao, dịch vụ mua ngoài, và chi phí khác cho năm nay và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-043",
+      "title": "35. THUẾ THU NHẬP DOANH NGHIỆP",
+      "tables": [
+        {
+          "id": "chunk-00224",
+          "table_description": "Bảng tổng hợp chi phí thuế TNDN cho năm nay và năm trước, bao gồm chi phí thuế TNDN hiện hành, chi phí thuế TNDN trích thiếu năm trước, chi phí thuế TNDN hoãn lại và tổng cộng.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00230",
+          "table_description": "Bảng cân đối kế toán hợp nhất và báo cáo kết quả hoạt động kinh doanh hợp nhất liên quan đến thuế thu nhập hoãn lại, bao gồm các khoản tài sản thuế thu nhập hoãn lại và thuế thu nhập hoãn lại phải trả, với số liệu so sánh giữa số cuối năm và số đầu năm, cũng như giữa năm nay và năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00226",
+          "table_description": "Bảng chi tiết chi phí thuế TNDN bao gồm tổng lợi nhuận kế toán trước thuế, các khoản thuế suất thuế TNDN áp dụng, và các điều chỉnh liên quan đến thuế TNDN cho năm nay và năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00233",
+          "table_description": "Bảng tổng hợp các khoản lỗ tính thuế của công ty và các công ty con, bao gồm lỗ phát sinh theo từng năm, khả năng chuyển lỗ đến các năm sau, và tổng lỗ lũy kế tính đến ngày 31/12/2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00236",
+          "table_description": "Bảng tổng hợp chi phí lãi vay chưa được trừ thuế của Nhóm Công ty theo từng năm phát sinh, bao gồm các khoản có thể chuyển sang năm sau và tổng cộng đến ngày 31/12/2024.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-044",
+      "title": "36. NGHIỆP VỤ VỚI CÁC BÊN LIÊN QUAN",
+      "tables": [
+        {
+          "id": "chunk-00239",
+          "table_description": "Danh sách các bên liên quan và mối quan hệ của họ với Công ty An Phát Holdings và các công ty con tính đến ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00253",
+          "table_description": "Bảng tổng hợp các khoản phải thu ngắn hạn từ các bên liên quan, bao gồm thông tin về công ty, mối quan hệ, nội dung nghiệp vụ và số liệu tài chính cuối năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00259",
+          "table_description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản phải thu ngắn hạn và dài hạn, cũng như các khoản phải trả ngắn hạn, tại thời điểm kết thúc kỳ kế toán năm 2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00256",
+          "table_description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản trả trước cho người bán, phải thu về cho vay ngắn hạn và dài hạn, cùng với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00262",
+          "table_description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm chi phí phải trả, phải trả ngắn hạn khác, vay ngắn hạn và trái phiếu phát hành tại ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00244",
+          "table_description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay, bao gồm cho vay, thu hồi gốc vay, lãi cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng các khoản thanh toán và chi phí liên quan.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00265",
+          "table_description": "Thu nhập của các thành viên Hội đồng Quản trị và Ban Tổng Giám đốc trong năm tài chính, so sánh giữa năm nay và năm trước.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00247",
+          "table_description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm các nội dung như mua hàng hóa dịch vụ, cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng với các khoản thanh toán và thu hồi gốc vay.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00267",
+          "table_description": "Bảng thù lao của Ban Kiểm soát cho năm nay và năm trước, thể hiện số tiền thù lao bằng VND.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00250",
+          "table_description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm mua hàng hóa, thanh toán, doanh thu, cổ tức, và tạm ứng.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-045",
+      "title": "37. LÃI TRÊN CỔ PHIÉU",
+      "tables": [
+        {
+          "id": "chunk-00270",
+          "table_description": "Bảng tổng hợp lợi nhuận thuần sau thuế phân bổ cho cổ đông sở hữu cổ phiếu phổ thông, bao gồm lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024 và năm trước.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-046",
+      "title": "38. THÔNG TIN THEO BỘ PHẦN",
+      "tables": [
+        {
+          "id": "chunk-00276",
+          "table_description": "Thông tin về doanh thu, lợi nhuận và tài sản của các bộ phận theo khu vực địa lý của Nhóm Công ty vào ngày 31 tháng 12 năm 2024.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00278",
+          "table_description": "Bảng tổng hợp doanh thu và chi phí của các bộ phận trong năm tài chính kết thúc vào ngày 31 tháng 12 năm 2024, bao gồm doanh thu từ bán hàng, chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00281",
+          "table_description": "Thông tin về doanh thu, lợi nhuận và tài sản, công nợ của các bộ phận theo khu vực địa lý vào ngày 31 tháng 12 năm 2023.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00284",
+          "table_description": "Bảng thông tin tài chính theo bộ phận cho năm tài chính kết thúc vào ngày 31 tháng 12 năm 2023, bao gồm doanh thu từ các hoạt động sản xuất, kinh doanh thương mại, cho thuê đất và hạ tầng khu công nghiệp, cùng với chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-047",
+      "title": "39. CÁC CAM KÉT",
+      "tables": [
+        {
+          "id": "chunk-00288",
+          "table_description": "Bảng cam kết thuê hoạt động của công ty, bao gồm số tiền thuê tối thiểu theo các hợp đồng thuê hoạt động phân theo thời gian: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm, với số liệu cuối năm và đầu năm.",
+          "type": "table"
+        },
+        {
+          "id": "chunk-00290",
+          "table_description": "Bảng cam kết cho thuê hoạt động của Công ty, bao gồm số tiền thuê tối thiểu trong tương lai theo hợp đồng thuê hoạt động, phân loại theo thời gian cam kết: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-048",
+      "title": "40. CÁC KHOÀN MỤC NGOÀI BÀNG CÂN ĐỐI KẾ TOÁN",
+      "tables": [
+        {
+          "id": "chunk-00293",
+          "table_description": "Bảng tổng hợp số dư ngoại tệ vào cuối năm và đầu năm, bao gồm các loại tiền tệ như Đô la Mỹ, Won Hàn Quốc, Euro, Đồng bằng Anh, Đô la Singapore và Rúp Nga.",
+          "type": "table"
+        }
+      ]
+    },
+    {
+      "id": "section-049",
+      "title": "41. CÁC SỰ KIỆN PHÁT SINH SAU NGÀY KẾT THỨC KỸ KẾ TOÁN",
+      "tables": []
+    }
+  ]
+}

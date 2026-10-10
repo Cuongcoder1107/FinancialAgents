@@ -23,19 +23,18 @@ from agents.retrieval.schema import (
     VALID_REPORT_TYPES,
 )
 from agents.shared.schema import normalize_report_type, normalize_reporting_period
-from skills.retrieval_ranking_policy import (
-    DEFAULT_KEYWORD_WEIGHT,
-    DEFAULT_RRF_K,
-    DEFAULT_VECTOR_WEIGHT,
-)
 from skills.financial_chunk_policy import infer_required_chunk_type
-from agents.shared.embedding_client import EmbeddingClientError, create_embeddings
-from tools.chunk_retrieval import RetrievalError, connect_neo4j, query_entity_chunks
+from tools.chunk_retrieval import (
+    RetrievalError,
+    connect_neo4j,
+    query_document_outline,
+    query_entity_chunks_by_source_ids,
+)
 
 
 LOGGER = logging.getLogger(__name__)
-EmbeddingProvider = Callable[[list[str]], tuple[list[list[float]], dict[str, Any]]]
-ChunkProvider = Callable[[dict[str, Any]], list[dict[str, Any]]]
+OutlineProvider = Callable[[dict[str, Any]], dict[str, Any]]
+SelectedChunkProvider = Callable[[dict[str, Any], list[str]], list[dict[str, Any]]]
 
 
 def _validate_expansion(expansion: Any) -> dict[str, Any]:
@@ -252,113 +251,144 @@ def _make_retrieval_tasks(
     ]
 
 
-def _cosine_similarity(left: list[float], right: list[float]) -> float:
-    if len(left) != len(right):
-        raise RetrievalError(
-            f"Embedding dimension mismatch: query={len(left)}, chunk={len(right)}."
+def _row_to_chunk(row: dict[str, Any]) -> dict[str, Any]:
+    chunk_type = row.get("chunk_type")
+    return {
+        "document_id": row.get("document_id"),
+        "source": row.get("source"),
+        "company_code": row.get("company_code"),
+        "company_name": row.get("company_name"),
+        "report_year": row.get("report_year"),
+        "reporting_period": row.get("reporting_period"),
+        "report_type": row.get("report_type"),
+        "chunk_id": row.get("chunk_id"),
+        "source_chunk_id": row.get("source_chunk_id"),
+        "type": chunk_type,
+        "text": row.get("text"),
+        "table_description": row.get("table_description") if chunk_type == "table" else None,
+        "table_unit": row.get("table_unit") if chunk_type == "table" else None,
+        "section_title": row.get("section_title"),
+        "subsection_title": row.get("subsection_title"),
+        "page_start": row.get("page_start"),
+        "page_end": row.get("page_end"),
+    }
+
+
+def _outline_text(section: dict[str, Any], chunk: dict[str, Any]) -> str:
+    return " ".join(
+        value
+        for value in (
+            section.get("title"),
+            chunk.get("table_description"),
+            chunk.get("description"),
         )
-    try:
-        left_values = [float(value) for value in left]
-        right_values = [float(value) for value in right]
-    except (TypeError, ValueError) as error:
-        raise RetrievalError("Embedding vectors must contain numeric values.") from error
-
-    left_norm = math.sqrt(sum(value * value for value in left_values))
-    right_norm = math.sqrt(sum(value * value for value in right_values))
-    if not left_norm or not right_norm:
-        return 0.0
-    return sum(a * b for a, b in zip(left_values, right_values)) / (left_norm * right_norm)
+        if isinstance(value, str)
+    ).casefold()
 
 
-def _rank_entity_chunks(
-    rows: list[dict[str, Any]],
-    query_embedding: list[float],
-    keywords: list[str],
+def _table_score_for_operand(section: dict[str, Any], table: dict[str, Any], task: dict[str, Any]) -> int:
+    operand_name = str(task.get("operand_name") or "").casefold()
+    text = _outline_text(section, table)
+    score = 0
+
+    if "bảng cân đối" in text or "bang can doi" in text:
+        score += 20
+    if "kết quả" in text or "kinh doanh" in text or "ket qua" in text:
+        score += 20
+    if "thuyết minh" in text or "bên liên quan" in text or "lãi trên cổ phiếu" in text:
+        score -= 15
+
+    if operand_name in {"beginning_equity", "ending_equity"}:
+        if "bảng cân đối" in text:
+            score += 60
+        if "nguồn vốn" in text:
+            score += 35
+        if "vốn chủ sở hữu" in text:
+            score += 35
+        if "vốn góp" in text or "thặng dư" in text:
+            score -= 20
+    elif operand_name == "net_income":
+        if "kết quả" in text or "kinh doanh" in text:
+            score += 60
+        if "lợi nhuận sau thuế" in text:
+            score += 45
+        if "lãi trên cổ phiếu" in text:
+            score -= 40
+    elif operand_name in {"cash_and_equivalents", "current_liabilities"}:
+        if "bảng cân đối" in text:
+            score += 60
+        for keyword in task.get("keywords") or []:
+            if isinstance(keyword, str) and keyword.casefold() in text:
+                score += 20
+
+    for keyword in task.get("keywords") or []:
+        if isinstance(keyword, str) and keyword.casefold() in text:
+            score += 10
+    return score
+
+
+def _select_outline_chunk_ids(
+    outline: dict[str, Any],
+    task: dict[str, Any],
     *,
-    top_k: int,
-    rrf_k: int,
-    vector_weight: float,
-    keyword_weight: float,
-) -> list[dict[str, Any]]:
-    unique_rows: dict[str, dict[str, Any]] = {}
-    for row in rows:
-        chunk_id = row.get("chunk_id")
-        if chunk_id is not None:
-            unique_rows.setdefault(str(chunk_id), row)
+    max_chunks: int = 1,
+) -> list[str]:
+    candidates = []
+    for section in outline.get("sections") or []:
+        if not isinstance(section, dict):
+            continue
+        outline_chunks = [
+            {**table, "type": table.get("type") or "table"}
+            for table in section.get("tables") or []
+            if isinstance(table, dict)
+        ]
+        if not outline_chunks and isinstance(section.get("chunks"), list):
+            outline_chunks = [
+                chunk
+                for chunk in section.get("chunks") or []
+                if isinstance(chunk, dict)
+            ]
+        for chunk in outline_chunks:
+            if not isinstance(chunk, dict):
+                continue
+            chunk_id = chunk.get("id")
+            if not isinstance(chunk_id, str) or not chunk_id.strip():
+                continue
+            required_type = task.get("required_chunk_type")
+            if required_type and chunk.get("type") != required_type:
+                continue
 
-    vector_scores: dict[str, float] = {}
-    keyword_scores: dict[str, int] = {}
-    for chunk_id, row in unique_rows.items():
-        chunk_embedding = row.get("embedding")
-        if isinstance(chunk_embedding, (list, tuple)) and chunk_embedding:
-            vector_scores[chunk_id] = _cosine_similarity(query_embedding, list(chunk_embedding))
+            score = 0
+            if chunk.get("type") == "table" and task.get("purpose") == "operand":
+                score += _table_score_for_operand(section, chunk, task)
 
-        searchable_text = " ".join(
-            value for value in (row.get("text"), row.get("table_description")) if isinstance(value, str)
-        ).casefold()
-        keyword_score = sum(1 for keyword in keywords if keyword.casefold() in searchable_text)
-        if keyword_score:
-            keyword_scores[chunk_id] = keyword_score
+            searchable_text = _outline_text(section, chunk)
+            for keyword in task.get("keywords") or []:
+                if isinstance(keyword, str) and keyword.strip() and keyword.casefold() in searchable_text:
+                    score += 20
+            semantic_query = task.get("semantic_query")
+            if isinstance(semantic_query, str) and semantic_query.casefold() in searchable_text:
+                score += 15
 
-    vector_order = sorted(vector_scores, key=vector_scores.get, reverse=True)
-    keyword_order = sorted(
-        keyword_scores,
-        key=lambda chunk_id: (keyword_scores[chunk_id], vector_scores.get(chunk_id, -1.0)),
-        reverse=True,
-    )
-    vector_ranks = {chunk_id: rank for rank, chunk_id in enumerate(vector_order, start=1)}
-    keyword_ranks = {chunk_id: rank for rank, chunk_id in enumerate(keyword_order, start=1)}
-
-    ranked_ids = set(vector_ranks) | set(keyword_ranks)
-    fused = []
-    for chunk_id in ranked_ids:
-        row = unique_rows[chunk_id]
-        fusion_score = (
-            vector_weight / (rrf_k + vector_ranks[chunk_id])
-            if chunk_id in vector_ranks
-            else 0.0
-        ) + (
-            keyword_weight / (rrf_k + keyword_ranks[chunk_id])
-            if chunk_id in keyword_ranks
-            else 0.0
-        )
-        chunk_type = row.get("chunk_type")
-        fused.append(
-            {
-                "document_id": row.get("document_id"),
-                "source": row.get("source"),
-                "company_code": row.get("company_code"),
-                "company_name": row.get("company_name"),
-                "report_year": row.get("report_year"),
-                "reporting_period": row.get("reporting_period"),
-                "report_type": row.get("report_type"),
-                "chunk_id": chunk_id,
-                "type": chunk_type,
-                "text": row.get("text"),
-                "table_description": row.get("table_description") if chunk_type == "table" else None,
-                "table_unit": row.get("table_unit") if chunk_type == "table" else None,
-                "section_title": row.get("section_title"),
-                "subsection_title": row.get("subsection_title"),
-                "page_start": row.get("page_start"),
-                "page_end": row.get("page_end"),
-                "vector_score": vector_scores.get(chunk_id),
-                "vector_rank": vector_ranks.get(chunk_id),
-                "keyword_score": keyword_scores.get(chunk_id, 0),
-                "keyword_rank": keyword_ranks.get(chunk_id),
-                "rrf_score": fusion_score,
-            }
-        )
-
-    fused.sort(
-        key=lambda item: (
-            item["rrf_score"],
-            item["vector_score"] if item["vector_score"] is not None else -1.0,
-            item["keyword_score"],
-            item["chunk_id"],
-        ),
-        reverse=True,
-    )
-    return fused[:top_k]
+            query_tokens = {
+                token.casefold()
+                for token in semantic_query.split()
+                if isinstance(semantic_query, str) and len(token) >= 4
+            } if isinstance(semantic_query, str) else set()
+            matched_tokens = sum(1 for token in query_tokens if token in searchable_text)
+            score += min(matched_tokens, 5)
+            if score > 0:
+                candidates.append((score, chunk_id))
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    selected = []
+    seen = set()
+    for _, chunk_id in candidates:
+        if chunk_id not in seen:
+            selected.append(chunk_id)
+            seen.add(chunk_id)
+        if len(selected) >= max_chunks:
+            break
+    return selected
 
 
 def _flatten_group_chunks(evidence_groups: list[dict[str, Any]], *, top_k: int) -> list[dict[str, Any]]:
@@ -375,19 +405,12 @@ def _flatten_group_chunks(evidence_groups: list[dict[str, Any]], *, top_k: int) 
                 merged["matched_operands"] = [operand_name] if operand_name else []
                 by_chunk_id[str(chunk_id)] = merged
                 continue
-            existing["rrf_score"] = max(float(existing.get("rrf_score") or 0), float(chunk.get("rrf_score") or 0))
-            existing["keyword_score"] = max(
-                int(existing.get("keyword_score") or 0),
-                int(chunk.get("keyword_score") or 0),
-            )
             if operand_name and operand_name not in existing.setdefault("matched_operands", []):
                 existing["matched_operands"].append(operand_name)
     chunks = list(by_chunk_id.values())
     chunks.sort(
         key=lambda item: (
             len(item.get("matched_operands") or []),
-            item.get("rrf_score") or 0.0,
-            item.get("keyword_score") or 0,
             item.get("chunk_id") or "",
         ),
         reverse=True,
@@ -399,15 +422,12 @@ def retrieve_entity_plan(
     request: dict[str, Any],
     *,
     top_k: int = 5,
-    rrf_k: int = DEFAULT_RRF_K,
-    vector_weight: float = DEFAULT_VECTOR_WEIGHT,
-    keyword_weight: float = DEFAULT_KEYWORD_WEIGHT,
     driver: Any | None = None,
     database: str | None = None,
-    embedding_provider: EmbeddingProvider | None = None,
-    chunk_provider: ChunkProvider | None = None,
+    outline_provider: OutlineProvider | None = None,
+    selected_chunk_provider: SelectedChunkProvider | None = None,
 ) -> dict[str, Any]:
-    """Retrieve evidence groups for one entity and its plan."""
+    """Retrieve evidence groups by selecting chunks from the document outline."""
 
     validated = _validate_entity_retrieval_input(request)
     question = validated["question"]
@@ -415,41 +435,13 @@ def retrieve_entity_plan(
     entity = validated["entity"]
     entity_plan = validated["entity_plan"]
     intent = entity_plan["intent"]
-    if (
-        isinstance(top_k, bool)
-        or not isinstance(top_k, int)
-        or top_k < 1
-        or isinstance(rrf_k, bool)
-        or not isinstance(rrf_k, int)
-        or rrf_k < 1
-    ):
-        raise RetrievalError("top_k and rrf_k must be positive integers.")
-    if (
-        not math.isfinite(vector_weight)
-        or not math.isfinite(keyword_weight)
-        or vector_weight < 0
-        or keyword_weight < 0
-        or vector_weight + keyword_weight <= 0
-    ):
-        raise RetrievalError("RRF weights must be non-negative and have a positive sum.")
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+        raise RetrievalError("top_k must be a positive integer.")
 
     tasks = _make_retrieval_tasks(question=question, entity=entity, entity_plan=entity_plan)
-    embedding_provider = embedding_provider or create_embeddings
-    semantic_queries = []
-    for task in tasks:
-        semantic_query = task["semantic_query"]
-        if semantic_query not in semantic_queries:
-            semantic_queries.append(semantic_query)
-    try:
-        embeddings, _ = embedding_provider(semantic_queries)
-    except EmbeddingClientError as error:
-        raise RetrievalError(f"Could not embed semantic query: {error}") from error
-    if len(embeddings) != len(semantic_queries) or any(not embedding for embedding in embeddings):
-        raise RetrievalError("Embedding provider did not return one non-empty vector per query.")
-    query_embeddings = dict(zip(semantic_queries, embeddings))
 
     owns_driver = False
-    if chunk_provider is None:
+    if outline_provider is None or selected_chunk_provider is None:
         owns_driver = driver is None
         if owns_driver:
             driver, configured_database = connect_neo4j()
@@ -457,26 +449,35 @@ def retrieve_entity_plan(
         elif database is None:
             database = "neo4j"
 
-        def chunk_provider(task_entity: dict[str, Any]) -> list[dict[str, Any]]:
-            return query_entity_chunks(driver, database, task_entity)
+        if outline_provider is None:
+            def outline_provider(outline_entity: dict[str, Any]) -> dict[str, Any]:
+                return query_document_outline(driver, database or "neo4j", outline_entity)
+        if selected_chunk_provider is None:
+            def selected_chunk_provider(selected_entity: dict[str, Any], source_chunk_ids: list[str]) -> list[dict[str, Any]]:
+                return query_entity_chunks_by_source_ids(
+                    driver,
+                    database or "neo4j",
+                    selected_entity,
+                    source_chunk_ids,
+                )
 
     evidence_groups = []
     try:
+        if outline_provider is None or selected_chunk_provider is None:
+            raise RetrievalError("Outline and selected-chunk providers are required.")
+        outline = outline_provider(entity)
         for task in tasks:
             task_entity = {
                 **entity,
                 "required_chunk_type": task.get("required_chunk_type"),
             }
-            rows = chunk_provider(task_entity)
-            chunks = _rank_entity_chunks(
-                rows,
-                query_embeddings[task["semantic_query"]],
-                task["keywords"],
-                top_k=top_k,
-                rrf_k=rrf_k,
-                vector_weight=vector_weight,
-                keyword_weight=keyword_weight,
+            selected_chunk_ids = _select_outline_chunk_ids(
+                outline,
+                task,
+                max_chunks=1 if task["purpose"] == "operand" else top_k,
             )
+            selected_rows = selected_chunk_provider(task_entity, selected_chunk_ids)
+            chunks = [_row_to_chunk(row) for row in selected_rows]
             evidence_groups.append(
                 {
                     "purpose": task["purpose"],
@@ -485,6 +486,9 @@ def retrieve_entity_plan(
                         "semantic_query": task["semantic_query"],
                         "keywords": task["keywords"],
                         "required_chunk_type": task.get("required_chunk_type"),
+                        "selected_chunk_ids": selected_chunk_ids,
+                        "selected_table_ids": selected_chunk_ids,
+                        "retrieval_strategy": "outline",
                     },
                     "chunks": chunks,
                 }
@@ -498,7 +502,8 @@ def retrieve_entity_plan(
         for group in evidence_groups
         if group.get("purpose") == "operand" and not group.get("chunks")
     ]
-    status = "needs_evidence" if missing_operands else "retrieved"
+    has_empty_group = any(not group.get("chunks") for group in evidence_groups)
+    status = "needs_evidence" if missing_operands or has_empty_group else "retrieved"
     return {
         "entity_index": entity_index,
         "intent": intent,
@@ -517,15 +522,12 @@ def retrieve(
     expansion_output: dict[str, Any],
     *,
     top_k: int = 5,
-    rrf_k: int = DEFAULT_RRF_K,
-    vector_weight: float = DEFAULT_VECTOR_WEIGHT,
-    keyword_weight: float = DEFAULT_KEYWORD_WEIGHT,
     driver: Any | None = None,
     database: str | None = None,
-    embedding_provider: EmbeddingProvider | None = None,
-    chunk_provider: ChunkProvider | None = None,
+    outline_provider: OutlineProvider | None = None,
+    selected_chunk_provider: SelectedChunkProvider | None = None,
 ) -> dict[str, Any]:
-    """Retrieve ranked report chunks for each atomic entity in expansion output.
+    """Retrieve outline-selected report chunks for each atomic entity.
 
     The current implementation routes each entity through ``retrieve_entity_plan``.
     The returned result keeps a flattened ``chunks`` list for existing storage
@@ -537,23 +539,8 @@ def retrieve(
     intent = expansion["intent"]
     if intent == "other":
         return {"intent": intent, "direct_response": expansion["direct_response"], "results": []}
-    if (
-        isinstance(top_k, bool)
-        or not isinstance(top_k, int)
-        or top_k < 1
-        or isinstance(rrf_k, bool)
-        or not isinstance(rrf_k, int)
-        or rrf_k < 1
-    ):
-        raise RetrievalError("top_k and rrf_k must be positive integers.")
-    if (
-        not math.isfinite(vector_weight)
-        or not math.isfinite(keyword_weight)
-        or vector_weight < 0
-        or keyword_weight < 0
-        or vector_weight + keyword_weight <= 0
-    ):
-        raise RetrievalError("RRF weights must be non-negative and have a positive sum.")
+    if isinstance(top_k, bool) or not isinstance(top_k, int) or top_k < 1:
+        raise RetrievalError("top_k must be a positive integer.")
 
     entities = expansion["entities"]
     if not entities:
@@ -589,13 +576,10 @@ def retrieve(
                 "entity_plan": plan,
             },
             top_k=top_k,
-            rrf_k=rrf_k,
-            vector_weight=vector_weight,
-            keyword_weight=keyword_weight,
             driver=driver,
             database=database,
-            embedding_provider=embedding_provider,
-            chunk_provider=chunk_provider,
+            outline_provider=outline_provider,
+            selected_chunk_provider=selected_chunk_provider,
         )
         chunks = _flatten_group_chunks(entity_result["evidence_groups"], top_k=top_k)
         results.append(
@@ -619,8 +603,6 @@ def main() -> int:
         help="Validated expansion JSON. If omitted, JSON is read from stdin.",
     )
     parser.add_argument("--top-k", type=int, default=5)
-    parser.add_argument("--vector-weight", type=float, default=DEFAULT_VECTOR_WEIGHT)
-    parser.add_argument("--keyword-weight", type=float, default=DEFAULT_KEYWORD_WEIGHT)
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
@@ -629,8 +611,6 @@ def main() -> int:
         result = retrieve(
             expansion,
             top_k=args.top_k,
-            vector_weight=args.vector_weight,
-            keyword_weight=args.keyword_weight,
         )
     except Exception as error:
         print(f"Retrieval failed: {error}", file=sys.stderr)
@@ -642,4 +622,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import re
 from decimal import Decimal, InvalidOperation
 from typing import Any
@@ -12,6 +13,8 @@ from agents.solving.schema import CITATION_KEYS, NON_EVIDENCE_ARGUMENTS, PLAN_KE
 from skills.solving_prompt import SOLVING_SYSTEM_PROMPT
 from tools.calculator import SOLVING_TOOLS_BY_NAME
 
+
+LOGGER = logging.getLogger(__name__)
 
 NUMBER_PATTERN = re.compile(
     r"(?<![A-Za-z0-9])\(?-?\d[\d.,]*\)?"
@@ -30,6 +33,14 @@ UNIT_MULTIPLIERS = {
 
 class SolvingAgentError(RuntimeError):
     """Raised when the solver cannot produce a valid calculation plan."""
+
+
+def _preview(value: Any, *, max_chars: int = 240) -> str:
+    text = str(value)
+    text = " ".join(text.split())
+    if len(text) <= max_chars:
+        return text
+    return f"{text[: max_chars - 3].rstrip()}..."
 
 
 def _normalize_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -62,6 +73,8 @@ def _normalize_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
                 "report_type": item.get("report_type"),
                 "page_start": item.get("page_start"),
                 "page_end": item.get("page_end"),
+                "table_description": item.get("table_description"),
+                "table_unit": item.get("table_unit"),
             }
         )
     return normalized
@@ -80,11 +93,16 @@ def _tool_specs() -> list[dict[str, Any]]:
     return specs
 
 
-def _build_messages(question: str, evidence: list[dict[str, Any]]) -> list[dict[str, str]]:
+def _build_messages(
+    question: str,
+    evidence: list[dict[str, Any]],
+    operand_evidence_groups: list[dict[str, Any]] | None = None,
+) -> list[dict[str, str]]:
     user_payload = {
         "question": question,
         "available_tools": _tool_specs(),
         "evidence": evidence,
+        "operand_evidence_groups": operand_evidence_groups or [],
     }
     return [
         {"role": "system", "content": SOLVING_SYSTEM_PROMPT},
@@ -150,6 +168,45 @@ def _quote_contains_number(quote: str, expected: Any) -> bool:
         if expected_number in _financial_number_candidates(match.group(0)):
             return True
     return False
+
+
+def _html_rows(text: str) -> list[str]:
+    rows = re.findall(r"<tr\b[^>]*>.*?</tr>", text, flags=re.IGNORECASE | re.DOTALL)
+    return rows or [text]
+
+
+def _row_with_quote_and_number(quote: str, source_text: str, expected: Any) -> str | None:
+    quote_tokens = _word_tokens(quote)
+    quote_numbers = _numbers_in_text(quote)
+    normalized_quote = _normalize_text(quote)
+    for row in _html_rows(source_text):
+        normalized_row = _normalize_text(row)
+        if normalized_quote and normalized_quote in normalized_row and _quote_contains_number(row, expected):
+            LOGGER.debug(
+                "[solving] expanded citation by exact row match expected=%s quote=%s row=%s",
+                expected,
+                _preview(quote),
+                _preview(row),
+            )
+            return row
+        row_tokens = _word_tokens(row)
+        if quote_tokens and quote_tokens <= row_tokens and _quote_contains_number(row, expected):
+            LOGGER.debug(
+                "[solving] expanded citation by token row match expected=%s quote=%s row=%s",
+                expected,
+                _preview(quote),
+                _preview(row),
+            )
+            return row
+        if quote_numbers and quote_numbers <= _numbers_in_text(row) and _quote_contains_number(row, expected):
+            LOGGER.debug(
+                "[solving] expanded citation by numeric row match expected=%s quote=%s row=%s",
+                expected,
+                _preview(quote),
+                _preview(row),
+            )
+            return row
+    return None
 
 
 def _normalize_text(text: str) -> str:
@@ -252,12 +309,15 @@ def _validate_plan(plan: Any, evidence: list[dict[str, Any]]) -> dict[str, Any]:
         source_text = evidence_by_id[evidence_id]["text"]
         if not _quote_is_supported_by_evidence(quote, source_text):
             raise SolvingAgentError(f"Citation quote is not present in evidence {evidence_id!r}.")
-        if argument_name not in NON_EVIDENCE_ARGUMENTS and not _quote_contains_number(
-            quote, plan["arguments"][argument_name]
-        ):
-            raise SolvingAgentError(
-                f"Citation for {argument_name!r} does not contain the supplied numeric value."
-            )
+        if argument_name not in NON_EVIDENCE_ARGUMENTS:
+            expected_argument = plan["arguments"][argument_name]
+            if not _quote_contains_number(quote, expected_argument):
+                expanded_quote = _row_with_quote_and_number(quote, source_text, expected_argument)
+                if expanded_quote is None:
+                    raise SolvingAgentError(
+                        f"Citation for {argument_name!r} does not contain the supplied numeric value."
+                    )
+                citation["quote"] = expanded_quote
         citations_by_argument.setdefault(argument_name, []).append(citation)
 
     uncited_arguments = supplied_arguments - NON_EVIDENCE_ARGUMENTS - set(citations_by_argument)
@@ -298,6 +358,7 @@ def _public_citations(
                 "report_year": source["report_year"],
                 "reporting_period": source["reporting_period"],
                 "report_type": source["report_type"],
+                "table_unit": source.get("table_unit"),
             }
         )
     return result
@@ -324,6 +385,8 @@ def _not_ready_result(question: str, plan: dict[str, Any]) -> dict[str, Any]:
 def solve_financial_question(
     question: str,
     evidence: list[dict[str, Any]],
+    *,
+    operand_evidence_groups: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Plan and execute one calculator call using only caller-supplied evidence.
 
@@ -354,7 +417,7 @@ def solve_financial_question(
     try:
         raw_plan = chat_json(
             agent="solving",
-            messages=_build_messages(question, normalized_evidence),
+            messages=_build_messages(question, normalized_evidence, operand_evidence_groups),
             max_tokens=700,
             title="Financial report solving agent",
         )

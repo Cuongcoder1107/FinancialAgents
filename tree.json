@@ -1,0 +1,3601 @@
+{
+  "document": {
+    "document_id": "db3ae799908cf6234aaeecd4d3db4271339e288e179f149a6f59cffc725496b9",
+    "source": "D:\\Đồ án tốt nghiệp\\My_Thesis\\Test\\data\\AAA\\2024\\AAA_Baocaotaichinh_2024_Kiemtoan_Hopnhat\\AAA_Baocaotaichinh_2024_Kiemtoan_Hopnhat_extracted.txt",
+    "company_code": "AAA",
+    "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
+    "report_year": 2024,
+    "reporting_period": "cả năm",
+    "report_type": "hợp nhất"
+  },
+  "sections": [
+    {
+      "id": "section-001",
+      "title": "MỤC LỤC",
+      "chunks": [
+        {
+          "id": "chunk-00001",
+          "chunk_id": "b6deb7130276994a0f52c969718d2e0b669aa0e8f7fe268984bbd03afd2e19c7",
+          "type": "table",
+          "description": "Mục lục các báo cáo tài chính hợp nhất bao gồm thông tin chung, báo cáo của Ban Tổng Giám đốc, báo cáo kiểm toán độc lập, bằng cân đối kế toán, báo cáo kết quả hoạt động kinh doanh, báo cáo lưu chuyển tiền tệ và thuyết minh báo cáo tài chính.",
+          "page_start": 3,
+          "page_end": 3
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00001",
+          "chunk_id": "b6deb7130276994a0f52c969718d2e0b669aa0e8f7fe268984bbd03afd2e19c7",
+          "description": "Mục lục các báo cáo tài chính hợp nhất bao gồm thông tin chung, báo cáo của Ban Tổng Giám đốc, báo cáo kiểm toán độc lập, bằng cân đối kế toán, báo cáo kết quả hoạt động kinh doanh, báo cáo lưu chuyển tiền tệ và thuyết minh báo cáo tài chính."
+        }
+      ]
+    },
+    {
+      "id": "section-002",
+      "title": "THÔNG TIN CHUNG",
+      "chunks": [
+        {
+          "id": "chunk-00002",
+          "chunk_id": "f89475f2fabbfeea3665ba0212e4d6ee54157c030eb9f43be52ec51d9b0a5508",
+          "type": "text",
+          "subsection_title": "CÔNG TY",
+          "preview": "Công ty Cổ phần Nhựa An Phát Xanh (“Công ty”) là một công ty cổ phần được thành lập theo Luật Doanh nghiệp Việt Nam theo Giấy Chứng nhận Đăng ký Doanh nghiệp số 0403000550 do Sở Kế hoạch và Đầu tư tỉnh Hải Dương cấp ngày 9 tháng 3 năm 2007, và theo các Giấy Chứng nhận Đăng ký Doanh nghiệp điều chỉnh sau đó, với lần điều",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00004",
+          "chunk_id": "8d4cd31c087544bbf35098668e91eb8e5eb6d49e8e498de182b78bf0c9e423b5",
+          "type": "text",
+          "subsection_title": "HỘI ĐỒNG QUẢN TRỊ",
+          "preview": "Các thành viên Hội đồng Quản trị trong năm và vào ngày lập báo cáo này như sau:",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00006",
+          "chunk_id": "b805567efaf6cfc993f1108fd5d3a0bf666ea83dba5c9e88e66cb784f4a20d22",
+          "type": "text",
+          "subsection_title": "BAN TỔNG GIÁM ĐỐC",
+          "preview": "Các thành viên Ban Tổng Giám đốc trong năm và vào ngày lập báo cáo này như sau:",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00008",
+          "chunk_id": "8626ef6bbb89fe734b91528d44d60c4a22829c9a0308b6d4698dfee569802b4b",
+          "type": "text",
+          "subsection_title": "BAN KIỂM SOÁT",
+          "preview": "Các thành viên Ban kiểm soát trong năm và vào ngày lập báo cáo này như sau:",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00010",
+          "chunk_id": "54144ebce27081500ffdf87f754fd53c47235f4f0af9dcf3c7e3b85c3f8f4c88",
+          "type": "text",
+          "subsection_title": "NGƯỜI ĐẠI DIỆN THEO PHÁP LUẬT",
+          "preview": "Người đại diện theo pháp luật của Công ty từ ngày 1 tháng 1 năm 2024 đến ngày lập báo cáo tài chính hợp nhất này là Ông Nguyễn Lê Trung.\n\nBà Hòa Thị Thu Hà, Phó Tổng Giám đốc, được người đại diện theo pháp luật ủy quyền ký báo cáo tài chính theo Giấy ủy quyền số 1001/2022/UQ ngày 10 tháng 1 năm 2022.",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "id": "chunk-00011",
+          "chunk_id": "5d232bdf61a4be763e1674e6550f43888b7338b0c2ba2844728292b85f53d942",
+          "type": "text",
+          "subsection_title": "KIÊM TOÁN VIÊN",
+          "preview": "Công ty Trách nhiệm Hữu hạn Ernst & Young Việt Nam là công ty kiểm toán cho Công ty.",
+          "page_start": 5,
+          "page_end": 5
+        },
+        {
+          "id": "chunk-00003",
+          "chunk_id": "cff66f11253373949933236159c154bbec8f796151315e9680381e97cef631c1",
+          "type": "text",
+          "subsection_title": "CÔNG TY",
+          "preview": ", tỉnh Hải Dương, Việt Nam và Văn phòng đại diện tại Hà Nội: Tầng 16, tòa nhà PV Oil, số 148 đường Hoàng Quốc Việt, phường Nghĩa Tân, quận Cầu Giấy, thành phố Hà Nội, Việt Nam.",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00005",
+          "chunk_id": "fc24b1c911a6d98667edd0bb63813b1b73a627dfda8fabb9fd6c21ac3ffe662d",
+          "type": "table",
+          "subsection_title": "HỘI ĐỒNG QUẢN TRỊ",
+          "description": "Danh sách các thành viên Hội đồng Quản trị bao gồm Chủ tịch và các Thành viên.",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00007",
+          "chunk_id": "c7529b48f3769fcac8a6c1ce88d51b68619944051514c2b86bcf4ba60778f5ab",
+          "type": "table",
+          "subsection_title": "BAN TỔNG GIÁM ĐỐC",
+          "description": "Danh sách các thành viên Ban Tổng Giám đốc bao gồm Tổng Giám đốc và các Phó Tổng Giám đốc.",
+          "page_start": 4,
+          "page_end": 4
+        },
+        {
+          "id": "chunk-00009",
+          "chunk_id": "002795703b1b39a722bac74d2664c7e52aa9414c6897026a67e8fcfcfcf47c45",
+          "type": "table",
+          "subsection_title": "BAN KIỂM SOÁT",
+          "description": "Danh sách các thành viên Ban kiểm soát của công ty.",
+          "page_start": 4,
+          "page_end": 4
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00005",
+          "chunk_id": "fc24b1c911a6d98667edd0bb63813b1b73a627dfda8fabb9fd6c21ac3ffe662d",
+          "description": "Danh sách các thành viên Hội đồng Quản trị bao gồm Chủ tịch và các Thành viên."
+        },
+        {
+          "id": "chunk-00007",
+          "chunk_id": "c7529b48f3769fcac8a6c1ce88d51b68619944051514c2b86bcf4ba60778f5ab",
+          "description": "Danh sách các thành viên Ban Tổng Giám đốc bao gồm Tổng Giám đốc và các Phó Tổng Giám đốc."
+        },
+        {
+          "id": "chunk-00009",
+          "chunk_id": "002795703b1b39a722bac74d2664c7e52aa9414c6897026a67e8fcfcfcf47c45",
+          "description": "Danh sách các thành viên Ban kiểm soát của công ty."
+        }
+      ]
+    },
+    {
+      "id": "section-003",
+      "title": "BÁO CÁO CỦA BAN TỔNG GIÁM ĐỐC",
+      "chunks": [
+        {
+          "id": "chunk-00013",
+          "chunk_id": "11cbca47e86b46c08d186065eed09c9941f3839a81583f83b02de086d6d63bba",
+          "type": "text",
+          "subsection_title": "TRÁCH NHIỆM CỦA BAN TỔNG GIÁM ĐỐC ĐỐI VỚI BÁO CÁO TÀI CHÍNH HỢP NHẤT",
+          "preview": "Ban Tổng Giám đốc chịu trách nhiệm đảm bảo báo cáo tài chính hợp nhất cho từng năm tài chính phân ánh trung thực và hợp lý tinh hình tài chính hợp nhất, kết quả hoạt động kinh doanh hợp nhất và tinh hình lưu chuyển tiền tệ hợp nhất của Nhóm Công ty trong năm. Trong quá trình lập báo cáo tài chính hợp nhất này, Ban Tổng ",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "id": "chunk-00015",
+          "chunk_id": "f8eacc23029f10c6c84b91faa864ed845529d4324453f12d83bd691270a7666a",
+          "type": "text",
+          "subsection_title": "CÔNG BỐ CỦA BAN TỔNG GIÁM ĐỐC",
+          "preview": "Theo ý kiến của Ban Tổng Giám đốc, báo cáo tài chính hợp nhất kèm theo phần ánh trung thực và hợp lý tính hình tài chính hợp nhất của Nhóm Công ty vào ngày 31 tháng 12 năm 2024, kết quả hoạt động kinh doanh hợp nhất và tính hình lưu chuyển tiền tệ hợp nhất cho năm tài chính kết thúc cùng ngày, phù hợp với các Chuẩn mực ",
+          "page_start": 6,
+          "page_end": 7
+        },
+        {
+          "id": "chunk-00016",
+          "chunk_id": "7f748312c8d14a47b137ea1ffd61d703d29f5cb7f4ebdb78db2a8b74dec7fa09",
+          "type": "text",
+          "subsection_title": "EY",
+          "preview": "Shape the future with confidence\n\nErnst & Young Vietnam Limited\n20th Floor, Bitexco Financial Tower\n2 Hai Trieu Street, District 1\nHo Chi Minh City, Vietnam\n\nTel: +84 28 3824 5252\nEmail: eyhcmc@vn.ey.com\nWebsite (EN): ey.com/en_vn\nWebsite (VN): ey.com/vi_vn\n\nSố tham chiếu: 12117920/E-68434748-HN",
+          "page_start": 7,
+          "page_end": 7
+        },
+        {
+          "id": "chunk-00012",
+          "chunk_id": "d113c89445678429a626023cd65dbeb5441fba4adbc81273c526f6f117cc5ad2",
+          "type": "text",
+          "preview": "Ban Tổng Giám đốc Công ty Cổ phần Nhựa An Phát Xanh (\"Công ty\") trình bày báo cáo này và báo cáo tài chính hợp nhất của Công ty và các công ty con (sau đây gọi chung là \"Nhóm Công ty\") cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024.",
+          "page_start": 6,
+          "page_end": 6
+        },
+        {
+          "id": "chunk-00014",
+          "chunk_id": "b2ecb8581b887995bb3c9ab18c77b319188e4a5876834e086fa79e02f86230cc",
+          "type": "text",
+          "subsection_title": "TRÁCH NHIỆM CỦA BAN TỔNG GIÁM ĐỐC ĐỐI VỚI BÁO CÁO TÀI CHÍNH HỢP NHẤT",
+          "preview": "t động.\n\nBan Tổng Giám đốc chịu trách nhiệm đảm bảo việc các số sách kế toán thích hợp được lưu giữ để phản ánh tỉnh hình tài chính hợp nhất của Nhóm Công ty, với mức độ chính xác hợp lý, tại bắt ký thời điểm nào và đảm bảo rằng các số sách kế toán tuân thủ với chế độ kế toán đã được áp dụng. Ban Tổng Giám đốc cũng chịu",
+          "page_start": 6,
+          "page_end": 6
+        }
+      ],
+      "tables": []
+    },
+    {
+      "id": "section-004",
+      "title": "BÁO CÁO KIỂM TOÁN ĐỘC LẬP",
+      "chunks": [
+        {
+          "id": "chunk-00020",
+          "chunk_id": "0698c49e1223e81badd65f2720b0afe3db1c50f8979dfe038c3aa418cd552af6",
+          "type": "text",
+          "subsection_title": "EY",
+          "preview": "Shape the future with confidence\n\nÝ kiến của Kiểm toán viên\n\nTheo ý kiến của chúng tôi, báo cáo tài chính hợp nhất đã phần ánh trung thực và hợp lý, trên các khía cạnh trọng yếu, tỉnh hình tài chính hợp nhất của Nhóm Công ty tại ngày 31 tháng 12 năm 2024, cũng như kết quả hoạt động kinh doanh hợp nhất và tỉnh hình lưu c",
+          "page_start": 8,
+          "page_end": 8
+        },
+        {
+          "id": "chunk-00017",
+          "chunk_id": "187665485c2c1d73e5a67887bf2399c7163f1cb171fb9f9bf86e80264a248c75",
+          "type": "text",
+          "preview": "Kính gửi: Các cổ đông của Công ty Cổ phần Nhựa An Phát Xanh\n\nChúng tối đã kiểm toán báo cáo tài chính hợp nhất kèm theo của Công ty Cổ phần Nhưa An Phát Xanh (\"Công ty\") và các công ty con (sau đây gọi chung là \"Nhóm Công ty\"), được lập ngày 28 tháng 3 năm 2025 và được trình bày từ trang 6 đến trang 89, bao gồm bằng cân",
+          "page_start": 7,
+          "page_end": 8
+        },
+        {
+          "id": "chunk-00018",
+          "chunk_id": "468c118037b7d94c30247e1605563159a2ef9e843b40c7300cb34f215bd33813",
+          "type": "text",
+          "preview": "lập và trình bày báo cáo tài chính hợp nhất và chịu trách nhiệm về kiểm soát nội bộ mà Ban Tổng Giám đốc Công ty xác định là cần thiết để đảm bảo cho việc lập và trình bày báo cáo tài chính hợp nhất không có sai sót trọng yếu do gian lận hoặc nhằm lẫn.\n\nTrách nhiệm của Kiểm toán viên\n\nTrách nhiệm của chúng tôi là đưa ra",
+          "page_start": 7,
+          "page_end": 8
+        },
+        {
+          "id": "chunk-00019",
+          "chunk_id": "6aba6e64309adadaa3e8a868452db3300a7ed2316acd5a729fca129e96d334f4",
+          "type": "text",
+          "preview": "n báo cáo tài chính hợp nhất. Các thủ tục kiểm toán được lựa chọn dựa trên xét đoán của kiểm toán viên, bao gồm đánh giá rủi ro có sai sót trọng yếu trong báo cáo tài chính hợp nhất do gian lập hoặc nhằm lẫn. Khí thực hiện đánh giá các rủi ro này, kiểm toán viên đã xem xét kiểm soát nội bộ của Nhóm Công ty liên quan đến",
+          "page_start": 7,
+          "page_end": 8
+        }
+      ],
+      "tables": []
+    },
+    {
+      "id": "section-005",
+      "title": "BẢNG CÂN ĐỐI KẾ TOÁN HỢP NHẤT",
+      "chunks": [
+        {
+          "id": "chunk-00021",
+          "chunk_id": "b7d43426f1b4e7371c8f372e870f3999fa4025318b31d8f1b124dcc2e2ec8247",
+          "type": "text",
+          "preview": "ngày 31 tháng 12 năm 2024\n\nĐơn vị tính: VND",
+          "page_start": 9,
+          "page_end": 9
+        },
+        {
+          "id": "chunk-00022",
+          "chunk_id": "2f1b17b1c92b3a52e010bfc9952db84638e7ad051c0c3920f2477ad894172c48",
+          "type": "table",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản ngắn hạn của công ty tại ngày 31 tháng 12 năm 2024, bao gồm các khoản tiền, đầu tư tài chính ngắn hạn, các khoản phải thu ngắn hạn, hàng tồn kho và tài sản ngắn hạn khác.",
+          "unit": "VND",
+          "page_start": 9,
+          "page_end": 9
+        },
+        {
+          "id": "chunk-00023",
+          "chunk_id": "b752a634a9a7fe8de9411ffbc741366d56699991974dafa72cdac585b8a8c9ee",
+          "type": "text",
+          "preview": "ngày 31 tháng 12 năm 2024\n\nĐơn vị tính: VND",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "id": "chunk-00024",
+          "chunk_id": "46a463da0048e0caeed476c4b11393e7fa7ea93cc52cc65dbcbaba7b46475b02",
+          "type": "table",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản dài hạn của công ty, bao gồm các khoản phải thu dài hạn, tài sản cố định, bất động sản đầu tư, tài sản dở dang dài hạn, đầu tư tài chính dài hạn và tài sản dài hạn khác, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 10,
+          "page_end": 10
+        },
+        {
+          "id": "chunk-00025",
+          "chunk_id": "8e719a9a8e40bf0042d30465eab20156d5f392014c4fbd5fa32ac44773687cd8",
+          "type": "text",
+          "preview": "ngày 31 tháng 12 năm 2024\n\nĐơn vị tính: VND",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "id": "chunk-00026",
+          "chunk_id": "40234fe4b815fe91383f6330f1efd23e2169b667ec69b5822a1206c82b5dba11",
+          "type": "table",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện nguồn vốn của công ty, bao gồm nợ ngắn hạn, nợ dài hạn và vốn chủ sở hữu, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 11,
+          "page_end": 11
+        },
+        {
+          "id": "chunk-00027",
+          "chunk_id": "94a95fddfc074d48b7434e11ed15e36edca77724c54f4edf77620df449254da2",
+          "type": "text",
+          "preview": "Nguyễn Thị Thùy Vân\n\nNgười lập\n\nNguyễn Thị Thùy Vân\n\nKế toán trường\n\nHòa Thị Thu Hà\n\nPhó Tổng Giám đốc",
+          "page_start": 11,
+          "page_end": 11
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00022",
+          "chunk_id": "2f1b17b1c92b3a52e010bfc9952db84638e7ad051c0c3920f2477ad894172c48",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản ngắn hạn của công ty tại ngày 31 tháng 12 năm 2024, bao gồm các khoản tiền, đầu tư tài chính ngắn hạn, các khoản phải thu ngắn hạn, hàng tồn kho và tài sản ngắn hạn khác.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00024",
+          "chunk_id": "46a463da0048e0caeed476c4b11393e7fa7ea93cc52cc65dbcbaba7b46475b02",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện tài sản dài hạn của công ty, bao gồm các khoản phải thu dài hạn, tài sản cố định, bất động sản đầu tư, tài sản dở dang dài hạn, đầu tư tài chính dài hạn và tài sản dài hạn khác, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00026",
+          "chunk_id": "40234fe4b815fe91383f6330f1efd23e2169b667ec69b5822a1206c82b5dba11",
+          "description": "Bảng cân đối kế toán hợp nhất thể hiện nguồn vốn của công ty, bao gồm nợ ngắn hạn, nợ dài hạn và vốn chủ sở hữu, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-006",
+      "title": "BÁO CÁO KÊT QUÀ HOAT ĐÔNG KINH DOANH HỢP NHẤT",
+      "chunks": [
+        {
+          "id": "chunk-00028",
+          "chunk_id": "a36574dde03148b2f2da0415a09384a6035ae6c5ef67e436b0e952f3e738817f",
+          "type": "text",
+          "preview": "cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024\n\nDon vị tính: VND",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "id": "chunk-00031",
+          "chunk_id": "0145e44d59a75375e3095b39c08f32284843b07fdeefe4f3f8f488316a67648b",
+          "type": "text",
+          "subsection_title": "B02-DN/HN",
+          "preview": "Đơn vị tính: VND",
+          "page_start": 13,
+          "page_end": 13
+        },
+        {
+          "id": "chunk-00032",
+          "chunk_id": "f78033a48bf5c41b3acf8b1d2c7eb56ff730d56b86e4b8e5cf315b139105296d",
+          "type": "table",
+          "subsection_title": "B02-DN/HN",
+          "description": "Bảng báo cáo lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 13,
+          "page_end": 13
+        },
+        {
+          "id": "chunk-00029",
+          "chunk_id": "10efb6bb20f05564a5a01dcc94f00cd840a00d4c9382e29474ac1f6d4725fd8c",
+          "type": "table",
+          "description": "Bảng báo cáo kết quả hoạt động kinh doanh hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu như doanh thu bán hàng, lợi nhuận gộp, lợi nhuận thuần từ hoạt động kinh doanh, và lợi nhuận sau thuế.",
+          "unit": "VND",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "id": "chunk-00030",
+          "chunk_id": "a9c6d5720bf1db3a69c9cc7acd8dea2fa385f76c4fdcc2bb0508b778c48f6799",
+          "type": "text",
+          "preview": "FA GTADOR\nCO\nBRACH N\nERNS\nVIE\nXAVN 1-T",
+          "page_start": 12,
+          "page_end": 12
+        },
+        {
+          "id": "chunk-00033",
+          "chunk_id": "3773daa8b9fa2cb29d05e59a3b3f667e548e39e93521190309c0d051269270f4",
+          "type": "text",
+          "subsection_title": "B02-DN/HN",
+          "preview": "Hải Dương, Việt Nam\n\nNgày 28 tháng 3 năm 2025\n\nNguyễn Thị Thùy Vân\nNgười lập\n\nNguyễn Thị Thùy Vân\nKế toán trường\n\nHòa Thị Thu Hà\nPhó Tổng Giám đốc",
+          "page_start": 13,
+          "page_end": 13
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00032",
+          "chunk_id": "f78033a48bf5c41b3acf8b1d2c7eb56ff730d56b86e4b8e5cf315b139105296d",
+          "description": "Bảng báo cáo lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm nay và năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00029",
+          "chunk_id": "10efb6bb20f05564a5a01dcc94f00cd840a00d4c9382e29474ac1f6d4725fd8c",
+          "description": "Bảng báo cáo kết quả hoạt động kinh doanh hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu như doanh thu bán hàng, lợi nhuận gộp, lợi nhuận thuần từ hoạt động kinh doanh, và lợi nhuận sau thuế.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-007",
+      "title": "BÁO CÁO LƯU CHUYÊN TIÊN TỆ HỢP NHẤT",
+      "chunks": [
+        {
+          "id": "chunk-00036",
+          "chunk_id": "d3faebf45ddaedcced8e9a9704fae34d271181a4618d3cdb8c5befba2e70c460",
+          "type": "text",
+          "subsection_title": "B03-DN/HN",
+          "preview": "BÁO CÁO LƯU CHUYÊN TIỀN TỆ HỢP NHẤT (tiếp theo)\n\ncho năm tài chính kết thúc ngày 31 tháng 12 năm 2024\n\nĐơn vị tính: VND",
+          "page_start": 15,
+          "page_end": 15
+        },
+        {
+          "id": "chunk-00034",
+          "chunk_id": "98361835083e6cfd9f1eeb223a90d151055faf279a1d5e38b2a5a327174e1dbb",
+          "type": "text",
+          "preview": "cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024\n\nĐơn vị tính: VND",
+          "page_start": 14,
+          "page_end": 14
+        },
+        {
+          "id": "chunk-00035",
+          "chunk_id": "fcaa974dbc9b040a97dba1f90878b1b87c8ed415a053757e53fa3a3fa6f4d980",
+          "type": "table",
+          "description": "Bảng báo cáo lưu chuyển tiền tệ hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu về lưu chuyển tiền từ hoạt động kinh doanh và đầu tư.",
+          "unit": "VND",
+          "page_start": 14,
+          "page_end": 14
+        },
+        {
+          "id": "chunk-00037",
+          "chunk_id": "0363e25dc9d0bdd7c07ae346c89e53f95585e06c2795117172f40ab86df70b33",
+          "type": "table",
+          "subsection_title": "B03-DN/HN",
+          "description": "Bảng báo cáo lưu chuyển tiền từ hoạt động tài chính, bao gồm các chỉ tiêu như tiền thu từ đi vay, tiền trả nợ gốc vay, cổ tức đã trả, và lưu chuyển tiền thuần từ hoạt động tài chính trong năm tài chính kết thúc ngày 31 tháng 12 năm 2024.",
+          "unit": "VND",
+          "page_start": 15,
+          "page_end": 15
+        },
+        {
+          "id": "chunk-00038",
+          "chunk_id": "b3ee0302c44d1f019d426d7af82c9f3661ddfc8a2319ade6f8f711f5de41d777",
+          "type": "text",
+          "subsection_title": "B03-DN/HN",
+          "preview": "Nguyễn Thị Thùy Vân\nNgười lập\n\nNguyễn Thị Thùy Vân\nKế toán trường\n\nHải Dương, Việt Nam\n\nNgày 28 tháng 3 năm 2025\n\nHòa Thị Thu Hà\nPhó Tổng Giám đốc",
+          "page_start": 15,
+          "page_end": 15
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00035",
+          "chunk_id": "fcaa974dbc9b040a97dba1f90878b1b87c8ed415a053757e53fa3a3fa6f4d980",
+          "description": "Bảng báo cáo lưu chuyển tiền tệ hợp nhất cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024, bao gồm các chỉ tiêu về lưu chuyển tiền từ hoạt động kinh doanh và đầu tư.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00037",
+          "chunk_id": "0363e25dc9d0bdd7c07ae346c89e53f95585e06c2795117172f40ab86df70b33",
+          "description": "Bảng báo cáo lưu chuyển tiền từ hoạt động tài chính, bao gồm các chỉ tiêu như tiền thu từ đi vay, tiền trả nợ gốc vay, cổ tức đã trả, và lưu chuyển tiền thuần từ hoạt động tài chính trong năm tài chính kết thúc ngày 31 tháng 12 năm 2024.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-008",
+      "title": "THUYẾT MINH BÁO CÁO TÀI CHÍNH HỢP NHẤT",
+      "chunks": [
+        {
+          "id": "chunk-00039",
+          "chunk_id": "7d277dee76d4b3fe884bb2165a000f6d3b57dd05c71a11fe33c9181a77e22a36",
+          "type": "text",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 16,
+          "page_end": 16
+        }
+      ],
+      "tables": []
+    },
+    {
+      "id": "section-009",
+      "title": "1. THÔNG TIN VỀ CÔNG TY",
+      "chunks": [
+        {
+          "id": "chunk-00040",
+          "chunk_id": "f475c509386b1055c191d4ac2827a97fbf48487f91c8009a77fdc0012556de14",
+          "type": "text",
+          "preview": "Công ty Cổ phần Nhựa An Phát Xanh (\"Công ty\") là một công ty cổ phần được thành lập theo Luật Doanh nghiệp của Việt Nam theo Giấy Chứng nhận Đăng ký Doanh nghiệp số 0403000550 do Sở Kế hoạch và Đầu tư tỉnh Hải Dương cấp ngày 9 tháng 3 năm 2007, và theo các Giấy Chứng nhận Đăng ký Doanh nghiệp điều chỉnh sau đó, với lần ",
+          "page_start": 16,
+          "page_end": 16
+        },
+        {
+          "id": "chunk-00041",
+          "chunk_id": "9ace1fd6b575c755c6c1045dc210245bd51c0c54143b57a40f4a4106cb12e910",
+          "type": "text",
+          "preview": " 1.\n\nChu kỳ sản xuất kinh doanh của hoạt động đầu tư và phát triển hạ tầng khu công nghiệp của Nhóm Công ty có thể kéo dài trên 12 tháng. Chu kỳ các hoạt động sản xuất kinh doanh khác của Nhóm Công ty là 12 tháng.\n\nCông ty có trụ sở chính tại Lô CN11+CN12, cụm Công nghiệp An Đồng, thị trấn Nam Sách, huyện Nam Sách, tỉnh",
+          "page_start": 16,
+          "page_end": 16
+        },
+        {
+          "id": "chunk-00042",
+          "chunk_id": "e1ac44462e763d7858580554210f13ad5e60d01f912e61dd1626bbc075c65d92",
+          "type": "text",
+          "preview": "Cơ cấu tổ chức\n\nTại ngày 31 tháng 12 năm 2024, Công ty có 17 công ty con (ngày 31 tháng 12 năm 2023: 11 công ty con) với chi tiết như sau:",
+          "page_start": 17,
+          "page_end": 17
+        },
+        {
+          "id": "chunk-00043",
+          "chunk_id": "f0ba65615b647a1366de4dd8088860c4b10c4d5ea12c821db6a3b581dfee3bf1",
+          "type": "table",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con thuộc Tập đoàn An Phát tại ngày 31 tháng 12 năm 2024 và 2023.",
+          "unit": "%",
+          "page_start": 17,
+          "page_end": 17
+        },
+        {
+          "id": "chunk-00044",
+          "chunk_id": "e6ec17917edfde4a862e4339b14bfb41f7439a15d70dbcf96d60f7a88ca53584",
+          "type": "text",
+          "preview": "THUYÊT MINH BÁO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo) vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc",
+          "page_start": 18,
+          "page_end": 18
+        },
+        {
+          "id": "chunk-00045",
+          "chunk_id": "dafd9244f4c2ec26f1a36aa0c8769b0ae6f7916c35330443c8ec126038751c7e",
+          "type": "text",
+          "preview": "Cơ cấu tổ chức (tiếp theo)",
+          "page_start": 18,
+          "page_end": 18
+        },
+        {
+          "id": "chunk-00046",
+          "chunk_id": "25f14c368060ab679c9383a0cb5bb69af81dca709a525e916c6abb7f46df5b87",
+          "type": "table",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty tính đến ngày 31 tháng 12 năm 2024 và 2023.",
+          "unit": "%",
+          "page_start": 18,
+          "page_end": 18
+        },
+        {
+          "id": "chunk-00047",
+          "chunk_id": "6f2bbd3976c6f6e8ab4e48341cfe46345f89ae1a2bebd6bd555697664ef2d9fe",
+          "type": "text",
+          "preview": "Cơ cấu tổ chức (tiếp theo)",
+          "page_start": 19,
+          "page_end": 19
+        },
+        {
+          "id": "chunk-00048",
+          "chunk_id": "a653ffbc211c99a88d13af7d09ecc72980a7d7bc0edd268c74c4a69786ff1e09",
+          "type": "table",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con tính đến ngày 31 tháng 12 năm 2024 và 2023, bao gồm địa chỉ và hoạt động chính của từng công ty.",
+          "unit": "%",
+          "page_start": 19,
+          "page_end": 19
+        },
+        {
+          "id": "chunk-00049",
+          "chunk_id": "a319e2d1d83e77e1a75d871b616d130a68f739497c32d75b785847f04f299424",
+          "type": "text",
+          "preview": "(i) Tỷ lệ lợi ích và tỷ lệ biểu quyết trong các công ty con này khác nhau do Công ty kiểm soát các công ty con này trực tiếp và/hoặc gián tiếp thông qua một số công ty con khác.\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 19,
+          "page_end": 20
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00043",
+          "chunk_id": "f0ba65615b647a1366de4dd8088860c4b10c4d5ea12c821db6a3b581dfee3bf1",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con thuộc Tập đoàn An Phát tại ngày 31 tháng 12 năm 2024 và 2023.",
+          "unit": "%"
+        },
+        {
+          "id": "chunk-00046",
+          "chunk_id": "25f14c368060ab679c9383a0cb5bb69af81dca709a525e916c6abb7f46df5b87",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty tính đến ngày 31 tháng 12 năm 2024 và 2023.",
+          "unit": "%"
+        },
+        {
+          "id": "chunk-00048",
+          "chunk_id": "a653ffbc211c99a88d13af7d09ecc72980a7d7bc0edd268c74c4a69786ff1e09",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty con tính đến ngày 31 tháng 12 năm 2024 và 2023, bao gồm địa chỉ và hoạt động chính của từng công ty.",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "id": "section-010",
+      "title": "2. CƠ SỞ TRÌNH BÀY",
+      "chunks": [
+        {
+          "id": "chunk-00050",
+          "chunk_id": "748a2cddf3658150b9f2ebc8b709b2d1a743b0ddf772d89dbf7959f72752b7e8",
+          "type": "text",
+          "subsection_title": "2.1 Chuẩn mực và Chế độ kế toán áp dụng",
+          "preview": "Báo cáo tài chính hợp nhất của Nhóm Công ty được trình bày bằng đồng Việt Nam (\"VND\") và được lập phù hợp với Chế độ kế toán doanh nghiệp Việt Nam và Chuẩn mực kế toán Việt Nam do Bộ Tài chính ban hành theo:\n\n▶ Quyết định số 149/2001/QĐ-BTC ngày 31 tháng 12 năm 2001 về việc ban hành bớn Chuẩn mực kế toán Việt Nam (Đợt 1",
+          "page_start": 20,
+          "page_end": 20
+        },
+        {
+          "id": "chunk-00052",
+          "chunk_id": "82f50e3d5e650ddb21cc65fbcf46e134da2c6c27c03e35331f373e744c14ff32",
+          "type": "text",
+          "subsection_title": "2.2 Hình thức số kế toán áp dụng",
+          "preview": "Hình thức số kế toán được áp dụng của Nhóm Công ty là Nhật ký chung.",
+          "page_start": 20,
+          "page_end": 20
+        },
+        {
+          "id": "chunk-00053",
+          "chunk_id": "47e00429367734707282040e1f425418687e261b671dbab17bf8719e25c11933",
+          "type": "text",
+          "subsection_title": "2.3 Ký kế toán năm",
+          "preview": "Kỳ kế toán năm của Nhóm Công ty áp dụng cho việc lập báo cáo tài chính hợp nhất bắt đầu từ ngày 1 tháng 1 và kết thúc ngày 31 tháng 12.",
+          "page_start": 20,
+          "page_end": 20
+        },
+        {
+          "id": "chunk-00054",
+          "chunk_id": "871e06052007f62ec3777a1848b7da5c4852eddb5cd5a6666f74549316bbc0dc",
+          "type": "text",
+          "subsection_title": "2.4 Đơn vị tiền tệ trong kế toán",
+          "preview": "Báo cáo tài chính hợp nhất được lập bằng đơn vị tiền tệ trong kế toán của Nhóm Công ty là VND\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 20,
+          "page_end": 21
+        },
+        {
+          "id": "chunk-00055",
+          "chunk_id": "9da9f20e5e8445385071f398a946c7fcae74ec072a6a7b9690764497949b80ca",
+          "type": "text",
+          "subsection_title": "2.5 Cơ sở hợp nhất",
+          "preview": "Báo cáo tài chính hợp nhất bao gồm các báo cáo tài chính của Công ty mẹ và các công ty con cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024.\n\nCông ty con được hợp nhất toàn bộ kể từ ngày mua, là ngày Công ty nằm quyền kiểm soát công ty con, và tiếp tục được hợp nhất cho đến ngày Công ty chăm dứt quyền kiểm soát đối ",
+          "page_start": 21,
+          "page_end": 21
+        },
+        {
+          "id": "chunk-00051",
+          "chunk_id": "bc67a57037517456487daed882c0fee3a1e1498d42c358c54dced8a59f498a06",
+          "type": "text",
+          "subsection_title": "2.1 Chuẩn mực và Chế độ kế toán áp dụng",
+          "preview": "và việc sử dụng các báo cáo này không dành cho các đối tượng không được cung cấp các thông tin về các thủ tục và nguyên tắc và thông lệ kế toán tại Việt Nam và hơn nữa không được chủ định trình bày tính hình tài chính hợp nhất, kết quả hoạt động kinh doanh hợp nhất và tình hình lưu chuyển tiền tệ hợp nhất của Nhóm công ",
+          "page_start": 20,
+          "page_end": 20
+        },
+        {
+          "id": "chunk-00056",
+          "chunk_id": "94603cd21b563f784407c87b2faba72316a3ca8a7cd121b6bd6c18d05f9873da",
+          "type": "text",
+          "subsection_title": "2.5 Cơ sở hợp nhất",
+          "preview": "c giao dịch này được loại trừ hoàn toàn.\n\nLợi ích của các cổ đông không kiểm soát là phần lợi ích trong lãi, hoặc lỗ, và trong tài sản thuần của công ty con không được nắm giữ bởi Công ty và được trình bày riêng biết trên báo cáo kết quả hoạt động kinh doanh hợp nhất và được trình bày riêng biết trong phần vốn chủ sở hữ",
+          "page_start": 21,
+          "page_end": 21
+        }
+      ],
+      "tables": []
+    },
+    {
+      "id": "section-011",
+      "title": "3. TÓM TẮT CÁC CHÍNH SÁCH KẾ TOÁN CHỦ YẾU",
+      "chunks": [
+        {
+          "id": "chunk-00057",
+          "chunk_id": "48d479a4bd59003205d5d70e6f180fa5af270817ef02c8ea66ec0467ec62ab6c",
+          "type": "text",
+          "subsection_title": "3.1 Tiền và các khoản tương đương tiền",
+          "preview": "Tiền và các khoản tương đương tiền bao gồm tiền mặt tại quỹ, tiền gửi ngân hàng, tiền đang chuyển và các khoản đầu tư ngắn hạn có thời hạn gốc không quá ba tháng, có tính thanh khoản cao, có khả năng chuyển đổi dễ dàng thành các lượng tiền xác định và không có nhiều rủi ro trong chuyển đổi thành tiên.",
+          "page_start": 21,
+          "page_end": 21
+        },
+        {
+          "id": "chunk-00058",
+          "chunk_id": "f8b402e9d16743e9536245b741ebe6d8db0edbe3750fd133c4292b4ef78359c9",
+          "type": "text",
+          "subsection_title": "3.2 Hàng tồn kho",
+          "preview": "Hàng tồn kho liên quan đến các sản phẩm nhựa\n\nHàng tồn kho được tính theo giá gốc. Giá gốc hàng tồn kho bao gồm chi phí mua, chi phí chế biến (bao gồm chi phí nguyên vật liệu, chi phí lao động trực tiếp, chi phí liên quan trực tiếp khác, chi phí sản xuất chung có liên quan được phân bổ dựa trên mức độ hoạt động bình thư",
+          "page_start": 21,
+          "page_end": 22
+        },
+        {
+          "id": "chunk-00062",
+          "chunk_id": "ce565d9576625479bdcb620ef1c4d5d4fe2b0d2e0275107d12f46995e2f929a0",
+          "type": "text",
+          "subsection_title": "3.3 Các khoản phải thu",
+          "preview": "Các khoản phải thu được trình bày trên bằng cân đối kế toán hợp nhất theo giá trị ghi sổ các khoản phải thu từ khách hàng và phải thu khác sau khi cán trừ các khoản dự phòng được lập cho các khoản phải thu khó đòi.\n\nDự phòng nợ phải thu khó đòi thể hiện phần giá trị của các khoản phải thu mà Nhóm Công ty dự kiến không c",
+          "page_start": 22,
+          "page_end": 23
+        },
+        {
+          "id": "chunk-00063",
+          "chunk_id": "71f507536abf00a9b85c93cc2dee3fece1475b4ff39791077b3f152e83925728",
+          "type": "text",
+          "subsection_title": "3.4 Tài sản cố định hữu hình",
+          "preview": "Tài sản cố định hữu hình được thể hiện theo nguyên giá trừ đi giá trị khấu hao lũy kê.\n\nNguyên giá tài sản cố định hữu hình bao gồm giá mua và những chi phí có liên quan trực tiếp đến việc đưa tài sản vào sẵn sàng hoạt động như dự kiến và chi phí để tháo dỡ, di đời tài sản và khởi phục hiện trường tại địa điểm đặt tài s",
+          "page_start": 23,
+          "page_end": 23
+        },
+        {
+          "id": "chunk-00064",
+          "chunk_id": "3f725d26b9e4b4f452cb137876a7b6f5b4b569f51511507b303ff77e3b28fe9b",
+          "type": "text",
+          "subsection_title": "3.5 Thuê tài sản",
+          "preview": "Việc xác định một thỏa thuận có phải là thỏa thuận thuê tài sản hay không dựa trên bản chất của thỏa thuận đó tại thời điểm khởi đầu: liệu việc thực hiện thỏa thuận này có phụ thuộc vào việc sử dụng một tài sản nhất định và thỏa thuận có bao gồm điều khoản về quyền sử dụng tài sản hay không.\n\nThỏa thuận thuê tài sản đượ",
+          "page_start": 23,
+          "page_end": 23
+        },
+        {
+          "id": "chunk-00066",
+          "chunk_id": "91b8622a45a88317175688ce227da8d317ea7a6d6524bbbab26f426128160cd9",
+          "type": "text",
+          "subsection_title": "3.6 Tài sản cố định vô hình",
+          "preview": "Tài sản cố định vô hình được ghi nhận theo nguyên giá trừ đi giá trị hao mòn lũy kế.\n\nNguyên giá tài sản cố định vô hình bao gồm giá mua và những chi phí có liên quan trực tiếp đến việc đưa tài sản vào sử dụng như dự kiến.\n\nCác chỉ phí nâng cấp và đổi mới tài sản cố định vô hình được ghi tăng nguyên giá của tài sản và c",
+          "page_start": 23,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00067",
+          "chunk_id": "99716c0a05fe1cdda225ef62631a19d37ab5990a387994d85ce90c3d3938099d",
+          "type": "text",
+          "subsection_title": "3.7 Khấu hao và hao mòn",
+          "preview": "Khấu hao tài sản cố định hữu hình và hao mòn tài sản cố định vô hình được trích theo phương pháp khấu hao đường thẳng trong suốt thời gian hữu dụng ước tính của các tài sản như sau:",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00070",
+          "chunk_id": "14cfad3e463882f36c2635b66395ef4c06d4acefe0594bcf3a21cc53638c3fe2",
+          "type": "text",
+          "subsection_title": "3.8 Bất động sản đầu tư",
+          "preview": "Bắt động sản đầu tư được thể hiện theo nguyên giá bao gồm cả các chi phí giao dịch liên quan trừ đi giá trị khấu hao lũy kế.\n\nCác khoản chi phí liên quan đến bất động sản đầu tư phát sinh sau ghi nhận ban đầu được hạch toán vào giá trị còn lại của bất động sản đầu tư khi Nhóm Công ty có khả năng thu được các lợi ích kin",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00074",
+          "chunk_id": "c6b22beecd445fb852d171e0d50f67898d6258a104bb1cf09156a5042228cb54",
+          "type": "text",
+          "subsection_title": "3.9 Xây dựng cơ bản dở dang",
+          "preview": "Chi phí xây dựng cơ bản dở dang thể hiện chi phí mua sắm mới tài sản chưa được lắp đặt xong hoặc chi phí xây dựng cơ bản chưa được hoàn thành. Chi phí xây dựng cơ bản dở dang được ghi nhận theo giá gốc bao gồm toàn bộ chi phí cần thiết để xây dựng mới hoặc sửa chữa, cải tạo, mở rộng hay trang bị lại kỹ thuật công trình ",
+          "page_start": 25,
+          "page_end": 25
+        },
+        {
+          "id": "chunk-00075",
+          "chunk_id": "01555a591bbe406dd38e73534a34b3bf4c7dd24e45e652e16774f9a244cace28",
+          "type": "text",
+          "subsection_title": "3.10 Chi phí di vay",
+          "preview": "Chi phí đi vay bao gồm lãi tiền vay và các chi phí khác phát sinh liên quan trực tiếp đến các khoản vay của Nhóm Công ty. Chi phí đi vay được hạch toán như chi phí phát sinh trong năm ngoại trừ các khoản được vốn hóa như theo nội dung của đoạn tiếp theo.\n\nChi phí đi vay liên quan trực tiếp đến việc mua sắm, xây dựng hoặ",
+          "page_start": 25,
+          "page_end": 25
+        },
+        {
+          "id": "chunk-00076",
+          "chunk_id": "15e4bcd296ba6070bee2c70cf43ef04642d16ab30a675e3e6b923faf8ca94fac",
+          "type": "text",
+          "subsection_title": "3.11 Chi phí trả trước",
+          "preview": "Chi phí trả trước bao gồm các chi phí trả trước ngắn hạn hoặc chi phí trả trước dài hạn trên bằng cân đối kế toán hợp nhất và được phân bổ trong khoảng thời gian trả trước hoặc thời gian các lợi ích kinh tế tương ứng được tạo ra từ các chi phí này.\n\nCác loại chi phí sau đây được hạch toán vào chi phí trả trước dài hạn đ",
+          "page_start": 25,
+          "page_end": 26
+        },
+        {
+          "id": "chunk-00080",
+          "chunk_id": "3577d264338dd95c2ed05a153aa18f6549e938814a002b9d3dc6334972954e2c",
+          "type": "text",
+          "subsection_title": "3.12 Hợp nhất kinh doanh và lợi thế thương mại",
+          "preview": "Hợp nhất kinh doanh được hạch toán theo phương pháp giá mua. Giá phí hợp nhất kinh doanh bao gồm giá trị hợp lý tại ngày diễn ra trao đổi của các tài sản đem trao đổi, các khoản nợ phải trả đã phát sinh hoặc đã thừa nhận và các công cụ vốn do bên mua phát hành để đổi lấy quyền kiểm soát bên bị mua và các chi phí liên qu",
+          "page_start": 27,
+          "page_end": 27
+        },
+        {
+          "id": "chunk-00083",
+          "chunk_id": "aa11e9531e4b1ff9e16bcf55d9c9b1e7a9c5e6fb97f8a85a470c3ee70059750d",
+          "type": "text",
+          "subsection_title": "3.13 Mua tài sản và hợp nhất kinh doanh",
+          "preview": "Nhóm Công ty mua các công ty con sở hữu tài sản và có các hoạt động sản xuất kinh doanh. Tại thời điểm mua, Nhóm Công ty sẽ xác định việc mua công ty con có phải là giao dịch hợp nhất kinh doanh hay không. Giao dịch này được coi là hoạt động hợp nhất kinh doanh nếu công ty con có các hoạt động sản xuất kinh doanh gắn li",
+          "page_start": 27,
+          "page_end": 28
+        },
+        {
+          "id": "chunk-00084",
+          "chunk_id": "f5d9a4940cbe7dabefe35d12bb203c8e1337c1a64376c36d6584561e2563b767",
+          "type": "text",
+          "subsection_title": "3.14 Các khoản đầu tư",
+          "preview": "Đầu tư vào công ty liên kết\n\nCác khoản đầu tư vào công ty liên kết được hạch toán theo phương pháp vốn chủ sở hữu. Công ty liên kết là công ty mà trong đó Nhóm Công ty có ảnh hưởng đáng kể nhưng không phải là công ty con hay công ty liên doanh của Nhóm Công ty. Thông thường, Nhóm Công ty được coi là có ảnh hưởng đáng kể",
+          "page_start": 28,
+          "page_end": 28
+        },
+        {
+          "id": "chunk-00087",
+          "chunk_id": "7b2ff7676e1d3dff164880c79cd07614633991be2d23fa8db97c8582dfdeb504",
+          "type": "text",
+          "subsection_title": "3.15 Các khoản phải trả và chi phí trích trước",
+          "preview": "Các khoản phải trả và chi phí trích trước được ghi nhận cho số tiền phải trả trong tương lai liên quan đến hàng hóa và dịch vụ đã nhận được không phụ thuộc vào việc Nhóm Công ty đã nhận được hóa đơn của nhà cung cấp hay chưa.\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 28,
+          "page_end": 29
+        },
+        {
+          "id": "chunk-00088",
+          "chunk_id": "aaa39c9f3703dffd1bbfbccb70f5b27734582c27801480ce5a7db0292e43b957",
+          "type": "text",
+          "subsection_title": "3.16 Người mua trả tiền trước",
+          "preview": "Các khoản tiền khách hàng ứng trước để mua hàng hóa hoặc dịch vụ trong tương lai mà chưa đủ điều kiện để được ghi nhận là doanh thu trong năm được phần ánh trong tài khoản \"Người mua trả tiền trước\" trong phần nợ phải trả trên bằng cân đối kế toán hợp nhất.",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "id": "chunk-00089",
+          "chunk_id": "50ef05e5ddf792c123ab0b0942648c03eaf3ebb2606f518d8ac3fb44f34f9ad3",
+          "type": "text",
+          "subsection_title": "3.17 Các nghiệp vụ bằng ngoại tệ",
+          "preview": "Các nghiệp vụ phát sinh bằng các đơn vị tiền tệ khác với đơn vị tiền tệ kế toán của Nhóm Công ty (VND) được hạch toán theo tỷ giá giao dịch thực tế vào ngày phát sinh nghiệp vụ theo nguyên tắc sau:\n\nNghiệp vụ làm phát sinh các khoản phải thu được hạch toán theo tỷ giá mua của ngân hàng thương mại nơi Nhóm Công ty chỉ đị",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "id": "chunk-00092",
+          "chunk_id": "45cbd9cb087418771fc35392b0e27b0852c80f3243ddc153177b8a44a6bdf407",
+          "type": "text",
+          "subsection_title": "3.18 Vốn góp của chủ sở hữu",
+          "preview": "Cổ phiếu phổ thông\n\nCổ phiếu phổ thông được ghi nhận theo giá phát hành trừ đi các chi phí phát sinh liên quan trực tiếp đến việc phát hành cổ phiếu, sau khi trừ đi các ảnh hưởng thuế. Các chi phí này được ghi nhận là một khoản khấu trừ từ thẳng dư vốn cổ phần.\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thú",
+          "page_start": 29,
+          "page_end": 30
+        },
+        {
+          "id": "chunk-00094",
+          "chunk_id": "9400f0e1bc5f686757d8044ca1d25aaae282dabc555315c57037b280a4413e26",
+          "type": "text",
+          "subsection_title": "3.19 Phân chia lợi nhuận",
+          "preview": "Lợi nhuận thuần sau thuế thu nhập doanh nghiệp có thể được chia cho các cổ đông sau khi được đại hội đồng cổ đông phê duyệt và sau khi đã trích lập các quỹ dự phòng theo Điều lệ của Nhóm Công ty và các quy định của pháp luật Việt Nam.\n\nNhóm Công ty trích lập các quỹ dự phòng sau từ lợi nhuận thuần sau thuế thu nhập doan",
+          "page_start": 30,
+          "page_end": 30
+        },
+        {
+          "id": "chunk-00095",
+          "chunk_id": "7b9e1d974e3ffedc39ac2dfc42992da2a241e15fb8944484c4ca8b6cf4c8b455",
+          "type": "text",
+          "subsection_title": "3.20 Ghi nhận doanh thu",
+          "preview": "Doanh thu được ghi nhận khi Nhóm Công ty có khả năng nhận được các lợi ích kinh tế có thể xác định được một cách chắc chắn. Doanh thu được xác định theo giá trị hợp lý của các khoản đã thu hoặc sẽ thu được sau khi trừ đi các khoản chiết khấu thương mại, giảm giá hàng bán và hàng bán bị trả lại. Các điều kiện ghi nhận cụ",
+          "page_start": 30,
+          "page_end": 31
+        },
+        {
+          "id": "chunk-00100",
+          "chunk_id": "36c0ba457964739bc954f19bc2dd9760b3d1bd7084e0ea01afa0db224351a804",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": "Thuế thu nhập hiện hành\n\nTài sản thuế thu nhập và thuế thu nhập phải nộp cho kỳ hiện hành và các kỳ trước được xác định bằng số tiền dự kiến được thu hồi từ hoặc phải nộp cho cơ quan thuế, dựa trên các mức thuế suất và các luật thuế có hiệu lực đến ngày kết thúc kỳ kế toán.\n\nThuế thu nhập hiện hành được ghi nhận vào báo",
+          "page_start": 32,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00106",
+          "chunk_id": "69b15da85b1e3a03682d7fa50b5eb2d591d105f2a02623b6d734c409c20bb31a",
+          "type": "text",
+          "subsection_title": "3.22 Lãi trên cổ phiếu",
+          "preview": "Lãi cơ bản trên cổ phiếu được tính bằng cách chia lợi nhuận hoặc lỗ sau thuế phân bổ cho cổ đông sở hữu cổ phiếu phổ thông của Nhóm Công ty (sau khi đã điều chỉnh cho việc trich lập quỹ khen thưởng, phúc lợi) cho số lượng bình quân gia quyền của số cổ phiếu phổ thông đang lưu hành trong năm.\n\nLãi suy giảm trên cổ phiếu ",
+          "page_start": 33,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00107",
+          "chunk_id": "5b46ec1e40973cf519e1a4c15467b39db5da7ac4fe55148a14d55c2a17e8a7a2",
+          "type": "text",
+          "subsection_title": "3.23 Thông tin theo bộ phận",
+          "preview": "Một bộ phận là một hợp phần có thể xác định riêng biệt của Nhóm Công ty tham gia vào việc cung cấp các sản phẩm hoặc dịch vụ liên quan (bộ phận được chia theo hoạt động kinh doanh) hoặc cung cấp sản phẩm hoặc dịch vụ trong một môi trường kinh tế cụ thể (bộ phận được chia theo khu vực địa lý). Mỗi một bộ phận này chịu rủ",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "id": "chunk-00109",
+          "chunk_id": "85915e915d2f3a7d05f28ac2fd89a84a43c7edbfc299f47eee7f919388663746",
+          "type": "text",
+          "subsection_title": "3.24 Các bên liên quan",
+          "preview": "Các bên được coi là bên liên quan của Nhóm Công ty nếu một bên có khả năng, trực tiếp hoặc gián tiếp, kiểm soát bên kia hoặc gây ảnh hưởng đáng kể tới bên kia trong việc ra các quyết định tài chính và hoạt động, hoặc khi Nhóm Công ty và bên kia cùng chịu sự kiểm soát chung hoặc ảnh hưởng đáng kể chung. Các bên liên quan",
+          "page_start": 34,
+          "page_end": 34
+        },
+        {
+          "id": "chunk-00059",
+          "chunk_id": "d925051fafe242c74332901462a36ee8e94b89791d2d8eafe095121d9c29df32",
+          "type": "text",
+          "subsection_title": "3.2 Hàng tồn kho",
+          "preview": "Hàng tồn kho bất động sản\n\nBắt động sản khu công nghiệp được xây dựng để bán trong quá trình hoạt động bình thường của Nhóm Công ty, không phải để cho thuê hoặc chờ tăng giá, được ghi nhận là hàng hóa bất động sản theo giá thấp hơn giữa giá thành để đưa bất động sản đến vị trí và điều kiện hiện tại và giá trị thuần có t",
+          "page_start": 22,
+          "page_end": 22
+        },
+        {
+          "id": "chunk-00065",
+          "chunk_id": "43c24cbe102b7d84f358e1286af745d8c2520efccf7a75484ab04d7bb23ad617",
+          "type": "text",
+          "subsection_title": "3.5 Thuê tài sản",
+          "preview": "ợp đồng cho thuê hoạt động được ghi nhận là bất động sản đầu tư trên bằng cân đối kế toán hợp nhất. Chi phí trực tiếp ban đầu để thương thảo thỏa thuận cho thuê hoạt động được ghi nhận vào chi phí trả trước và phân bổ dần vào báo cáo kết quả hoạt động kinh doanh hợp nhất theo thời hạn của hợp đồng thuê.\n\nThu nhập từ tiề",
+          "page_start": 23,
+          "page_end": 23
+        },
+        {
+          "id": "chunk-00068",
+          "chunk_id": "d71f3fc558b67c7c7959b68b5b3f7dbf2afc6dd155ea4fa5857ed92728458446",
+          "type": "table",
+          "subsection_title": "3.7 Khấu hao và hao mòn",
+          "description": "Thời gian khấu hao ước tính cho các loại tài sản cố định hữu hình và vô hình, bao gồm nhà cửa, máy móc, phương tiện vận tải, thiết bị văn phòng, cây lâu năm, quyền sử dụng đất, bản quyền, và phần mềm.",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00071",
+          "chunk_id": "13f1e84853a209a54ca416f9df72444f38e15dd689fb5f455fb484f31bb53d92",
+          "type": "table",
+          "subsection_title": "3.8 Bất động sản đầu tư",
+          "description": "Thời gian khấu hao ước tính cho các loại tài sản cố định như nhà cửa, máy móc, phương tiện vận tải và tài sản khác.",
+          "unit": "năm",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00077",
+          "chunk_id": "3229a8e1c12fd921e80b93143d1efc03c45972259c902da6e1c3288269fd24f0",
+          "type": "text",
+          "subsection_title": "3.11 Chi phí trả trước",
+          "preview": "013/TT-BTC do Bộ Tài chính ban hành vào ngày 25 tháng 4 năm 2013 hướng dẫn chế độ quản lý, sử dụng và trích khấu hao tài sản cố định (\"Thông tư 45\"), các khoản tiền thuê đất trả trước nói trên được ghi nhận như chi phí trả trước dài hạn và được phân bổ vào chi phí trong thời gian còn lại của hợp đồng thuê.\n\nvào ngày 31 ",
+          "page_start": 25,
+          "page_end": 26
+        },
+        {
+          "id": "chunk-00081",
+          "chunk_id": "065fa9e6630fad8ce4cec1ccded7f18efd694d2afdedb0cb30aa70b4f949852f",
+          "type": "text",
+          "subsection_title": "3.12 Hợp nhất kinh doanh và lợi thế thương mại",
+          "preview": " thấp hơn giá trị hợp lý của tài sản thuần của bên bị mua, phần chênh lệch đó sẽ được ghi nhận vào báo cáo kết quả hoạt động kinh doanh hợp nhất. Sau ghi nhận ban đầu, lợi thế thương mại được xác định giá trị bằng nguyên giá trừ đi giá trị phân bổ lũy kế. Lợi thế thương mại được phân bổ theo phương pháp đường thẳng tron",
+          "page_start": 27,
+          "page_end": 27
+        },
+        {
+          "id": "chunk-00085",
+          "chunk_id": "cf1e9eb91cfcdb4a2bb00b2f43602b038d28c7d840bd52f96201286b17b33a32",
+          "type": "text",
+          "subsection_title": "3.14 Các khoản đầu tư",
+          "preview": "g mại có bị suy giảm giá trị hay không.\n\nPhần sở hữu của Nhóm Công ty trong lợi nhuận/(lỗ) của công ty liên kết sau khi mua được phần ánh trên báo cáo kết quả hoạt động kinh doanh hợp nhất. Ngoài ra, khi có sự thay đổi được ghi nhận trực tiếp vào vốn chủ sở hữu của công ty liên kết, Nhóm Công ty sẽ ghi nhận phần chia sẻ",
+          "page_start": 28,
+          "page_end": 28
+        },
+        {
+          "id": "chunk-00090",
+          "chunk_id": "49981b99ad9dd7ce7bcac6c896fbb18c688e420e1c9bb8f619f797468247fec4",
+          "type": "text",
+          "subsection_title": "3.17 Các nghiệp vụ bằng ngoại tệ",
+          "preview": "ợp nhất theo nguyên tắc sau:\n\nCác khoản mục tiên tệ được phân loại là tài sản được đánh giá lại theo tỷ giá mua của ngân hàng thương mại nơi Nhóm Công ty thường xuyên có giao dịch; và\n\n▶ Các khoản mục tiền tệ được phân loại là nợ phải trả được đánh giá lại theo tỷ giá bán của ngân hàng thương mại nơi Nhóm Công ty thường",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "id": "chunk-00093",
+          "chunk_id": "2c5338bc7a84c96b7832af8ddee90aeb58a68dbdd7b2a280a1262c97d074fbcb",
+          "type": "text",
+          "subsection_title": "3.18 Vốn góp của chủ sở hữu",
+          "preview": "Thặng dư vốn cổ phần\n\nThặng dư vốn cổ phần phần ánh khoản chênh lệch giữa mệnh giá và giá phát hành cổ phiếu trừ đi chi phí phát hành cổ phiếu thực tế phát sinh.",
+          "page_start": 30,
+          "page_end": 30
+        },
+        {
+          "id": "chunk-00096",
+          "chunk_id": "70df97f43d658f31a5af0388d723220a17dd7e54eaaf5d430404fff67a1f2745",
+          "type": "text",
+          "subsection_title": "3.20 Ghi nhận doanh thu",
+          "preview": "n cho thuê chiếm trên 90% thời gian sử dụng hữu ích của tài sản, Nhóm Công ty ghi nhận doanh thu một lần đối với toàn bộ số tiền cho thuê nhận trước khi thỏa mãn đồng thời các điều kiện sau:\n\nBên đi thuê không có quyền hủy ngang hợp đồng thuê và Nhóm Công ty không có nghĩa vụ phải trả lại số tiền đã nhận trước trong mọi",
+          "page_start": 30,
+          "page_end": 31
+        },
+        {
+          "id": "chunk-00101",
+          "chunk_id": "9f6845fa0ed6e744b515a7f7cbbf7f6b6660dae71e59e0f4d8ca67a0c38b6c4b",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": "hải nộp và tài sản thuế thu nhập hiện hành trên cơ sở thuần.\n\nThuế thu nhập hoãn lại\n\nThuế thu nhập hoãn lại được xác định cho các khoản chênh lệch tạm thời tại ngày kết thúc kỳ kế toán giữa cơ sở tính thuế thu nhập của các tài sản và nợ phải trả và giá trị ghi sổ của các khoản mục này trong báo cáo tài chính hợp nhất.\n",
+          "page_start": 32,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00108",
+          "chunk_id": "e112643058711ef6137820186fb1d55954978923802f2eba73313be1bbde38fe",
+          "type": "text",
+          "subsection_title": "3.23 Thông tin theo bộ phận",
+          "preview": "h doanh thương mại, hoạt động cho thuê đất và hạ tầng khu công nghiệp và các hoạt động khác. Ban Tổng Giám đốc xác định bộ phận theo khu vực địa lý của Nhóm Công ty dựa theo địa điểm của tài sản.\n\n1081 2000\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 33,
+          "page_end": 34
+        },
+        {
+          "id": "chunk-00060",
+          "chunk_id": "97be1411615f284fb07cbe0fe79ad6c564a461cb49e336e98496ef203b9f2d58",
+          "type": "text",
+          "subsection_title": "3.2 Hàng tồn kho",
+          "preview": "n của dòng tiền, nếu đáng kể, và trừ chi phí ước tính để hoàn thành và chi phí bán hàng ước tính.\n\nGiá vốn của bất động sản đã bán được ghi nhận trên báo cáo kết quả hoạt động kinh doanh hợp nhất theo phương pháp tính theo giá đích danh.\n\nDự phòng giảm giá hàng tồn kho\n\nDự phòng giảm giá hàng tồn kho được trích lập cho ",
+          "page_start": 22,
+          "page_end": 22
+        },
+        {
+          "id": "chunk-00069",
+          "chunk_id": "efdfbad66b5fc7e0e7a347d756d8fa61197f60bb34c3a8b40e09b3b3d5dd7e82",
+          "type": "text",
+          "subsection_title": "3.7 Khấu hao và hao mòn",
+          "preview": "Công ty không trích khấu hao đối với tài sản cố định vô hình là quyền sử dụng đất lâu dài.",
+          "page_start": 24,
+          "page_end": 24
+        },
+        {
+          "id": "chunk-00072",
+          "chunk_id": "fc8abf412b2431cabbeb63009a98ddf779a4b6bf7613da4d3dcc7d5f29734634",
+          "type": "text",
+          "subsection_title": "3.8 Bất động sản đầu tư",
+          "preview": "Bắt động sản đầu tư không còn được trình bày trong bằng cân đối kế toán hợp nhất sau khi đã bán hoặc sau khi bắt động sản đầu tư đã không còn được sử dụng và xét thấy không thu được lợi ích kinh tế trong tương lai từ việc thanh lý bắt động sản đầu tư đó. Chênh lệch giữa tiền thu thuần từ việc bản tài sản với giá trị còn",
+          "page_start": 24,
+          "page_end": 25
+        },
+        {
+          "id": "chunk-00078",
+          "chunk_id": "d3c5d1e06ac6eafb0a85730246fe9b633f1048af913cca35285f5aeb13a243fd",
+          "type": "text",
+          "subsection_title": "3.11 Chi phí trả trước",
+          "preview": "Các hợp đồng thuê đất trả trước của Nhóm Công ty bao gồm:\n\n▶ Hợp đồng thuê đất của Công ty ký với Ủy ban nhân dân tỉnh Hải Dương trong thời hạn từ 21 năm đến 48 năm;\n\nQuyền sử dụng đất có thời hạn của Công ty An Thành đã được trả theo hợp đồng thuê đất ký với Công ty Cổ phần Lê Việt vào năm 2018 trong thời hạn 37 năm;\n\n",
+          "page_start": 26,
+          "page_end": 27
+        },
+        {
+          "id": "chunk-00082",
+          "chunk_id": "b1cef65b495e29703b55fdf7b1e5fc8348416fb813bc1ca457a1afc8d83c8011",
+          "type": "text",
+          "subsection_title": "3.12 Hợp nhất kinh doanh và lợi thế thương mại",
+          "preview": "rước và sau khi hợp nhất kinh doanh, và sự kiểm soát này là tạm thời.\n\nGiao dịch hợp nhất kinh doanh dưới sự kiểm soát chung được thực hiện như sau:\n\nTài sản và nợ phải trả của các đơn vị được hợp nhất theo giá trị ghi sổ tại ngày hợp nhất kinh doanh;\n\nKhông có lợi thế thương mại phát sinh từ giao dịch hợp nhất kinh doa",
+          "page_start": 27,
+          "page_end": 27
+        },
+        {
+          "id": "chunk-00086",
+          "chunk_id": "d291f7c48f984eb20b99b61b509a01ce158160f4f84be6a91088c9ffb62427cb",
+          "type": "text",
+          "subsection_title": "3.14 Các khoản đầu tư",
+          "preview": " được áp dụng nhất quán với Tập đoàn/Nhóm Công ty trong trường hợp cần thiết.\n\nDự phòng giảm giá trị các khoản đầu tư\n\nDự phòng cho việc giảm giá trị của các khoản đầu tư được lập khi có bằng chứng chắc chắn cho thấy có sự suy giảm giá trị của các khoản đầu tư này vào ngày kết thúc kỳ kế toán.\n\nTăng hoặc giảm số dư dự p",
+          "page_start": 28,
+          "page_end": 28
+        },
+        {
+          "id": "chunk-00091",
+          "chunk_id": "9abb8b2a9b6431da20d38b480f1d0f1b5b1c2142de5d3c5427c947e83c1ae62c",
+          "type": "text",
+          "subsection_title": "3.17 Các nghiệp vụ bằng ngoại tệ",
+          "preview": "c ký kế toán;\n\nDoanh thu, thu nhập khác và các khoản chi phí được quy đổi theo tỷ giá tại ngày giao dịch, hoặc tỷ giá bình quân nếu tỷ giá bình quân chênh lệch không quá 2% so với tỷ giá tại thời điểm phát sinh giao dịch; và\n\nTất cả các khoản chênh lệch tỷ giá hối đoái khi chuyển đổi báo cáo tài chính của công ty con ch",
+          "page_start": 29,
+          "page_end": 29
+        },
+        {
+          "id": "chunk-00097",
+          "chunk_id": "949ccfce91be6bc227327582a93d52d8b74f71431fea625e74d2a4972084a93d",
+          "type": "text",
+          "subsection_title": "3.20 Ghi nhận doanh thu",
+          "preview": "Doanh thu cho thuê (tiếp theo)\n\n(i) Doanh thu cho thuê bắt động sản trong trường hợp Nhóm Công ty thuê đất từ Nhà nước theo hình thức Nhà nước cho thuê đất trả tiền một lần cho toàn bộ thời gian thuê (tiếp theo)\n\nSố tiền nhận trước từ việc cho thuê không nhỏ hơn 90% tổng số tiền cho thuê dự kiến thu được theo hợp đồng t",
+          "page_start": 31,
+          "page_end": 32
+        },
+        {
+          "id": "chunk-00102",
+          "chunk_id": "1f299697c0313fb99dfb0e246a8c4dbe9c085b412a08517303e81a9094d463fe",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": "g kiểm soát thời gian hoàn nhập khoản chênh lệch tạm thời và chắc chắn khoản chênh lệch tạm thời sẽ không được hoàn nhập trong tương lai có thể dự đoán.\n\nTài sản thuế thu nhập hoãn lại cần được ghi nhận cho tất cả các chênh lệch tạm thời được khấu trừ, giá trị được khấu trừ chuyển sang các kỳ sau của các khoản lỗ tính t",
+          "page_start": 32,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00061",
+          "chunk_id": "e7da874cfc0da3a9b5a6122ef8382c5ffc8ced63e41bd68cb43c36e33a8d1f5e",
+          "type": "text",
+          "subsection_title": "3.2 Hàng tồn kho",
+          "preview": "các khoản chênh lệch phát sinh giữa số dự phòng giảm giá hàng tồn kho đã trích lập và giá gốc hàng tồn kho được hạch toán vào báo cáo kết quả hoạt động kinh doanh hợp nhất.",
+          "page_start": 22,
+          "page_end": 22
+        },
+        {
+          "id": "chunk-00073",
+          "chunk_id": "94b9adf781a0cdab66ba0c005f3850669bbcb4ab6456a6c3b4aebc448e882fed",
+          "type": "text",
+          "subsection_title": "3.8 Bất động sản đầu tư",
+          "preview": " chủ sở hữu bất đầu sử dụng tài sản này hoặc bất đầu triển khai cho mục đích bán. Việc chuyển từ bất động sản đầu tư sang bất động sản chủ sở hữu sử dụng hoặc hàng tồn kho không làm thay đổi nguyên giá hay giá trị còn lại của bất động sản tại ngày chuyển đổi.\n\nĐối với các bất động sản đầu tư cho thuê dài hạn có nhận trư",
+          "page_start": 24,
+          "page_end": 25
+        },
+        {
+          "id": "chunk-00079",
+          "chunk_id": "d8bfc542d90c7cc2a30efca823267818e6361917d975a167457d134a6ce6d20c",
+          "type": "text",
+          "subsection_title": "3.11 Chi phí trả trước",
+          "preview": "p Nam Đình Vũ và hợp đồng thuê đất ký với Công ty Cổ phần Tập đoàn Sao Đỏ vào năm 2022 trong thời hạn 38 năm; và\n\nHợp đồng thuê đất có thời hạn của Công ty Nhựa Hà Nội ký với Sở Tài Nguyên và Môi trường Hà Nội trong thời hạn 45 năm.\n\n\\( \\left\\| {\\vec{n}}^{2}\\right\\|  \\cdot  \\vec{m} \\geq  0,1 \\leq  {11} \\)\n\nvào ngày 31 t",
+          "page_start": 26,
+          "page_end": 27
+        },
+        {
+          "id": "chunk-00098",
+          "chunk_id": "c9a3c54636edd972aa7e9fb9aeccced3518d2bdbf44a45772c38aa223128db78",
+          "type": "text",
+          "subsection_title": "3.20 Ghi nhận doanh thu",
+          "preview": " trong suốt thời gian cho thuê.\n\n(ii) Doanh thu cho thuê bất động sản trong trường hợp Nhóm Công ty thuê đất từ Nhà nước theo hình thức Nhà nước cho thuê đất trả tiền hàng năm\n\nĐối với trường hợp cho thuê tài sản có nhận trước tiền cho thuê của nhiều kỳ, Nhóm Công ty ghi nhận doanh thu theo phương pháp đường thẳng trong",
+          "page_start": 31,
+          "page_end": 32
+        },
+        {
+          "id": "chunk-00103",
+          "chunk_id": "4579fb035ffe84dbefcaf7c00eec35fd6f43dc335bc4da2b19dcfbe28c5b18c3",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": " từ các khoản đầu tư vào các công ty con, công ty liên kết và các khoản vốn góp liên doanh, tài sản thuế thu nhập hoãn lại được ghi nhận khi chắc chắn là chênh lệch tạm thời sẽ được hoàn nhập trong tương lai có thể dự đoán được và có lợi nhuận tính thuế để sử dụng được khoản chênh lệch tạm thời đó.\n\nGiá trị ghi sổ cửa t",
+          "page_start": 32,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00099",
+          "chunk_id": "be012b44683c3604f8d47d381cd568eb59a4d00bcea3f0de92408e50c3eb804b",
+          "type": "text",
+          "subsection_title": "3.20 Ghi nhận doanh thu",
+          "preview": "hông thể xác định được kết quả hợp đồng một cách chắc chắn, doanh thu sẽ chỉ được ghi nhận ở mức có thể thu hồi được của các chi phí đã được ghi nhận.\n\nDoanh thu từ tiền lãi\n\nTiền lãi được ghi nhận trên cơ sở thời gian và lãi suất thực tế từng kỳ.\n\nCổ tức\n\nCổ tức được ghi nhận khi quyền được nhận khoản thanh toán cổ tức",
+          "page_start": 31,
+          "page_end": 32
+        },
+        {
+          "id": "chunk-00104",
+          "chunk_id": "73836d36e7cab9ad85e656e29645196a87ce2e639cc86a6b04ce9db0ceb585ea",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": "Thuế thu nhập hoãn lại (tiếp theo)\n\nTài sản thuế thu nhập hoãn lại và thuế thu nhập hoãn lại phải trả được xác định theo thuế suất dự tính sẽ áp dụng cho giai đoạn tài chính khi tài sản được thu hồi hay nợ phải trả được thanh toán, dưa trên các mức thuế suất và luật thuế có hiệu lực vào ngày kết thúc kỳ kế toán.\n\nThuế t",
+          "page_start": 33,
+          "page_end": 33
+        },
+        {
+          "id": "chunk-00105",
+          "chunk_id": "5a83f32b8a934436a61408c902b1bb0a0f854be80651cf6f1f59829dc5db82c3",
+          "type": "text",
+          "subsection_title": "3.21 Thuế",
+          "preview": "hập hoãn lại và thuế thu nhập hoãn lại phải trả này liên quan tới thuế thu nhập doanh nghiệp được quản lý bởi cùng một cơ quan thuế:\n\nĐối với cùng một đơn vị chịu thuế; hoặc\n\nNhóm Công ty dự định thanh toán thuế thu nhập hiện hành phải trả và tài sản thuế thu nhập hiện hành trên cơ sở thuần hoặc thu hồi tài sản đồng thờ",
+          "page_start": 33,
+          "page_end": 33
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00068",
+          "chunk_id": "d71f3fc558b67c7c7959b68b5b3f7dbf2afc6dd155ea4fa5857ed92728458446",
+          "description": "Thời gian khấu hao ước tính cho các loại tài sản cố định hữu hình và vô hình, bao gồm nhà cửa, máy móc, phương tiện vận tải, thiết bị văn phòng, cây lâu năm, quyền sử dụng đất, bản quyền, và phần mềm."
+        },
+        {
+          "id": "chunk-00071",
+          "chunk_id": "13f1e84853a209a54ca416f9df72444f38e15dd689fb5f455fb484f31bb53d92",
+          "description": "Thời gian khấu hao ước tính cho các loại tài sản cố định như nhà cửa, máy móc, phương tiện vận tải và tài sản khác.",
+          "unit": "năm"
+        }
+      ]
+    },
+    {
+      "id": "section-012",
+      "title": "4. CÁC SỰ KIỆN QUAN TRỌNG PHÁT SINH TRONG KỸ",
+      "chunks": [
+        {
+          "id": "chunk-00110",
+          "chunk_id": "6d022cd1e77bbe60b9c454f43b9f97a8b07f9de358094792cfbd0bd9170a8a7a",
+          "type": "text",
+          "subsection_title": "4.1 Mở rộng quy mô và tăng tổng mức đầu tư Dự án Nhà máy 8",
+          "preview": "Ngày 9 tháng 1 năm 2024, UBND tỉnh Hải Dương đã phê duyệt Quyết định điều chỉnh chủ trương đầu tư số 61/QĐ – UBND về việc thay đổi tên, mở rộng quy mô và tăng tổng mức đầu tư Dự án Nhà máy 8 của Công ty tại Lô CN11+CN12, cụm Công nghiệp An Đồng, thị trấn Nam Sách, huyện Nam Sách, tỉnh Hải Dương. Thông tin Dự án được điề",
+          "page_start": 34,
+          "page_end": 34
+        },
+        {
+          "id": "chunk-00111",
+          "chunk_id": "96ea7c744ccd28bbb2c4b0fec912a888d0d0bed113c754cd3ff3831f75c58c75",
+          "type": "text",
+          "subsection_title": "4.2 Mua Công ty Nhựa Hà Nội",
+          "preview": "Theo Nghị quyết số 100902/2024/NQ-HĐQT, ngày 10 tháng 9 năm 2024, Hội đồng Quản trị Công ty đã thông qua việc mua thêm 11.160.308 cổ phiếu của Công ty Nhựa Hà Nội từ Công ty Cổ phần Tập đoàn An Phát Holdings, Công ty mẹ của Công ty và cũng là công ty mẹ của Công ty Nhựa Hà Nội. Ngày 26 tháng 9 năm 2024, Công ty đã hoàn ",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "id": "chunk-00113",
+          "chunk_id": "a74a99dd6ef9b0635b9784ee70119625ef148c075b037c6a7c32362017336954",
+          "type": "text",
+          "subsection_title": "4.3 Mua Công ty Lương Điền Ngọc Liên",
+          "preview": "Theo Nghị quyết số 1210/2024/NQ-ĐHĐCH ngày 12 tháng 10 năm 2024, Hội đồng Quản trị Công ty An Phát Complex 1, công ty con của Công ty, đã thông qua việc nhận chuyển nhượng cổ phần của Công ty Lương Điền Ngọc Liên. Tại ngày 16 tháng 10 năm 2024, Công ty An Phát Complex 1 đã hoàn thành mua 32.498.000 cổ phiếu, tương ứng 9",
+          "page_start": 35,
+          "page_end": 36
+        },
+        {
+          "id": "chunk-00112",
+          "chunk_id": "91490921509304bde3338fc0e5928db3656d6ac6e59af111182d519548b0c860",
+          "type": "text",
+          "subsection_title": "4.2 Mua Công ty Nhựa Hà Nội",
+          "preview": " số 126/QĐ/UB-CN ngày 24 tháng 1 năm 1972 của Ủy ban Nhân dân Thành phố Hà Nội. Sau đó, Công ty được cổ phần hóa theo Quyết định số 761/QĐ-UBND ngày 16 tháng 9 năm 2008 của Ủy ban Nhân dân Thành phố Hà Nội và được cấp Giấy Chứng nhận Đăng ký Doanh nghiệp lần đầu số 0100100858 do Sở kế hoạch và Đầu tư Thành phố Hà Nội cấ",
+          "page_start": 34,
+          "page_end": 35
+        },
+        {
+          "id": "chunk-00114",
+          "chunk_id": "abad3cb45b3a71dd3258441e47289eb96ebe4ee2acfa650bc8e60d52108146e4",
+          "type": "text",
+          "subsection_title": "4.3 Mua Công ty Lương Điền Ngọc Liên",
+          "preview": "đánh giá rằng giao dịch mua công ty Lương Điền Ngọc Lương không phải là giao dịch hợp nhất kinh doanh, do đó giao dịch này được hạch toán như là một giao dịch mua một nhóm các tài sản và nợ phải trả. Trên cơ sở đó, giá phí của các giao dịch này được phân bổ cho các tài sản, nợ phải trả được mua dưa trên giá trị hợp lý t",
+          "page_start": 35,
+          "page_end": 36
+        }
+      ],
+      "tables": []
+    },
+    {
+      "id": "section-013",
+      "title": "5. TIỀN VÀ CÁC KHOÀN TƯƠNG ĐƯƠNG TIỀN",
+      "chunks": [
+        {
+          "id": "chunk-00115",
+          "chunk_id": "86727ca80ad860fe33eb1a51f906e22bf77e709ac99988a4c589902341435409",
+          "type": "table",
+          "description": "Bảng tổng hợp số liệu về tiền mặt, tiền gửi ngân hàng và các khoản tương đương tiền của công ty tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 36,
+          "page_end": 36
+        },
+        {
+          "id": "chunk-00116",
+          "chunk_id": "ee0b3575a988cfdd5543621e68e631529ccb2b914ecb53025bb9241628394bd6",
+          "type": "text",
+          "preview": "(*) Là khoản tiền gửi bằng VND và USD tại các ngân hàng thương mại và Công ty Cổ phần chứng khoán VPS có kỳ hạn từ 1 đến 3 tháng, với lãi suất từ 1,6% đến 4,8%/năm với tiền gửi bằng VND (ngày 31 tháng 12 năm 2023: từ 0,5% đến 7,1%/năm) và tiền gửi bằng USD là 0%/năm.\n\nMột số tài khoản tiền gửi và tài khoản thanh toán củ",
+          "page_start": 36,
+          "page_end": 36
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00115",
+          "chunk_id": "86727ca80ad860fe33eb1a51f906e22bf77e709ac99988a4c589902341435409",
+          "description": "Bảng tổng hợp số liệu về tiền mặt, tiền gửi ngân hàng và các khoản tương đương tiền của công ty tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-014",
+      "title": "6. ĐẦU TƯ TÀI CHÍNH NGẮN HẠN",
+      "chunks": [
+        {
+          "id": "chunk-00117",
+          "chunk_id": "ee34971d8b579d4a7a54375643538ecb8aa4368a1b75ef6a56c9cceddcc036a6",
+          "type": "table",
+          "description": "Bảng tổng hợp số liệu tài chính về tiền gửi có kỳ hạn, bao gồm giá gốc, giá trị ghi sổ và dự phòng tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 36,
+          "page_end": 36
+        },
+        {
+          "id": "chunk-00118",
+          "chunk_id": "e17768196545ac326ea5864430ab4834acbdcbfca34de0a9d95c5348da195d52",
+          "type": "text",
+          "preview": "(i) Các khoản tiền gửi tại các ngân hàng thương mại có thời hạn từ 6 đến 12 tháng và hướng lãi suất từ 2,9% đến 5,3%/năm (tại ngày 31 tháng 12 năm 2023: từ 4,4% đến 9,5%/năm).\n\nMột số khoản tiền gửi có kỳ hạn của Nhóm Công ty đã được sử dụng làm tài sản đảm bảo cho một số khoản vay ngân hàng như được trình bày tại Thuyế",
+          "page_start": 36,
+          "page_end": 37
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00117",
+          "chunk_id": "ee34971d8b579d4a7a54375643538ecb8aa4368a1b75ef6a56c9cceddcc036a6",
+          "description": "Bảng tổng hợp số liệu tài chính về tiền gửi có kỳ hạn, bao gồm giá gốc, giá trị ghi sổ và dự phòng tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-015",
+      "title": "7. PHÀI THU KHÁCH HÀNG VÀ TRẢ TRƯỚC CHO NGƯỜI BÁN",
+      "chunks": [
+        {
+          "id": "chunk-00119",
+          "chunk_id": "47479b79f6feca14e9203bcf5b29b92ca53879d340f3c9f2a586c4728950754b",
+          "type": "table",
+          "subsection_title": "7.1 Phải thu khách hàng",
+          "description": "Bảng tổng hợp các khoản phải thu ngắn hạn liên quan đến sản xuất và kinh doanh thương mại, bao gồm các khoản phải thu từ khách hàng và các bên liên quan, cùng với dự phòng phải thu khó đòi.",
+          "unit": "VND",
+          "page_start": 37,
+          "page_end": 37
+        },
+        {
+          "id": "chunk-00122",
+          "chunk_id": "23f9edcccf5a30b5a7a7f80045c7416474dde33863905575fd9dcf39070b88e8",
+          "type": "table",
+          "subsection_title": "7.2 Trà trước cho người bán ngắn hạn",
+          "description": "Bảng tổng hợp các khoản trả trước cho người bán ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các khoản trả trước khác nhau, cùng với tổng cộng và dự phòng trả trước khó đòi.",
+          "unit": "VND",
+          "page_start": 37,
+          "page_end": 37
+        },
+        {
+          "id": "chunk-00120",
+          "chunk_id": "ade61cb70576ace2ce8e9b59a9aa604f5dd4c28bfdb84ace6ccc7bf8892809b8",
+          "type": "text",
+          "subsection_title": "7.1 Phải thu khách hàng",
+          "preview": "Một số khoản phải thu của Nhóm Công ty được sử dụng làm tài sản đảm bảo cho một số khoản vay ngân hàng thương mại Thuyết minh số 25.\n\nChi tiết tình hình tăng, giảm dự phòng phải thu khó đòi:",
+          "page_start": 37,
+          "page_end": 37
+        },
+        {
+          "id": "chunk-00123",
+          "chunk_id": "eb53c09455aab6b4e68be58782681ce49570684f8d4b84d6c63ebf739964f0bf",
+          "type": "text",
+          "subsection_title": "7.2 Trà trước cho người bán ngắn hạn",
+          "preview": "(*) Đây là các khoản trả trước cho nhà thầu xây dựng cho Dự án Nhà máy sản xuất bao bì nhựa và bao bì phân hủy sinh học và Dự án Khu Công nghiệp Lương Điền Ngọc Liên.\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày\n\n(i)",
+          "page_start": 37,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00121",
+          "chunk_id": "c3aa9ef7b5cb61c943f0ad31147fe9dd3cab46bb93ee8655bf53416d68a10e79",
+          "type": "table",
+          "subsection_title": "7.1 Phải thu khách hàng",
+          "description": "Bảng tổng hợp tình hình dự phòng phải thu khó đòi của công ty, bao gồm số đầu năm, số cuối năm, dự phòng trích lập và hoàn nhập trong năm.",
+          "unit": "VND",
+          "page_start": 37,
+          "page_end": 37
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00119",
+          "chunk_id": "47479b79f6feca14e9203bcf5b29b92ca53879d340f3c9f2a586c4728950754b",
+          "description": "Bảng tổng hợp các khoản phải thu ngắn hạn liên quan đến sản xuất và kinh doanh thương mại, bao gồm các khoản phải thu từ khách hàng và các bên liên quan, cùng với dự phòng phải thu khó đòi.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00122",
+          "chunk_id": "23f9edcccf5a30b5a7a7f80045c7416474dde33863905575fd9dcf39070b88e8",
+          "description": "Bảng tổng hợp các khoản trả trước cho người bán ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các khoản trả trước khác nhau, cùng với tổng cộng và dự phòng trả trước khó đòi.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00121",
+          "chunk_id": "c3aa9ef7b5cb61c943f0ad31147fe9dd3cab46bb93ee8655bf53416d68a10e79",
+          "description": "Bảng tổng hợp tình hình dự phòng phải thu khó đòi của công ty, bao gồm số đầu năm, số cuối năm, dự phòng trích lập và hoàn nhập trong năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-016",
+      "title": "8. PHẢI THU VỀ CHO VAY",
+      "chunks": [
+        {
+          "id": "chunk-00124",
+          "chunk_id": "64ba9da9105bcc503b180bf5a6ca56d88c3086abdb3c7ae9fc80834fc5a8e39c",
+          "type": "table",
+          "description": "Bảng tổng hợp các khoản cho vay ngắn hạn và dài hạn, bao gồm cho vay các bên khác và cho vay bên liên quan, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00125",
+          "chunk_id": "7fd6db0e2e9cbcf14da0a187ba9070da40e8d469f3d00fbf08bb3c1a9eb0523f",
+          "type": "text",
+          "preview": "(*) Khoản cho vay tín chấp một cá nhân với lãi suất 4%/năm và đáo hạn vào ngày 18 tháng 7 năm 2025.\n\n(**) Chi tiết khoản cho vay các bên liên quan được trình bày như sau:",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00126",
+          "chunk_id": "c012c209345e27e6117afdf41c28e1ce8551f9983e96c4c33c7de82b4250ed7a",
+          "type": "table",
+          "description": "Bảng tổng hợp thông tin về các khoản vay, bao gồm bên vay, mối quan hệ, số tiền cuối năm, kỳ hạn trả gốc và lãi, lãi suất, và tài sản đảm bảo.",
+          "unit": "VND",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00127",
+          "chunk_id": "2c50e889795489d2c9b12f4927358a2f343696d2f126a2e7dfb2a13fc993b629",
+          "type": "table",
+          "description": "Thông tin về khoản vay tín chấp của Công ty An Phát Holdings, bao gồm số tiền vay, lãi suất, kỳ hạn và loại hình vay.",
+          "unit": "VND",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00128",
+          "chunk_id": "d10b0a54a987f2b5d929d68621c2e0ff7d1be4bb1eb87050e769c117fbe1fdd0",
+          "type": "table",
+          "description": "Bảng tổng hợp số tiền vay của Công ty An Phát Holdings, với tổng số tiền vay cuối năm là 358.500.000.000 VND.",
+          "unit": "VND",
+          "page_start": 38,
+          "page_end": 38
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00124",
+          "chunk_id": "64ba9da9105bcc503b180bf5a6ca56d88c3086abdb3c7ae9fc80834fc5a8e39c",
+          "description": "Bảng tổng hợp các khoản cho vay ngắn hạn và dài hạn, bao gồm cho vay các bên khác và cho vay bên liên quan, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00126",
+          "chunk_id": "c012c209345e27e6117afdf41c28e1ce8551f9983e96c4c33c7de82b4250ed7a",
+          "description": "Bảng tổng hợp thông tin về các khoản vay, bao gồm bên vay, mối quan hệ, số tiền cuối năm, kỳ hạn trả gốc và lãi, lãi suất, và tài sản đảm bảo.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00127",
+          "chunk_id": "2c50e889795489d2c9b12f4927358a2f343696d2f126a2e7dfb2a13fc993b629",
+          "description": "Thông tin về khoản vay tín chấp của Công ty An Phát Holdings, bao gồm số tiền vay, lãi suất, kỳ hạn và loại hình vay.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00128",
+          "chunk_id": "d10b0a54a987f2b5d929d68621c2e0ff7d1be4bb1eb87050e769c117fbe1fdd0",
+          "description": "Bảng tổng hợp số tiền vay của Công ty An Phát Holdings, với tổng số tiền vay cuối năm là 358.500.000.000 VND.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-017",
+      "title": "9. PHÀI THU KHÁC",
+      "chunks": [
+        {
+          "id": "chunk-00129",
+          "chunk_id": "0c9d964429dffdd10e99e0f76f5c05a91997672a1982fbc426f39a702af311ed",
+          "type": "table",
+          "description": "Bảng tổng hợp các khoản phải thu khác của công ty, bao gồm các khoản ngắn hạn và dài hạn, cùng với giá trị và dự phòng tương ứng tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 38,
+          "page_end": 38
+        },
+        {
+          "id": "chunk-00130",
+          "chunk_id": "2c8a153a904112904955758155d91a149643506b8ef5891226e77a400dc69b03",
+          "type": "text",
+          "subsection_title": "11.01 밝의주요 |",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 39,
+          "page_end": 39
+        },
+        {
+          "id": "chunk-00131",
+          "chunk_id": "d0d728e0db066c5f0f2b5e9be5c4c04c46684cdfca195e9512faa3445dfbd0f1",
+          "type": "text",
+          "subsection_title": "11.01 밝의주요 |",
+          "preview": "(*) Đây là các khoản tạm ứng cho nhân viên để thực hiện các hoạt động phục vụ sản xuất kinh doanh của Nhóm Công ty.\n\n(**) Cổ tức được chia từ Công ty Cổ phần Giải pháp và Dịch vụ phần mềm Nam Việt, công ty liên kết của Nhóm Công ty, theo thông báo số 12/2024/TB-NVS ngày 19 tháng 12 năm 2024 và Công ty Cổ phần dịch vụ su",
+          "page_start": 39,
+          "page_end": 39
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00129",
+          "chunk_id": "0c9d964429dffdd10e99e0f76f5c05a91997672a1982fbc426f39a702af311ed",
+          "description": "Bảng tổng hợp các khoản phải thu khác của công ty, bao gồm các khoản ngắn hạn và dài hạn, cùng với giá trị và dự phòng tương ứng tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-018",
+      "title": "10. NỘ XÁU",
+      "chunks": [
+        {
+          "id": "chunk-00132",
+          "chunk_id": "aba5ff0936e17db5c4ad05ed6e9644b659a13769667e906d58331578560d800b",
+          "type": "table",
+          "description": "Bảng tổng hợp giá gốc và giá trị có thể thu hồi được của các công ty vào ngày 31 tháng 12 năm 2024, bao gồm các khoản mục như Công ty TNHH Oriente de Polimeros, Công ty TNHH Sản xuất Thương mại Xuất nhập khẩu Phúc Hưng, Công ty Cổ phần Nhựa Xanh và các khoản mục khác.",
+          "unit": "VND",
+          "page_start": 39,
+          "page_end": 39
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00132",
+          "chunk_id": "aba5ff0936e17db5c4ad05ed6e9644b659a13769667e906d58331578560d800b",
+          "description": "Bảng tổng hợp giá gốc và giá trị có thể thu hồi được của các công ty vào ngày 31 tháng 12 năm 2024, bao gồm các khoản mục như Công ty TNHH Oriente de Polimeros, Công ty TNHH Sản xuất Thương mại Xuất nhập khẩu Phúc Hưng, Công ty Cổ phần Nhựa Xanh và các khoản mục khác.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-019",
+      "title": "11. HÀNG TÔN KHO",
+      "chunks": [
+        {
+          "id": "chunk-00133",
+          "chunk_id": "f8916f56c1d582ca1d8b588f94e701511d970a1e0d32a20ec7d97a342803263a",
+          "type": "table",
+          "description": "Bảng tổng hợp hàng tồn kho liên quan đến sản phẩm nhựa, bao gồm giá gốc và dự phòng cho các loại hàng hóa như nguyên vật liệu, hàng hóa, thành phẩm, công cụ dụng cụ, và hàng gửi bán, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 39,
+          "page_end": 39
+        },
+        {
+          "id": "chunk-00134",
+          "chunk_id": "395b4e5a8007453ad4699499d05ad1ba6352ffae5c8e506c1714ec89781f4504",
+          "type": "text",
+          "preview": "(*) Chủ yếu bao gồm chi phí phát triển của Dự án Khu Công nghiệp Kỹ thuật cao An Phát.\n\n1101 5 ≤ = : 1∞\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 39,
+          "page_end": 40
+        },
+        {
+          "id": "chunk-00135",
+          "chunk_id": "8dd71c410520b48f83d5be2f526e6c9b0e7af3c86fb50f729fa7ec6f15defbfd",
+          "type": "text",
+          "preview": "Chi tiết tình hình tăng, giảm dự phòng giảm giá hàng tồn kho trong năm:",
+          "page_start": 40,
+          "page_end": 40
+        },
+        {
+          "id": "chunk-00136",
+          "chunk_id": "a52b28ee6687dda6150f5b6f8dd7004354774bda2aef1ac6375716902878d211",
+          "type": "table",
+          "description": "Bảng chi tiết tình hình tăng, giảm dự phòng giảm giá hàng tồn kho trong năm, so sánh giữa năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 40,
+          "page_end": 40
+        },
+        {
+          "id": "chunk-00137",
+          "chunk_id": "65b950b6df97345063def08a54209fce309648462f0fc98f36401f3ee2f6a1ed",
+          "type": "text",
+          "preview": "Một số hàng tồn kho với giá trị là 88,2 tỷ VND đã được sử dụng làm tài sản đảm bảo cho các khoản vay của Nhóm Công ty như được trình bày tại Thuyết minh số 25.",
+          "page_start": 40,
+          "page_end": 40
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00133",
+          "chunk_id": "f8916f56c1d582ca1d8b588f94e701511d970a1e0d32a20ec7d97a342803263a",
+          "description": "Bảng tổng hợp hàng tồn kho liên quan đến sản phẩm nhựa, bao gồm giá gốc và dự phòng cho các loại hàng hóa như nguyên vật liệu, hàng hóa, thành phẩm, công cụ dụng cụ, và hàng gửi bán, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00136",
+          "chunk_id": "a52b28ee6687dda6150f5b6f8dd7004354774bda2aef1ac6375716902878d211",
+          "description": "Bảng chi tiết tình hình tăng, giảm dự phòng giảm giá hàng tồn kho trong năm, so sánh giữa năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-020",
+      "title": "12. CHI PHÍ TRÀ TRƯỚC",
+      "chunks": [
+        {
+          "id": "chunk-00138",
+          "chunk_id": "427204cdd6a9903e95b961f7964a05b149b479567e69a9feff7dbcc6f7733962",
+          "type": "table",
+          "description": "Bảng tổng hợp chi phí trả trước ngắn hạn và dài hạn của công ty, bao gồm các mục như công cụ, dụng cụ xuất dùng, chi phí trả trước khác, quyền sử dụng đất, và tổng cộng cho năm tài chính.",
+          "unit": "VND",
+          "page_start": 40,
+          "page_end": 40
+        },
+        {
+          "id": "chunk-00139",
+          "chunk_id": "429e728802942f3b8acd4060c0d8c4d5423f6513364734718e755b0d14da7ef9",
+          "type": "text",
+          "preview": "(*) Đây là tiền sử dụng đất có thời hạn từ 21 đến 50 năm của Nhóm Công ty. Một số quyền sử dụng đất với giá trị còn lại là 126,4 tỷ VND đã được sử dụng làm tài sản đảm bảo cho khoản vay ngân hàng của Nhóm Công ty như được trình bày tại Thuyết minh số 25.\n\nTHUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo) vào ngày 31 th",
+          "page_start": 40,
+          "page_end": 41
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00138",
+          "chunk_id": "427204cdd6a9903e95b961f7964a05b149b479567e69a9feff7dbcc6f7733962",
+          "description": "Bảng tổng hợp chi phí trả trước ngắn hạn và dài hạn của công ty, bao gồm các mục như công cụ, dụng cụ xuất dùng, chi phí trả trước khác, quyền sử dụng đất, và tổng cộng cho năm tài chính.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-021",
+      "title": "13. TÀI SẢN CÓ ĐỊNH HỮU HÌNH",
+      "chunks": [
+        {
+          "id": "chunk-00140",
+          "chunk_id": "7c9713c258b73abca2952e0f7cd2021ce027b3f9284b49e4414d6a5d738b9a1a",
+          "type": "table",
+          "description": "Bảng tài sản cố định hữu hình bao gồm nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của các loại tài sản như nhà cửa, máy móc, thiết bị, phương tiện vận tải, và cây lâu năm, với số liệu đầu năm và cuối năm.",
+          "unit": "VND",
+          "page_start": 41,
+          "page_end": 41
+        },
+        {
+          "id": "chunk-00141",
+          "chunk_id": "53bef92b1ab1d7cb8cf65ae3034cb53230db5a8af1e5f52d848374b45eb892b9",
+          "type": "text",
+          "preview": "Một số tài sản cố định hữu hình với giá trị còn lại là 1.378 tỷ VND đã được sử dụng làm tài sản đảm bảo cho các khoản vay của Nhóm Công ty như được trình bày tại Thuyết minh số 25.\n\n(1) 合意不\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 41,
+          "page_end": 42
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00140",
+          "chunk_id": "7c9713c258b73abca2952e0f7cd2021ce027b3f9284b49e4414d6a5d738b9a1a",
+          "description": "Bảng tài sản cố định hữu hình bao gồm nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của các loại tài sản như nhà cửa, máy móc, thiết bị, phương tiện vận tải, và cây lâu năm, với số liệu đầu năm và cuối năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-022",
+      "title": "14. TÀI SẢN CÓ ĐỊNH THUÊ TÀI CHÍNH",
+      "chunks": [
+        {
+          "id": "chunk-00142",
+          "chunk_id": "a819c78a1f6c3cc9c8ac63c49a64229034f3ce7c6c4c0f2244d2241e59148e25",
+          "type": "table",
+          "description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của máy móc thiết bị và phương tiện vận tải, truyền dẫn, bao gồm số đầu năm, số cuối năm và các thay đổi trong năm.",
+          "unit": "VND",
+          "page_start": 42,
+          "page_end": 42
+        },
+        {
+          "id": "chunk-00143",
+          "chunk_id": "f6eb9fd01e8166973344247b6dd7bf090278303a8017d71d46e6f59ba145e898",
+          "type": "text",
+          "preview": "Xin:241M\n\nTHUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 42,
+          "page_end": 43
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00142",
+          "chunk_id": "a819c78a1f6c3cc9c8ac63c49a64229034f3ce7c6c4c0f2244d2241e59148e25",
+          "description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của máy móc thiết bị và phương tiện vận tải, truyền dẫn, bao gồm số đầu năm, số cuối năm và các thay đổi trong năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-023",
+      "title": "15. TÀI SẢN CÓ ĐỊNH VÔ HÌNH",
+      "chunks": [
+        {
+          "id": "chunk-00144",
+          "chunk_id": "56a5e918b16f7c9437227e04f6dbb73558c6475873c0ce521fd9ff5912fd66a0",
+          "type": "table",
+          "description": "Bảng tài sản cố định vô hình bao gồm quyền sử dụng đất, bản quyền, bằng sáng chế và phần mềm máy tính, với các chỉ tiêu nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại tính đến ngày 31 tháng 12 năm 2024.",
+          "unit": "VND",
+          "page_start": 43,
+          "page_end": 43
+        },
+        {
+          "id": "chunk-00145",
+          "chunk_id": "a2739a5628817cb8457453d8670f478af50340fe795cefd5c41dacb3e8751d0f",
+          "type": "text",
+          "preview": "Một số tài sản cố định vô hình với giá trị còn lại là 67,2 tỷ VND đã được sử dụng làm tài sản đảm bảo cho các khoản vay của Nhóm Công ty như được trình bày tại Thuyết minh số 25.",
+          "page_start": 43,
+          "page_end": 43
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00144",
+          "chunk_id": "56a5e918b16f7c9437227e04f6dbb73558c6475873c0ce521fd9ff5912fd66a0",
+          "description": "Bảng tài sản cố định vô hình bao gồm quyền sử dụng đất, bản quyền, bằng sáng chế và phần mềm máy tính, với các chỉ tiêu nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại tính đến ngày 31 tháng 12 năm 2024.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-024",
+      "title": "16. BÁT ĐỘNG SẢN ĐẦU TƯ",
+      "chunks": [
+        {
+          "id": "chunk-00146",
+          "chunk_id": "031e81b575d2e9543811bc9a195bef4c0c34da7ad724a8ec8c2c5a6b091be561",
+          "type": "table",
+          "description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của tài sản cố định, bao gồm nhà cửa, máy móc, thiết bị và tài sản khác, tính đến cuối năm tài chính.",
+          "unit": "VND",
+          "page_start": 44,
+          "page_end": 44
+        },
+        {
+          "id": "chunk-00147",
+          "chunk_id": "ae79cbd3914cf202b6093a6132e0d5bfdd06b83caa0ed31be60587be66bdd1b6",
+          "type": "text",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 45,
+          "page_end": 45
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00146",
+          "chunk_id": "031e81b575d2e9543811bc9a195bef4c0c34da7ad724a8ec8c2c5a6b091be561",
+          "description": "Bảng tổng hợp nguyên giá, giá trị khấu hao lũy kế và giá trị còn lại của tài sản cố định, bao gồm nhà cửa, máy móc, thiết bị và tài sản khác, tính đến cuối năm tài chính.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-025",
+      "title": "17. CHI PHÍ XÂY DỰNG CƠ BẢN DỒ DANG VÀ CHI PHÍ ĐI VAY ĐƯỢC VỐN HÓA",
+      "chunks": [
+        {
+          "id": "chunk-00148",
+          "chunk_id": "b8a0f10d7cdb144e8985c88e3254d9c101559d444d77dc1c89bd9eb0ee50091a",
+          "type": "table",
+          "subsection_title": "17.1 Chi phí xây dựng cơ bản dở dang",
+          "description": "Bảng tổng hợp chi phí xây dựng cơ bản dở dang của các dự án và nhà máy tính đến ngày 31 tháng 12 năm 2024, bao gồm số liệu cuối năm và đầu năm cho từng dự án cụ thể.",
+          "unit": "VND",
+          "page_start": 45,
+          "page_end": 45
+        },
+        {
+          "id": "chunk-00150",
+          "chunk_id": "1faa9c3355b172406ae6a63daff6a90de0ffdcce0dd19ceb4852c7f9cea4ae1f",
+          "type": "text",
+          "subsection_title": "17.2 Chi phí lãi vay được vốn hóa",
+          "preview": "Trong năm, Nhóm Công ty đã vốn hóa chi phí đi vay với tổng số tiền là 3,9 tỷ VND (2023: 17 tỷ VND). Các khoản chi phí đi vay này chủ yếu liên quan trực tiếp đến các khoản vay nhằm đầu tư xây dựng cho Dự án Khu công nghiệp An Phát Complex và Dự án Khu Công nghiệp Lương Điền Ngọc Liên.\n\n\\( \\therefore y < z \\)  或 \\( -1 < a",
+          "page_start": 45,
+          "page_end": 45
+        },
+        {
+          "id": "chunk-00149",
+          "chunk_id": "418210fa8cab12424cc11ff59033228f9ebdd16ecfdf055457002a0025a5dafa",
+          "type": "text",
+          "subsection_title": "17.1 Chi phí xây dựng cơ bản dở dang",
+          "preview": "(i) Bao gồm chi phí quyền phát triển dự án, chi phí giải phóng mặt bằng, chi phí xây dựng và lãi vay vốn hóa của Dự án Khu Công nghiệp Lương Điền Ngọc Liên.\n\n(ii) Bao gồm hệ thống thoát nước thải và công trình vườn ương của Dư án Khu Công nghiệp An Phát 1.\n\n(iii) Bao gồm chỉ phí máy móc, thiết bị của Nhà máy 8 - Nhà máy",
+          "page_start": 45,
+          "page_end": 45
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00148",
+          "chunk_id": "b8a0f10d7cdb144e8985c88e3254d9c101559d444d77dc1c89bd9eb0ee50091a",
+          "description": "Bảng tổng hợp chi phí xây dựng cơ bản dở dang của các dự án và nhà máy tính đến ngày 31 tháng 12 năm 2024, bao gồm số liệu cuối năm và đầu năm cho từng dự án cụ thể.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-026",
+      "title": "18. ĐẦU TƯ TÀI CHÍNH DÀI HẠN",
+      "chunks": [
+        {
+          "id": "chunk-00151",
+          "chunk_id": "b9118cd715d46842f0c8c3a51e9c74c96c71cfd6c4fd4dd6cf9ae3824cb89add",
+          "type": "table",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "description": "Bảng tổng hợp giá trị ghi số, dự phòng và giá trị hợp lý của các khoản đầu tư vào các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 46,
+          "page_end": 46
+        },
+        {
+          "id": "chunk-00160",
+          "chunk_id": "72228ac8709fa4bf776613eea4a6f53e1b8209b417bb9aa5c83045dcecd68361",
+          "type": "table",
+          "subsection_title": "18.2 Đầu tư vào đơn vị khác",
+          "description": "Bảng thể hiện tỷ lệ lợi ích, tỷ lệ quyền biểu quyết, giá trị ghi số, dự phòng và giá trị hợp lý của Công ty TNHHEcovance ViệtNam vào cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 49,
+          "page_end": 49
+        },
+        {
+          "id": "chunk-00152",
+          "chunk_id": "f9c9cca0a492f0f078ef7861a939a4995182e4dce5d61c036f880d11cad75657",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": "(i) Giá trị hợp lý của khoản đầu tư góp vốn vào Công ty Nhựa Bao bì Vinh (mã chứng khoán giao dịch: VBC) được xác định theo giá đóng cửa phiên giao dịch tại các ngày cuối kỳ kể toán trên sản chứng khoán HOSE. Khoản đầu tư này được Nhóm Công ty đầu tư với mục đích nằm giữ lâu dài, kết quả kinh doanh không bị lỗ, không có",
+          "page_start": 46,
+          "page_end": 46
+        },
+        {
+          "id": "chunk-00161",
+          "chunk_id": "939957c0ca78314f1c7124a1d09ecf334c5f315d02e33af21a0a4531d5341381",
+          "type": "text",
+          "subsection_title": "18.2 Đầu tư vào đơn vị khác",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "id": "chunk-00153",
+          "chunk_id": "9696f611570a59e3ba924d6ee81518865ea096360e7e17d4ced6dee6d2259ac3",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": " cổ phần tại Công ty Cổ phần ANCOP cho một cá nhân với tổng giá trị là 980 triệu VND. Qua đó, Công ty Cổ phần ANCOP không còn là công ty liên kết của Nhóm Công ty.\n\n1171 → 82.52 |∞|",
+          "page_start": 46,
+          "page_end": 46
+        },
+        {
+          "id": "chunk-00154",
+          "chunk_id": "2fa03cf9b1e295b418808740a02f51fa6df2c744c2278f87689573e1e9121575",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": "Tại ngày 31 tháng 12 năm 2024, công ty có 5 công ty liên kết như sau: (ngày 31 tháng 12 năm 2023: 7)",
+          "page_start": 47,
+          "page_end": 47
+        },
+        {
+          "id": "chunk-00155",
+          "chunk_id": "9fb995fb0c9fe7a88ef20f8f3f669e81a75741e7ce069e0412d3c747290b3d87",
+          "type": "table",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "unit": "%",
+          "page_start": 47,
+          "page_end": 47
+        },
+        {
+          "id": "chunk-00156",
+          "chunk_id": "17876f9f2e24aa1c8419ec1627a29a8ebfa8c5411b780f3ca92e3c8453f7fd70",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": "kol ≧ a ≧ - b\n\nTHUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo) vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc",
+          "page_start": 47,
+          "page_end": 48
+        },
+        {
+          "id": "chunk-00157",
+          "chunk_id": "3d674611d4ac60f9abd79dddeb3a4919481b21a168737929aa4169f5f3ecdaf7",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": "Chi tiết giá trị khoản đầu tư vào các công ty liên kết này trong năm hiện tại như sau:",
+          "page_start": 48,
+          "page_end": 48
+        },
+        {
+          "id": "chunk-00158",
+          "chunk_id": "9fe7b63b54d67e57f3ac6a413cf9d3492052c9ffdee703d70c8d5661f0da2467",
+          "type": "table",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "description": "Bảng tổng hợp giá trị đầu tư vào các công ty liên kết, bao gồm số đầu năm, tăng và giảm giá trị đầu tư, lợi nhuận từ công ty liên kết, cổ tức đã chia, và tổng giá trị vào cuối năm.",
+          "unit": "VND",
+          "page_start": 48,
+          "page_end": 48
+        },
+        {
+          "id": "chunk-00159",
+          "chunk_id": "b231a18333013f9dd74ea255036ce2e72c9dc33d80d2ba8e826065509326ad35",
+          "type": "text",
+          "subsection_title": "18.1 Đầu tư vào các công ty liên kết",
+          "preview": "THUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo)\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 49,
+          "page_end": 49
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00151",
+          "chunk_id": "b9118cd715d46842f0c8c3a51e9c74c96c71cfd6c4fd4dd6cf9ae3824cb89add",
+          "description": "Bảng tổng hợp giá trị ghi số, dự phòng và giá trị hợp lý của các khoản đầu tư vào các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00160",
+          "chunk_id": "72228ac8709fa4bf776613eea4a6f53e1b8209b417bb9aa5c83045dcecd68361",
+          "description": "Bảng thể hiện tỷ lệ lợi ích, tỷ lệ quyền biểu quyết, giá trị ghi số, dự phòng và giá trị hợp lý của Công ty TNHHEcovance ViệtNam vào cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00155",
+          "chunk_id": "9fb995fb0c9fe7a88ef20f8f3f669e81a75741e7ce069e0412d3c747290b3d87",
+          "description": "Bảng thông tin về tỷ lệ lợi ích và tỷ lệ quyền biểu quyết của các công ty liên kết tại thời điểm cuối năm và đầu năm.",
+          "unit": "%"
+        },
+        {
+          "id": "chunk-00158",
+          "chunk_id": "9fe7b63b54d67e57f3ac6a413cf9d3492052c9ffdee703d70c8d5661f0da2467",
+          "description": "Bảng tổng hợp giá trị đầu tư vào các công ty liên kết, bao gồm số đầu năm, tăng và giảm giá trị đầu tư, lợi nhuận từ công ty liên kết, cổ tức đã chia, và tổng giá trị vào cuối năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-027",
+      "title": "19. LỘI THẾ THƯƠNG MẠI",
+      "chunks": [
+        {
+          "id": "chunk-00162",
+          "chunk_id": "bb477eb321717d477593037e1c4b1904087b4abddb0708695c8060e51dbcedeb",
+          "type": "text",
+          "preview": "Đơn vị tính: VND",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "id": "chunk-00163",
+          "chunk_id": "b1663dda0ba090d7ea4ab0a0e7e35492f1f57b4879b5b5b6e9a0a697c0876ca1",
+          "type": "table",
+          "description": "Bảng tổng hợp nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại của các công ty vào ngày 31 tháng 12 năm 2024.",
+          "unit": "VND",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "id": "chunk-00164",
+          "chunk_id": "1350533a6bd2e4c214d537c6edd63d7819e232e3185bc776cdde0d5954022c15",
+          "type": "text",
+          "preview": "(*) Ban Tổng Giám đốc đánh giá lợi thế thương mại phát sinh từ giao dịch hợp nhất kinh doanh Công ty Ankor đã bị tổn thất tại ngày 31 tháng 12 năm 2024 do hoạt động sản xuất kinh doanh sản phẩm hạt nhựa sinh học tự hủy gặp nhiều khó khăn tại thị trường Hàn Quốc. Theo đó, lợi thế thương mại này được phân bổ toàn bộ vào c",
+          "page_start": 50,
+          "page_end": 50
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00163",
+          "chunk_id": "b1663dda0ba090d7ea4ab0a0e7e35492f1f57b4879b5b5b6e9a0a697c0876ca1",
+          "description": "Bảng tổng hợp nguyên giá, giá trị hao mòn lũy kế và giá trị còn lại của các công ty vào ngày 31 tháng 12 năm 2024.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-028",
+      "title": "20. PHẢI TRẢ NGƯỜI BÁN VÀ NGƯỜI MUA TRẢ TIỀN TRƯỚC",
+      "chunks": [
+        {
+          "id": "chunk-00165",
+          "chunk_id": "85f7247dff110d9f43e7dc9278c0d76b271c348af7ab3995392ed493df5aa133",
+          "type": "table",
+          "subsection_title": "20.1 Phải trả người bán",
+          "description": "Bảng tổng hợp các khoản phải trả người bán vào cuối năm và đầu năm, bao gồm các đối tác như Chevron Phillips Chemicals Asia PTE Ltd, SABIC Asia Pacific Pte Ltd, và Gulf Polymers Distribution Company FZCO.",
+          "unit": "VND",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "id": "chunk-00166",
+          "chunk_id": "17403bd7a5cc8bc83e597c47769faf9ff948c0f585d3bdf03a3a75ef70053f6d",
+          "type": "table",
+          "subsection_title": "20.2 Người mua trả tiền trước ngắn hạn",
+          "description": "Bảng tổng hợp số liệu về người mua trả tiền trước ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các đối tượng khác và khoản trả trước từ bên liên quan.",
+          "unit": "VND",
+          "page_start": 50,
+          "page_end": 50
+        },
+        {
+          "id": "chunk-00167",
+          "chunk_id": "77b0e73e836f89a78ed42cd98d3cd5ee01b88114d8f2cb8a94a4657c9d04a4a4",
+          "type": "text",
+          "subsection_title": "20.2 Người mua trả tiền trước ngắn hạn",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 51,
+          "page_end": 51
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00165",
+          "chunk_id": "85f7247dff110d9f43e7dc9278c0d76b271c348af7ab3995392ed493df5aa133",
+          "description": "Bảng tổng hợp các khoản phải trả người bán vào cuối năm và đầu năm, bao gồm các đối tác như Chevron Phillips Chemicals Asia PTE Ltd, SABIC Asia Pacific Pte Ltd, và Gulf Polymers Distribution Company FZCO.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00166",
+          "chunk_id": "17403bd7a5cc8bc83e597c47769faf9ff948c0f585d3bdf03a3a75ef70053f6d",
+          "description": "Bảng tổng hợp số liệu về người mua trả tiền trước ngắn hạn, bao gồm số liệu cuối năm và đầu năm cho các đối tượng khác và khoản trả trước từ bên liên quan.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-029",
+      "title": "21. THUẾ VÀ CÁC KHOÀN PHẢI NỘP NHÀ NƯỚC",
+      "chunks": [
+        {
+          "id": "chunk-00168",
+          "chunk_id": "1220093137c4754a6e73cd297df1874b4fbd0461a0f1cb3f788c32ae3e58be92",
+          "type": "table",
+          "description": "Bảng tổng hợp các khoản thuế và các khoản phải nộp nhà nước, bao gồm thuế thu nhập doanh nghiệp, thuế giá trị gia tăng và các khoản phải nộp khác, với số liệu đầu năm, số phải nộp trong năm, số đã nộp trong năm và số cuối năm.",
+          "unit": "VND",
+          "page_start": 51,
+          "page_end": 51
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00168",
+          "chunk_id": "1220093137c4754a6e73cd297df1874b4fbd0461a0f1cb3f788c32ae3e58be92",
+          "description": "Bảng tổng hợp các khoản thuế và các khoản phải nộp nhà nước, bao gồm thuế thu nhập doanh nghiệp, thuế giá trị gia tăng và các khoản phải nộp khác, với số liệu đầu năm, số phải nộp trong năm, số đã nộp trong năm và số cuối năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-030",
+      "title": "22. CHI PHÍ PHẢI TRẢ",
+      "chunks": [
+        {
+          "id": "chunk-00169",
+          "chunk_id": "605782ff0975d24ebec9413647e11d128dc1f7d7ab96141ceb7c99ecd0b4e72c",
+          "type": "table",
+          "description": "Bảng chi phí phải trả ngắn hạn vào ngày 31 tháng 12 năm 2024, bao gồm các khoản như trích trước lương tháng 13, chi phí xây dựng trích trước, chi phí lãi vay phải trả, và tổng cộng các khoản phải trả.",
+          "unit": "VND",
+          "page_start": 51,
+          "page_end": 51
+        },
+        {
+          "id": "chunk-00170",
+          "chunk_id": "5e46b8a7f712f7399cc4530011da113eeae581dfa296b8a1ed927410cfb6a0aa",
+          "type": "text",
+          "preview": "(1) ① 现星 / 秦\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 51,
+          "page_end": 52
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00169",
+          "chunk_id": "605782ff0975d24ebec9413647e11d128dc1f7d7ab96141ceb7c99ecd0b4e72c",
+          "description": "Bảng chi phí phải trả ngắn hạn vào ngày 31 tháng 12 năm 2024, bao gồm các khoản như trích trước lương tháng 13, chi phí xây dựng trích trước, chi phí lãi vay phải trả, và tổng cộng các khoản phải trả.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-031",
+      "title": "23. DOANH THU CHU'A THỰC HIỆN",
+      "chunks": [
+        {
+          "id": "chunk-00171",
+          "chunk_id": "adafd13da85f5387b3ad3388de998dcbc755764de698524e1666ac395b41d836",
+          "type": "table",
+          "description": "Bảng tổng hợp doanh thu chưa thực hiện từ cho thuê bất động sản và nhà xưởng, phân chia theo ngắn hạn và dài hạn, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 52,
+          "page_end": 52
+        },
+        {
+          "id": "chunk-00172",
+          "chunk_id": "2073ea3e004ab91cf081c609d03de4bf78fe69499933a91ac5b632828b66c3e8",
+          "type": "text",
+          "preview": "Toàn bộ doanh thu chưa thực hiện là tiền thuê đã nhận trước của các hợp đồng cho thuê bất động sản đầu tư thuộc Dự án An Phát Complex và Dự án Khu Công nghiệp An Phát 1.",
+          "page_start": 52,
+          "page_end": 52
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00171",
+          "chunk_id": "adafd13da85f5387b3ad3388de998dcbc755764de698524e1666ac395b41d836",
+          "description": "Bảng tổng hợp doanh thu chưa thực hiện từ cho thuê bất động sản và nhà xưởng, phân chia theo ngắn hạn và dài hạn, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-032",
+      "title": "24. PHẢI TRẢ KHÁC",
+      "chunks": [
+        {
+          "id": "chunk-00173",
+          "chunk_id": "f873c3628dd76a516c7842b4fd22aa9a6b35f30173e0064e71722da3a9a8dca3",
+          "type": "table",
+          "description": "Bảng tổng hợp các khoản phải trả ngắn hạn và dài hạn, bao gồm các khoản như đặt cọc thuê lại quyền sử dụng đất, lãi vay, cổ tức phải trả và các khoản phải trả khác, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 52,
+          "page_end": 52
+        },
+        {
+          "id": "chunk-00174",
+          "chunk_id": "1721ae7d716e7c9050a84b27e8b839044936bd214645626a94c6c9fd4e9c218f",
+          "type": "text",
+          "preview": "THUYẾT MINH BÁO CÁO TÀI CHÍNH HỢP NHẮT (tiếp theo)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 53,
+          "page_end": 53
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00173",
+          "chunk_id": "f873c3628dd76a516c7842b4fd22aa9a6b35f30173e0064e71722da3a9a8dca3",
+          "description": "Bảng tổng hợp các khoản phải trả ngắn hạn và dài hạn, bao gồm các khoản như đặt cọc thuê lại quyền sử dụng đất, lãi vay, cổ tức phải trả và các khoản phải trả khác, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-033",
+      "title": "25. VAY VÀ NỘ THUÊ TÀI CHÍNH",
+      "chunks": [
+        {
+          "id": "chunk-00175",
+          "chunk_id": "41f587a5942a5bd7de041e801d43b7cc0dec66ea951d21fad1d68e7b6988e381",
+          "type": "table",
+          "description": "Bảng tổng hợp các khoản vay và nợ thuê tài chính ngắn hạn và dài hạn, bao gồm số đầu năm, phát sinh trong năm và số cuối năm, với các khoản vay ngân hàng, nợ thuê tài chính và trái phiếu phát hành.",
+          "unit": "VND",
+          "page_start": 53,
+          "page_end": 53
+        },
+        {
+          "id": "chunk-00176",
+          "chunk_id": "1325e8cbce0930ca06f8be9b75f94ee7d4d492b3ddf6d87a28a66f603a2911e3",
+          "type": "text",
+          "subsection_title": "25.1 Vay ngắn hạn ngân hàng",
+          "preview": "Chi tiết vay ngắn hạn ngân hàng được trình bày như sau:",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "id": "chunk-00181",
+          "chunk_id": "0f359de08126ea21687769e1583bfd53714743fe932da62601f3d4a4dad407e6",
+          "type": "table",
+          "subsection_title": "25.2 Vay dài hạn ngân hàng",
+          "description": "Bảng tổng hợp các khoản vay ngân hàng của công ty tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và KRW, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "unit": "VND",
+          "page_start": 56,
+          "page_end": 56
+        },
+        {
+          "id": "chunk-00182",
+          "chunk_id": "273976ebcfc3093cbc33980d1b81807a19c9a595b2e53bd073e7a3eae5d6f789",
+          "type": "text",
+          "subsection_title": "180 G.T M.H.U.Y.O.M",
+          "preview": "(ii) Các khoản vay có tài sản đảm bảo được thế chấp bằng:\n\n- Các khoản tiền gửi ngân hàng có kỳ hạn bằng VND và USD của Nhóm Công ty tại các Ngân hàng thương mại với tổng số tiền là 372,1 tỷ VND;\n\n- Các khoản phải thu hình thành tử vốn vay ngân hàng TMCP Đầu tư và Phát triển Việt Nam - CN Hải Dương theo các hợp đồng kin",
+          "page_start": 57,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00184",
+          "chunk_id": "0ec523e62140d492f857c8437b370d7c20c87538c62c92fa2d75a3a5ccb4643b",
+          "type": "text",
+          "subsection_title": "25.3 Nợ thuê tài chính",
+          "preview": "Nhóm Công ty hiện đang thuê thiết bị theo hợp đồng thuê tài chính. Vào ngày kết thúc kỳ kế toán, các khoản tiền thuê phải trả trong tương lai theo hợp đồng thuê tài chính được trình bày như sau:",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00177",
+          "chunk_id": "b72737bbd87cc6c224c297069910b35eb73ee32ce4d6c5d43bf222804760cf5a",
+          "type": "table",
+          "subsection_title": "25.1 Vay ngắn hạn ngân hàng",
+          "description": "Bảng tổng hợp các khoản vay ngân hàng tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và USD, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "unit": "VND",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "id": "chunk-00183",
+          "chunk_id": "e1febbfe8ebba68d86fab37d9f97f0aec52f077bbb0a89b67940fc4c434478c3",
+          "type": "text",
+          "subsection_title": "180 G.T M.H.U.Y.O.M",
+          "preview": " từ dự án Khu Công nghiệp Lương Điền Ngọc Liên của Công ty Lương Điền Ngọc Liên;\n\n- Quyên sử dụng và lợi ích kinh kê trong tương lai hình thành trên lô đất CN08.2 của Công ty An Phát Complex;\n\n- Toàn bộ đất, công trình nhà máy, kho bãi diện tích 1.253.403 m² đang được cho thuê của Công ty An Phát Complex 1;\n\n- Toan bộ t",
+          "page_start": 57,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00185",
+          "chunk_id": "5bbb3971c9ff957e12d43b76df905f15954deeebc4a30aed7dc0a7a86fc7adff",
+          "type": "table",
+          "subsection_title": "25.3 Nợ thuê tài chính",
+          "description": "Bảng trình bày các khoản nợ thuê tài chính của Công ty TNHH MTV Cho thuê Tài chính Ngân hàng TMCP Ngoại thương Việt Nam tính đến ngày 31 tháng 12 năm 2024, bao gồm tổng số nợ, kỳ hạn trả gốc và lãi, và lãi suất.",
+          "unit": "VND",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00178",
+          "chunk_id": "5a6711e69affc94ecd4925b1a2efb592ab23fa7da47fe618d73351a93511d9e6",
+          "type": "text",
+          "subsection_title": "25.1 Vay ngắn hạn ngân hàng",
+          "preview": "\\( \\therefore N \\neq  {P}_{0} = 1 \\)",
+          "page_start": 54,
+          "page_end": 54
+        },
+        {
+          "id": "chunk-00186",
+          "chunk_id": "8499512fb2491aecf59f84c134b288ee3a2531f88a0867b15ec95d963b1354c5",
+          "type": "text",
+          "subsection_title": "25.3 Nợ thuê tài chính",
+          "preview": "Vào ngày kết thúc kỳ kế toán, các khoản tiền thuê phải trả trong tương lai theo hợp đồng thuê tài chính được trình bày như sau:",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00179",
+          "chunk_id": "1ce807b09aa34a58fdb18e7787d0b0401f9d4792b43c1b1fd75c267a1f18f464",
+          "type": "text",
+          "subsection_title": "25.1 Vay ngắn hạn ngân hàng",
+          "preview": "(i) Các khoản vay có tài sản đảm bảo được thế chấp bằng:\n\n- Các khoản tiền gửi ngân hàng có kỳ hạn và không kỳ hạn bằng VND và USD của Nhóm Công ty tại các ngân hàng thương mại với tổng số tiền là 104,8 tỷ VND;\n- Các khoản phải thu hình thành từ vốn vay ngân hàng TMCP Đầu tư và Phát triển Việt Nam - CN Hải Dương theo cá",
+          "page_start": 55,
+          "page_end": 56
+        },
+        {
+          "id": "chunk-00187",
+          "chunk_id": "d6d484af2332c56e861aa12113b87538779a7f9c66d551b8c9002e23ec6b1e1b",
+          "type": "table",
+          "subsection_title": "25.3 Nợ thuê tài chính",
+          "description": "Bảng trình bày các khoản nợ thuê tài chính ngắn hạn và dài hạn, bao gồm tổng khoản thanh toán tiền thuê tài chính tối thiểu, lãi thuê tài chính và nợ gốc vào cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 58,
+          "page_end": 58
+        },
+        {
+          "id": "chunk-00180",
+          "chunk_id": "c940ecb05811e2808dafaf9de34503e1d8bc7caa12bc20dddda51d0a52030fa2",
+          "type": "text",
+          "subsection_title": "25.1 Vay ngắn hạn ngân hàng",
+          "preview": "g ty An Thành và Công ty An Phát Complex;\n- 15.400.000 cổ phiếu của Công ty thuộc sở hữu của Công ty An Phát Holdings;\n- Bảo lãnh cá nhân của một số lãnh đạo chủ chốt của Công ty; và\n\n- Một số phương tiện vận tải, máy móc thiết bị, và một số tài sản khác.\n\nii.01 m> 2 x 1811\n\nTHUYẾT MINH BẢO CẢO TÀI CHÍNH HỢP NHẤT (tiếp ",
+          "page_start": 55,
+          "page_end": 56
+        },
+        {
+          "id": "chunk-00188",
+          "chunk_id": "9eb0bd6be3032814865cd82d81af9943c30852b1ea478c5459d987617aa190f6",
+          "type": "text",
+          "subsection_title": "25.3 Nợ thuê tài chính",
+          "preview": "\\( \\therefore m < a > 0 \\)\n\nTHUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 58,
+          "page_end": 59
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00175",
+          "chunk_id": "41f587a5942a5bd7de041e801d43b7cc0dec66ea951d21fad1d68e7b6988e381",
+          "description": "Bảng tổng hợp các khoản vay và nợ thuê tài chính ngắn hạn và dài hạn, bao gồm số đầu năm, phát sinh trong năm và số cuối năm, với các khoản vay ngân hàng, nợ thuê tài chính và trái phiếu phát hành.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00181",
+          "chunk_id": "0f359de08126ea21687769e1583bfd53714743fe932da62601f3d4a4dad407e6",
+          "description": "Bảng tổng hợp các khoản vay ngân hàng của công ty tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và KRW, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00177",
+          "chunk_id": "b72737bbd87cc6c224c297069910b35eb73ee32ce4d6c5d43bf222804760cf5a",
+          "description": "Bảng tổng hợp các khoản vay ngân hàng tính đến ngày 31 tháng 12 năm 2024, bao gồm các khoản vay bằng VND và USD, lãi suất, thời hạn trả gốc và lãi, cùng hình thức đảm bảo.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00185",
+          "chunk_id": "5bbb3971c9ff957e12d43b76df905f15954deeebc4a30aed7dc0a7a86fc7adff",
+          "description": "Bảng trình bày các khoản nợ thuê tài chính của Công ty TNHH MTV Cho thuê Tài chính Ngân hàng TMCP Ngoại thương Việt Nam tính đến ngày 31 tháng 12 năm 2024, bao gồm tổng số nợ, kỳ hạn trả gốc và lãi, và lãi suất.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00187",
+          "chunk_id": "d6d484af2332c56e861aa12113b87538779a7f9c66d551b8c9002e23ec6b1e1b",
+          "description": "Bảng trình bày các khoản nợ thuê tài chính ngắn hạn và dài hạn, bao gồm tổng khoản thanh toán tiền thuê tài chính tối thiểu, lãi thuê tài chính và nợ gốc vào cuối năm và đầu năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-034",
+      "title": "26. DỰ PHÒNG PHẢI TRẢ",
+      "chunks": [
+        {
+          "id": "chunk-00189",
+          "chunk_id": "db0a2ab24d455ae70f7dde2c6fd1d6fd022697b1f4cafefa78136e5afd4dfa74",
+          "type": "table",
+          "description": "Bảng tài chính thể hiện số liệu dự phòng trợ cấp thất nghiệp tại thời điểm cuối năm và đầu năm, bao gồm tổng cộng cho khoản này.",
+          "unit": "VND",
+          "page_start": 59,
+          "page_end": 59
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00189",
+          "chunk_id": "db0a2ab24d455ae70f7dde2c6fd1d6fd022697b1f4cafefa78136e5afd4dfa74",
+          "description": "Bảng tài chính thể hiện số liệu dự phòng trợ cấp thất nghiệp tại thời điểm cuối năm và đầu năm, bao gồm tổng cộng cho khoản này.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-035",
+      "title": "27. QUỸ KHEN THƯỜNG, PHÚC LỢI",
+      "chunks": [
+        {
+          "id": "chunk-00190",
+          "chunk_id": "27393ebafaa556decdee76f7e29de988d51807d15c8bc9f8d1c969b081004d7d",
+          "type": "table",
+          "description": "Bảng tổng hợp quỹ khen thưởng và phúc lợi, bao gồm số đầu năm, tăng do mua công ty con, trích quỹ trong năm, sử dụng trong năm và số cuối năm cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 59,
+          "page_end": 59
+        },
+        {
+          "id": "chunk-00191",
+          "chunk_id": "bbc4080d23d9a10a08855ee960f3e282f1692fdf7cb87536d50895b072d87c8b",
+          "type": "text",
+          "preview": "(*) Trích quỹ trong năm bao gồm trích Quỹ khen thưởng, phúc lợi và Quỹ phục vụ công tác điều hành và hoạt động cộng đồng theo phê duyệt của Đại hội đồng cổ đông như trình bày tại Thuyết minh số 28.1.\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 59,
+          "page_end": 60
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00190",
+          "chunk_id": "27393ebafaa556decdee76f7e29de988d51807d15c8bc9f8d1c969b081004d7d",
+          "description": "Bảng tổng hợp quỹ khen thưởng và phúc lợi, bao gồm số đầu năm, tăng do mua công ty con, trích quỹ trong năm, sử dụng trong năm và số cuối năm cho năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-036",
+      "title": "28. VÓN CHỦ SỞ HỮU",
+      "chunks": [
+        {
+          "id": "chunk-00192",
+          "chunk_id": "7ac01251e0b6de6baf17f3c345a790c6eb609773d31b9bcbe0eae2e647688c93",
+          "type": "table",
+          "subsection_title": "28.1 Tình hình tăng, giảm nguồn vốn chủ sở hữu",
+          "description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, vốn khác của chủ sở hữu, chênh lệch tỷ giá hối đoái, quỹ đầu tư phát triển, quỹ khác thuộc chủ sở hữu, lợi nhuận sau thuế chưa phân phối và lợi ích cổ đông không kiểm soát cho năm trước.",
+          "unit": "VND",
+          "page_start": 60,
+          "page_end": 60
+        },
+        {
+          "id": "chunk-00196",
+          "chunk_id": "216d498e31aaede2de7c046ec91f14f14a476f24d553abe7063949d73a642970",
+          "type": "text",
+          "subsection_title": "28.2 Chi tiết vốn đầu tư của chủ sở hữu",
+          "preview": "Đơn vị tính: VND",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "id": "chunk-00198",
+          "chunk_id": "5a8fe79f47042f92171ddddf2d3da5cce877b95a01c633fec696029654452cee",
+          "type": "table",
+          "subsection_title": "28.3 Các giao dịch về vốn với các chủ sở hữu và phân phối cổ tức, lợi nhuận",
+          "description": "Bảng tổng hợp vốn đầu tư đã góp của chủ sở hữu, bao gồm số đầu năm và số cuối năm cho năm nay và năm trước, cùng với cổ tức đã công bố.",
+          "unit": "VND",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "id": "chunk-00199",
+          "chunk_id": "874e9df1100d8f306a9f43d22196544002ed48751bb5efa763b187d25d51d924",
+          "type": "table",
+          "subsection_title": "28.4 Cổ phiếu",
+          "description": "Bảng tổng hợp số lượng và giá trị cổ phiếu đăng ký phát hành, cổ phiếu phổ thông, cổ phiếu đã bán ra công chúng và cổ phiếu đang lưu hành vào cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "id": "chunk-00201",
+          "chunk_id": "d3f650af5f2760ffab80cc38dc2b26862cf37436f2e2ac9110188068ebe76cd3",
+          "type": "table",
+          "subsection_title": "28.5 Chênh lệch tỷ giá",
+          "description": "Bảng thể hiện chênh lệch tỷ giá do chuyển đổi báo cáo tài chính các công ty con ở nước ngoài lập bằng ngoại tệ sang VND, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 63,
+          "page_end": 63
+        },
+        {
+          "id": "chunk-00202",
+          "chunk_id": "ec801dccfd57436b6f58ad16b131c40d52202b13006c229e30f77342c12cbb46",
+          "type": "table",
+          "subsection_title": "28.6 Quÿ",
+          "description": "Bảng tổng hợp quỹ đầu tư và phát triển cùng quỹ khác thuộc vốn chủ sở hữu vào cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 63,
+          "page_end": 63
+        },
+        {
+          "id": "chunk-00193",
+          "chunk_id": "bf2eccea383e20720564f445dba820a4f1d0220f2cf04c2ce6e3422cb3289e0e",
+          "type": "text",
+          "subsection_title": "28.1 Tình hình tăng, giảm nguồn vốn chủ sở hữu",
+          "preview": "THUYÊT MINH BÁO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo)\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 61,
+          "page_end": 61
+        },
+        {
+          "id": "chunk-00197",
+          "chunk_id": "55043636e75e67e006aa937d8086870cd286f4893e9e577f8e9429047d1fa992",
+          "type": "table",
+          "subsection_title": "28.2 Chi tiết vốn đầu tư của chủ sở hữu",
+          "description": "Bảng tổng hợp số liệu về vốn góp và thặng dư vốn cổ phần của chủ sở hữu vào cuối năm và đầu năm tài chính 2024.",
+          "unit": "VND",
+          "page_start": 62,
+          "page_end": 62
+        },
+        {
+          "id": "chunk-00200",
+          "chunk_id": "752f051a763adff902d0b68cc9263488604b8e42424e53e8327eea6439b31f02",
+          "type": "text",
+          "subsection_title": "28.4 Cổ phiếu",
+          "preview": "Mệnh giá cổ phiếu đang lưu hành: 10.000 VND/cổ phiếu (ngày 31 tháng 12 năm 2023: 10.000 VND/cổ phiếu).\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 62,
+          "page_end": 63
+        },
+        {
+          "id": "chunk-00203",
+          "chunk_id": "73dfc69103eb077b1ca7dcec3cb9c2e57019cad410f7554bc505c9b0d5d476ed",
+          "type": "text",
+          "subsection_title": "28.6 Quÿ",
+          "preview": "(1) 田玉 /\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 63,
+          "page_end": 64
+        },
+        {
+          "id": "chunk-00194",
+          "chunk_id": "bea77dfa4c2ebc4dbbf7acb396260876d9c461de512d4a18aed9ea775e07a82b",
+          "type": "table",
+          "subsection_title": "28.1 Tình hình tăng, giảm nguồn vốn chủ sở hữu",
+          "description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, lợi nhuận sau thuế chưa phân phối và tổng cộng cho năm tài chính.",
+          "unit": "VND",
+          "page_start": 61,
+          "page_end": 61
+        },
+        {
+          "id": "chunk-00195",
+          "chunk_id": "028f3e0ee20f77c95e0096aaf9c37554d8874d796c993654e06f15843ec65867",
+          "type": "text",
+          "subsection_title": "28.1 Tình hình tăng, giảm nguồn vốn chủ sở hữu",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 62,
+          "page_end": 62
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00192",
+          "chunk_id": "7ac01251e0b6de6baf17f3c345a790c6eb609773d31b9bcbe0eae2e647688c93",
+          "description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, vốn khác của chủ sở hữu, chênh lệch tỷ giá hối đoái, quỹ đầu tư phát triển, quỹ khác thuộc chủ sở hữu, lợi nhuận sau thuế chưa phân phối và lợi ích cổ đông không kiểm soát cho năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00198",
+          "chunk_id": "5a8fe79f47042f92171ddddf2d3da5cce877b95a01c633fec696029654452cee",
+          "description": "Bảng tổng hợp vốn đầu tư đã góp của chủ sở hữu, bao gồm số đầu năm và số cuối năm cho năm nay và năm trước, cùng với cổ tức đã công bố.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00199",
+          "chunk_id": "874e9df1100d8f306a9f43d22196544002ed48751bb5efa763b187d25d51d924",
+          "description": "Bảng tổng hợp số lượng và giá trị cổ phiếu đăng ký phát hành, cổ phiếu phổ thông, cổ phiếu đã bán ra công chúng và cổ phiếu đang lưu hành vào cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00201",
+          "chunk_id": "d3f650af5f2760ffab80cc38dc2b26862cf37436f2e2ac9110188068ebe76cd3",
+          "description": "Bảng thể hiện chênh lệch tỷ giá do chuyển đổi báo cáo tài chính các công ty con ở nước ngoài lập bằng ngoại tệ sang VND, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00202",
+          "chunk_id": "ec801dccfd57436b6f58ad16b131c40d52202b13006c229e30f77342c12cbb46",
+          "description": "Bảng tổng hợp quỹ đầu tư và phát triển cùng quỹ khác thuộc vốn chủ sở hữu vào cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00197",
+          "chunk_id": "55043636e75e67e006aa937d8086870cd286f4893e9e577f8e9429047d1fa992",
+          "description": "Bảng tổng hợp số liệu về vốn góp và thặng dư vốn cổ phần của chủ sở hữu vào cuối năm và đầu năm tài chính 2024.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00194",
+          "chunk_id": "bea77dfa4c2ebc4dbbf7acb396260876d9c461de512d4a18aed9ea775e07a82b",
+          "description": "Bảng tổng hợp tình hình tăng, giảm nguồn vốn chủ sở hữu, bao gồm các chỉ tiêu như vốn cổ phần đã phát hành, thặng dư vốn cổ phần, lợi nhuận sau thuế chưa phân phối và tổng cộng cho năm tài chính.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-037",
+      "title": "29. DOANH THU",
+      "chunks": [
+        {
+          "id": "chunk-00204",
+          "chunk_id": "63feb826de44163e2ea228fe343fdeb09bc28d3b9a681121301556ade82b6a82",
+          "type": "table",
+          "subsection_title": "29.1 Doanh thu bán hàng và cung cấp dịch vụ",
+          "description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ trong năm nay và năm trước, bao gồm doanh thu từ bán hàng hóa, bán thành phẩm, cung cấp dịch vụ, và các khoản giảm trừ doanh thu.",
+          "unit": "VND",
+          "page_start": 64,
+          "page_end": 64
+        },
+        {
+          "id": "chunk-00208",
+          "chunk_id": "90557cf34c84b2e46ab97c28d81d67472b8a351edb14c61fcec6328d0c11dfc7",
+          "type": "table",
+          "subsection_title": "29.2 Doanh thu hoạt động tài chính",
+          "description": "Bảng tổng hợp doanh thu hoạt động tài chính bao gồm lãi tiền gửi, lãi chênh lệch tỷ giá và doanh thu tài chính khác cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 65,
+          "page_end": 65
+        },
+        {
+          "id": "chunk-00209",
+          "chunk_id": "4daf1dd46dda9c107dd2cf86ae403c95206423db9acad81a9ee8525f50c72128",
+          "type": "table",
+          "subsection_title": "29.3 Doanh thu và chi phí liên quan đến bất động sản đầu tư",
+          "description": "Bảng tổng hợp thu nhập và chi phí liên quan đến bất động sản đầu tư trong năm tài chính, bao gồm thu nhập từ cho thuê, chi phí hoạt động kinh doanh và thu nhập từ kinh doanh bất động sản đầu tư.",
+          "unit": "VND",
+          "page_start": 65,
+          "page_end": 65
+        },
+        {
+          "id": "chunk-00205",
+          "chunk_id": "ba03b655741e8a617152acbd80c0698a09625035f0cce9801b0782d3737d2bbd",
+          "type": "text",
+          "subsection_title": "29.1 Doanh thu bán hàng và cung cấp dịch vụ",
+          "preview": "(*) Trong các năm trước, Nhóm công ty ghi nhận doanh thu một lần đối với các hợp đồng cho thuê tài sản dài hạn mà Nhóm Công ty thuê đất từ Nhà nước theo hình thức Nhà nước cho thuê đất trả tiền một lần cho toàn bộ thời gian thuê, có nhận trước tiền thuê của nhiều kỳ, và có thời gian cho thuê chiếm trên 90% thời gian sử ",
+          "page_start": 64,
+          "page_end": 64
+        },
+        {
+          "id": "chunk-00206",
+          "chunk_id": "a14227813c78ff611d52b6c8188ec253125cba5f8ca3bdeaadc0352eb33f516f",
+          "type": "table",
+          "subsection_title": "29.1 Doanh thu bán hàng và cung cấp dịch vụ",
+          "description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ, bao gồm doanh thu ghi nhận một lần và doanh thu phân bổ trong thời hạn thuê cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 64,
+          "page_end": 64
+        },
+        {
+          "id": "chunk-00207",
+          "chunk_id": "785c0bfc031e5533d9c9d7226bfb3efe647d641e9f85cd08ac8dcfcdf50cd17b",
+          "type": "text",
+          "subsection_title": "29.1 Doanh thu bán hàng và cung cấp dịch vụ",
+          "preview": "\\( \\frac{1}{2} \\)  \\( \\frac{1}{2} \\)  \\( \\frac{1}{2} \\)  \\( \\frac{1}{2} \\)  \\( \\frac{1}{2} \\)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 64,
+          "page_end": 65
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00204",
+          "chunk_id": "63feb826de44163e2ea228fe343fdeb09bc28d3b9a681121301556ade82b6a82",
+          "description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ trong năm nay và năm trước, bao gồm doanh thu từ bán hàng hóa, bán thành phẩm, cung cấp dịch vụ, và các khoản giảm trừ doanh thu.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00208",
+          "chunk_id": "90557cf34c84b2e46ab97c28d81d67472b8a351edb14c61fcec6328d0c11dfc7",
+          "description": "Bảng tổng hợp doanh thu hoạt động tài chính bao gồm lãi tiền gửi, lãi chênh lệch tỷ giá và doanh thu tài chính khác cho năm nay và năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00209",
+          "chunk_id": "4daf1dd46dda9c107dd2cf86ae403c95206423db9acad81a9ee8525f50c72128",
+          "description": "Bảng tổng hợp thu nhập và chi phí liên quan đến bất động sản đầu tư trong năm tài chính, bao gồm thu nhập từ cho thuê, chi phí hoạt động kinh doanh và thu nhập từ kinh doanh bất động sản đầu tư.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00206",
+          "chunk_id": "a14227813c78ff611d52b6c8188ec253125cba5f8ca3bdeaadc0352eb33f516f",
+          "description": "Bảng tổng hợp doanh thu bán hàng và cung cấp dịch vụ, bao gồm doanh thu ghi nhận một lần và doanh thu phân bổ trong thời hạn thuê cho năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-038",
+      "title": "30. GIÁ VÓN HÀNG BÁN VÀ DỊCH VỤ CUNG CẤP",
+      "chunks": [
+        {
+          "id": "chunk-00210",
+          "chunk_id": "93cad8c0adcd2957d8c1ee7c8eb826f96c26a6e2c3cf9a7148699c53d03cf219",
+          "type": "table",
+          "description": "Bảng tổng hợp giá vốn hàng hóa đã bán, giá vốn thành phẩm đã bán, giá vốn dịch vụ cung cấp và giá vốn cho thuê đất và hạ tầng khu công nghiệp cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 65,
+          "page_end": 65
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00210",
+          "chunk_id": "93cad8c0adcd2957d8c1ee7c8eb826f96c26a6e2c3cf9a7148699c53d03cf219",
+          "description": "Bảng tổng hợp giá vốn hàng hóa đã bán, giá vốn thành phẩm đã bán, giá vốn dịch vụ cung cấp và giá vốn cho thuê đất và hạ tầng khu công nghiệp cho năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-039",
+      "title": "31. CHI PHÍ TÀI CHÍNH",
+      "chunks": [
+        {
+          "id": "chunk-00211",
+          "chunk_id": "8f3bd63b8789ab0cc3515aa017587f5b4e6d070733fc144319b0fcf234182d50",
+          "type": "table",
+          "description": "Bảng tổng hợp chi phí tài chính bao gồm chi phí lãi vay, lỗ chênh lệch tỷ giá, chi phí phát hành trái phiếu và các khoản vay, và chi phí tài chính khác cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 65,
+          "page_end": 65
+        },
+        {
+          "id": "chunk-00212",
+          "chunk_id": "3451c82fe7ac3c8b6bf9a98fc2cae9bb5136a5368874a97a49be942eb6ebbe0d",
+          "type": "text",
+          "preview": "hol ≈ ≈ ∈ < √π\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 65,
+          "page_end": 66
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00211",
+          "chunk_id": "8f3bd63b8789ab0cc3515aa017587f5b4e6d070733fc144319b0fcf234182d50",
+          "description": "Bảng tổng hợp chi phí tài chính bao gồm chi phí lãi vay, lỗ chênh lệch tỷ giá, chi phí phát hành trái phiếu và các khoản vay, và chi phí tài chính khác cho năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-040",
+      "title": "32. CHI PHÍ BÁN HÀNG VÀ CHI PHÍ QUẢN LÝ DOANH NGHIỆP",
+      "chunks": [
+        {
+          "id": "chunk-00213",
+          "chunk_id": "5cb03aa01dab0bc73667bdbd6cb37541f034ffdb74a94545c4f457c48649dbe4",
+          "type": "table",
+          "description": "Bảng chi tiết chi phí bán hàng và chi phí quản lý doanh nghiệp cho năm nay và năm trước, bao gồm các khoản chi phí như chi phí vận chuyển, quảng cáo, nhân công, khấu hao, và các chi phí khác.",
+          "unit": "VND",
+          "page_start": 66,
+          "page_end": 66
+        },
+        {
+          "id": "chunk-00214",
+          "chunk_id": "bf67a42180224c7e38f1db7fae7951996961e1acac0bb08317cc90e1ce590c20",
+          "type": "text",
+          "preview": "(*) Các chỉ phí dịch vụ chuyên nghiệp với các thành viên trong mạng lưới các công ty EY toàn cầu (\"các Công ty EY\") phát sinh trong năm nay và năm trước bao gồm:",
+          "page_start": 66,
+          "page_end": 66
+        },
+        {
+          "id": "chunk-00215",
+          "chunk_id": "2afa24d53ce42c86ad7b3655e8278e67acaa45f2a90b395cf5d15ee88242910e",
+          "type": "table",
+          "description": "Bảng tổng hợp chi phí dịch vụ chuyên nghiệp và các loại phí dịch vụ bảo đảm của Công ty mẹ và các công con trong năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 66,
+          "page_end": 66
+        },
+        {
+          "id": "chunk-00216",
+          "chunk_id": "937af5c0e2fd885b0a4909cb0c1323ce2f26553030ce4fa98eed71e3550286b3",
+          "type": "text",
+          "preview": "(1) \\( \\because {AD} = {BD} = 2\\left( {{BA} - {AH}}\\right) \\)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 66,
+          "page_end": 67
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00213",
+          "chunk_id": "5cb03aa01dab0bc73667bdbd6cb37541f034ffdb74a94545c4f457c48649dbe4",
+          "description": "Bảng chi tiết chi phí bán hàng và chi phí quản lý doanh nghiệp cho năm nay và năm trước, bao gồm các khoản chi phí như chi phí vận chuyển, quảng cáo, nhân công, khấu hao, và các chi phí khác.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00215",
+          "chunk_id": "2afa24d53ce42c86ad7b3655e8278e67acaa45f2a90b395cf5d15ee88242910e",
+          "description": "Bảng tổng hợp chi phí dịch vụ chuyên nghiệp và các loại phí dịch vụ bảo đảm của Công ty mẹ và các công con trong năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-041",
+      "title": "33. THU NHẬP VÀ CHI PHÍ KHÁC",
+      "chunks": [
+        {
+          "id": "chunk-00217",
+          "chunk_id": "d2bfb0a56c1b09bd38e2e29aaf6e909ee3a38705776405e0f5a79c6b66232f33",
+          "type": "table",
+          "description": "Bảng tổng hợp thu nhập và chi phí khác trong năm nay và năm trước, bao gồm các khoản thu nhập từ hủy hợp đồng, lãi từ thanh lý tài sản, chi phí khác và lỗ/lợi nhuận khác thuần.",
+          "unit": "VND",
+          "page_start": 67,
+          "page_end": 67
+        },
+        {
+          "id": "chunk-00218",
+          "chunk_id": "e4247894b89f9339c1e455d2271bd2970b746e5dae35383e6c71ce9e938f3e54",
+          "type": "text",
+          "preview": "(*) Đây là chi phí lập hồ sơ thiết kế tổng thể dự án và các chi phí khác liên quan của dự án Nhà máy sản xuất nguyên liệu sinh học tự hủy hoàn toàn công nghệ cao (PBAT) được ghi nhận vào chi phí khác trong năm 2024 do Công ty PBAT quyết định dùng thực hiện dự án (Thuyết minh số 17.1).",
+          "page_start": 67,
+          "page_end": 67
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00217",
+          "chunk_id": "d2bfb0a56c1b09bd38e2e29aaf6e909ee3a38705776405e0f5a79c6b66232f33",
+          "description": "Bảng tổng hợp thu nhập và chi phí khác trong năm nay và năm trước, bao gồm các khoản thu nhập từ hủy hợp đồng, lãi từ thanh lý tài sản, chi phí khác và lỗ/lợi nhuận khác thuần.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-042",
+      "title": "34. CHI PHÍ SẢN XUẤT, KINH DOANH THEO YẾU TÓ",
+      "chunks": [
+        {
+          "id": "chunk-00219",
+          "chunk_id": "5288f986dda435d2c61df3b4bf393542c1132bd539dd0ad75948b2581a5f629c",
+          "type": "table",
+          "description": "Bảng tổng hợp chi phí sản xuất và kinh doanh theo yếu tố, bao gồm chi phí nguyên vật liệu, nhân công, khấu hao, dịch vụ mua ngoài, và chi phí khác cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 67,
+          "page_end": 67
+        },
+        {
+          "id": "chunk-00220",
+          "chunk_id": "0df038ec9ca4db6d61ea3f3e68bdacdc8ff8a202274fb7517749a9e0314c1352",
+          "type": "text",
+          "preview": "(*) Bao gồm chi phí khấu hao tài sản cố định hữu hình, tài sản cố định thuê tài chính, bất động sản đầu tư và hao mòn tài sản cố định vô hình (bao gồm phân bổ lợi thế thương mại và phân bổ tiền thuê đất trả trước).\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 67,
+          "page_end": 68
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00219",
+          "chunk_id": "5288f986dda435d2c61df3b4bf393542c1132bd539dd0ad75948b2581a5f629c",
+          "description": "Bảng tổng hợp chi phí sản xuất và kinh doanh theo yếu tố, bao gồm chi phí nguyên vật liệu, nhân công, khấu hao, dịch vụ mua ngoài, và chi phí khác cho năm nay và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-043",
+      "title": "35. THUẾ THU NHẬP DOANH NGHIỆP",
+      "chunks": [
+        {
+          "id": "chunk-00221",
+          "chunk_id": "8193f0d7e49ddcb80f73045f152c50e1d05a05fe6085150d46d955ff595a0535",
+          "type": "text",
+          "preview": "Thuế suất thuế thu nhập doanh nghiệp (\"thuế TNDN\") áp dụng cho Công ty và các công ty con trong năm như sau:\n\nCông ty An Phát Complex chịu thuế suất thuế TNDN cho hoạt động chuyển nhượng đất của Dự án Đầu tư xây dựng kinh doanh kết cấu hạ tầng Khu Công nghiệp An Phát Complex là 5% đến hết năm 2026; năm 2027 là 10% và tr",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00224",
+          "chunk_id": "06ea6088feabfeeec868ff157f69fb20c6f650a101012a44a0bc1c5361fcf40e",
+          "type": "table",
+          "subsection_title": "35.1 Chi phí thuế TNDN",
+          "description": "Bảng tổng hợp chi phí thuế TNDN cho năm nay và năm trước, bao gồm chi phí thuế TNDN hiện hành, chi phí thuế TNDN trích thiếu năm trước, chi phí thuế TNDN hoãn lại và tổng cộng.",
+          "unit": "VND",
+          "page_start": 69,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00228",
+          "chunk_id": "2701922fc0db8093f9a57c2072301c3a2b847e1137fff165b21c9c2d89d49624",
+          "type": "text",
+          "subsection_title": "35.2 Thuế TNDN hiện hành",
+          "preview": "Thuế TNDN hiện hành phải trả được xác định dựa trên thu nhập chịu thuế của kỳ hiện tại. Thu nhập chịu thuế của Nhóm Công ty khác với lợi nhuận được báo cáo trong báo cáo kết quả hoạt động kinh doanh hợp nhất vì thu nhập chịu thuế không bao gồm các khoản mục thu nhập chịu thuế hay chi phí được khấu trừ cho mục đích tính ",
+          "page_start": 70,
+          "page_end": 70
+        },
+        {
+          "id": "chunk-00229",
+          "chunk_id": "00c8f8f611ef7f97232c7d09107ebb7ff175bfb25cb99767e41683abf764f165",
+          "type": "text",
+          "subsection_title": "35.3 Thuế thu nhập hoãn lại",
+          "preview": "Nhóm Công ty đã ghi nhận một số khoản tài sản thuế thu nhập hoãn lại và thuế thu nhập hoãn lại phải trả với các biến động trong năm bao gồm:\n\nĐơn vị tính: VND",
+          "page_start": 70,
+          "page_end": 70
+        },
+        {
+          "id": "chunk-00231",
+          "chunk_id": "d5f6c007f09a3551dacadfd3e2cb9b7aa1b528eca9406ed4af16ceaa6296ea3d",
+          "type": "text",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "preview": "Lỗ thuế chuyển sang từ năm trước\n\nCông ty và các công ty con được phép chuyển các khoản lỗ tính thuế sang kỳ sau để bù trừ với lợi nhuận thu được trong vòng 5 năm kể từ sau năm phát sinh khoản lỗ đó, ngoại trừ các công ty con sau:\n\nCông ty An Phat International, Inc. và Công ty AFC EcoPlastics, LLC. không bị giới hạn th",
+          "page_start": 71,
+          "page_end": 71
+        },
+        {
+          "id": "chunk-00225",
+          "chunk_id": "61e94568b71b7334ad8fd2bc1be86f479376b910d406ad017a59496f321ea9cb",
+          "type": "text",
+          "subsection_title": "35.1 Chi phí thuế TNDN",
+          "preview": "Dưới đây là đối chiếu chi phí thuế TNDN và kết quả của lợi nhuận kế toán trước thuế nhân với thuế suất thuế TNDN:",
+          "page_start": 69,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00230",
+          "chunk_id": "9ab58247ade0510d85a84feeea911870e0a2ca164fe2c663a54c9ff7a4b444ef",
+          "type": "table",
+          "subsection_title": "35.3 Thuế thu nhập hoãn lại",
+          "description": "Bảng cân đối kế toán hợp nhất và báo cáo kết quả hoạt động kinh doanh hợp nhất liên quan đến thuế thu nhập hoãn lại, bao gồm các khoản tài sản thuế thu nhập hoãn lại và thuế thu nhập hoãn lại phải trả, với số liệu so sánh giữa số cuối năm và số đầu năm, cũng như giữa năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 70,
+          "page_end": 70
+        },
+        {
+          "id": "chunk-00232",
+          "chunk_id": "635d33584abc0bb26ac0ec61bcfcb533dc5736435a3c28f52fb152205a177654",
+          "type": "text",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "preview": "Tại ngày kết thúc năm tài chính, Công ty và nhóm công ty có các khoản lỗ lũy kế với tổng giá trị là 461.895.801.666 VND (ngày 31 tháng 12 năm 2023: 480.884.083.394 VND) có thể sử dụng đề bù trừ với lợi nhuận phát sinh trong tương lai. Chi tiết như sau:\n\nLỗ thuế chuyển sang từ năm trước\n\nĐơn vị tính: VND",
+          "page_start": 72,
+          "page_end": 72
+        },
+        {
+          "id": "chunk-00222",
+          "chunk_id": "bc235d94130244d4f9674b14805fe09afe28be8e6777bb9098c27b0531dac97d",
+          "type": "text",
+          "preview": "C EcoPlastics, LLC chịu thuế suất 21% theo Luật thuế TNDN của Hoa Kỳ;\n\nCông ty Ankor chịu thuế lũy tiến theo thu nhập, cụ thể thuế suất phổ thông 9% đối với thu nhập dưới 200 triệu KRW; 19% đối với thu nhập từ 200 triệu đến 20 tỷ KRW; 21% đối với thu nhập từ 20 tỷ đến 300 tỷ KRW và 24% đối với thu nhập trên 300 tỷ KRW t",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00223",
+          "chunk_id": "1c786a61e565f1f9f7aedad7be941a78d37852f2ffcf99d26fe152ca6097d283",
+          "type": "text",
+          "preview": "g ty Nhựa Hà Nội, Công ty An Cường, Công ty An Trung và Công ty Viexim chịu thuế suất thuế TNDN là 20% thu nhập chịu thuế.\n\nCác báo cáo thuế của Nhóm Công ty sẽ chịu sự kiểm tra của cơ quan thuế. Do việc áp dụng luật và các quy định về thuế có thể được giải thích theo nhiều cách khác nhau, số thuế được trình bày trên bá",
+          "page_start": 68,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00226",
+          "chunk_id": "658e1ff8c04df7edd68a0ce5d38686d0d157b304c2bee1d29928231098f3661e",
+          "type": "table",
+          "subsection_title": "35.1 Chi phí thuế TNDN",
+          "description": "Bảng chi tiết chi phí thuế TNDN bao gồm tổng lợi nhuận kế toán trước thuế, các khoản thuế suất thuế TNDN áp dụng, và các điều chỉnh liên quan đến thuế TNDN cho năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 69,
+          "page_end": 69
+        },
+        {
+          "id": "chunk-00233",
+          "chunk_id": "b97377f7b6301d501d124a848fdf005273cabb610898d8567c4a01fe8d4fb5a0",
+          "type": "table",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "description": "Bảng tổng hợp các khoản lỗ tính thuế của công ty và các công ty con, bao gồm lỗ phát sinh theo từng năm, khả năng chuyển lỗ đến các năm sau, và tổng lỗ lũy kế tính đến ngày 31/12/2024.",
+          "unit": "VND",
+          "page_start": 72,
+          "page_end": 72
+        },
+        {
+          "id": "chunk-00227",
+          "chunk_id": "9db1763e387fba642bc0c0b8434b1325de7d4338600dc4aa95acbb3cc9432184",
+          "type": "text",
+          "subsection_title": "35.1 Chi phí thuế TNDN",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 70,
+          "page_end": 70
+        },
+        {
+          "id": "chunk-00234",
+          "chunk_id": "1ccfc6cf4b8577988be52a97d912bb6bebd6ef9e5085bd82793f49f37e44e46b",
+          "type": "text",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "preview": "(*) Ngoại trừ Nhóm Công ty An Tiến đã được cơ quan thuế quyết toán đến hết năm 2023, lỗ tính thuế ước tính theo tờ khai thuế của các công ty con còn lại cho các năm tài chính chưa được cơ quan thuế quyết toán vào ngày lập báo cáo tài chính hợp nhất này.\n\nNgoại trừ khoản lỗ tính thuế của Công ty An Phát Complex 1 với số ",
+          "page_start": 72,
+          "page_end": 72
+        },
+        {
+          "id": "chunk-00235",
+          "chunk_id": "dcb551820b3533b8513b0449b382ad837aad482af6d1ebfb80156ae7bea4bf45",
+          "type": "text",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "preview": "Chi phí lãi vay vượt ngưỡng quy định\n\nNhóm Công ty được phép chuyển các khoản chi phí lãi vay vượt ngưỡng quy định chưa được trừ khi tính thuế TNDN cho năm hiện tại (\"chi phí lãi vay chưa được trừ\") sang năm sau khi xác định tổng chi phí lãi vay được trừ của năm sau. Thời gian chuyển chi phí lãi vay sang năm sau được tí",
+          "page_start": 73,
+          "page_end": 73
+        },
+        {
+          "id": "chunk-00236",
+          "chunk_id": "234957fa19c092d18ce9d22727dfaad7c2411fe9bbd7b78c87036de253ca51f6",
+          "type": "table",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "description": "Bảng tổng hợp chi phí lãi vay chưa được trừ thuế của Nhóm Công ty theo từng năm phát sinh, bao gồm các khoản có thể chuyển sang năm sau và tổng cộng đến ngày 31/12/2024.",
+          "unit": "VND",
+          "page_start": 73,
+          "page_end": 73
+        },
+        {
+          "id": "chunk-00237",
+          "chunk_id": "d97e3497bb9d23962b9ab1e04f56444752c4ac991240d29090555c0c48b1c882",
+          "type": "text",
+          "subsection_title": "35.4 Tài sản thuế thu nhập hoãn lại chưa được ghi nhận",
+          "preview": "(i) Đây là các khoản chi phí lãi vay không được khấu trừ thuế TNDN ước tính theo tờ khai thuế của các công ty con chưa được cơ quan thuế địa phương quyết toán vào ngày lập báo cáo tài chính hợp nhất này, ngoại trừ Công ty An Thành đã được quyết toán thuế đến hết 2023.\n\nNhóm Công chưa ghi nhận tài sản thuế thu nhập hoãn ",
+          "page_start": 73,
+          "page_end": 74
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00224",
+          "chunk_id": "06ea6088feabfeeec868ff157f69fb20c6f650a101012a44a0bc1c5361fcf40e",
+          "description": "Bảng tổng hợp chi phí thuế TNDN cho năm nay và năm trước, bao gồm chi phí thuế TNDN hiện hành, chi phí thuế TNDN trích thiếu năm trước, chi phí thuế TNDN hoãn lại và tổng cộng.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00230",
+          "chunk_id": "9ab58247ade0510d85a84feeea911870e0a2ca164fe2c663a54c9ff7a4b444ef",
+          "description": "Bảng cân đối kế toán hợp nhất và báo cáo kết quả hoạt động kinh doanh hợp nhất liên quan đến thuế thu nhập hoãn lại, bao gồm các khoản tài sản thuế thu nhập hoãn lại và thuế thu nhập hoãn lại phải trả, với số liệu so sánh giữa số cuối năm và số đầu năm, cũng như giữa năm nay và năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00226",
+          "chunk_id": "658e1ff8c04df7edd68a0ce5d38686d0d157b304c2bee1d29928231098f3661e",
+          "description": "Bảng chi tiết chi phí thuế TNDN bao gồm tổng lợi nhuận kế toán trước thuế, các khoản thuế suất thuế TNDN áp dụng, và các điều chỉnh liên quan đến thuế TNDN cho năm nay và năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00233",
+          "chunk_id": "b97377f7b6301d501d124a848fdf005273cabb610898d8567c4a01fe8d4fb5a0",
+          "description": "Bảng tổng hợp các khoản lỗ tính thuế của công ty và các công ty con, bao gồm lỗ phát sinh theo từng năm, khả năng chuyển lỗ đến các năm sau, và tổng lỗ lũy kế tính đến ngày 31/12/2024.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00236",
+          "chunk_id": "234957fa19c092d18ce9d22727dfaad7c2411fe9bbd7b78c87036de253ca51f6",
+          "description": "Bảng tổng hợp chi phí lãi vay chưa được trừ thuế của Nhóm Công ty theo từng năm phát sinh, bao gồm các khoản có thể chuyển sang năm sau và tổng cộng đến ngày 31/12/2024.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-044",
+      "title": "36. NGHIỆP VỤ VỚI CÁC BÊN LIÊN QUAN",
+      "chunks": [
+        {
+          "id": "chunk-00251",
+          "chunk_id": "d04d9be92220f2b98a52f29cfee5ea5a8cdf107b1dcf23e250ea97ed8b5d39ee",
+          "type": "text",
+          "subsection_title": "11.7 < 20.5",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 79,
+          "page_end": 79
+        },
+        {
+          "id": "chunk-00257",
+          "chunk_id": "f25a61fd6f57ecc1b190d57853f08be38b6d81f56eb734331fa854d6ac63d9f6",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "id": "chunk-00238",
+          "chunk_id": "832ef5464fb4f87b942e34124432c283b3da69addf0afb42a523b48752a9c9d2",
+          "type": "text",
+          "preview": "Danh sách bên liên quan có quan hệ kiểm soát với Công ty và các công ty con, và các bên liên quan khác có giao dịch và còn số dư công nợ với Nhóm Công ty trong năm và tại ngày 31 tháng 12 năm 2024 như sau:",
+          "page_start": 74,
+          "page_end": 74
+        },
+        {
+          "id": "chunk-00239",
+          "chunk_id": "5605fc9267bf19a539d77d532dc215989075bd246ecde307b723dc88efd3c89e",
+          "type": "table",
+          "description": "Danh sách các bên liên quan và mối quan hệ của họ với Công ty An Phát Holdings và các công ty con tính đến ngày 31 tháng 12 năm 2024.",
+          "page_start": 74,
+          "page_end": 74
+        },
+        {
+          "id": "chunk-00252",
+          "chunk_id": "e4785548445cf6c5c24d2e6fea6d7df54d2317c9b69700f81d08dbcc2b757b74",
+          "type": "text",
+          "subsection_title": "11.7 < 20.5",
+          "preview": "Tại ngày kết thúc ký kế toán năm, các khoản phải thu và phải trả với các bên liên quan như sau:",
+          "page_start": 79,
+          "page_end": 79
+        },
+        {
+          "id": "chunk-00258",
+          "chunk_id": "ee3439ebf4e3a04e4d96ca1f5b0e0461239bcf6c80e25e337914aeed9a93a9f7",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "Tại ngày kết thúc kỳ kế toán năm, các khoản phải thu và phải trả với các bên liên quan như sau: (tiếp theo)",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "id": "chunk-00253",
+          "chunk_id": "2b2c7881a3f22b1029b1bf6354e5f5ca972ee4c64045c9fac13161713eccd7e0",
+          "type": "table",
+          "subsection_title": "11.7 < 20.5",
+          "description": "Bảng tổng hợp các khoản phải thu ngắn hạn từ các bên liên quan, bao gồm thông tin về công ty, mối quan hệ, nội dung nghiệp vụ và số liệu tài chính cuối năm.",
+          "unit": "VND",
+          "page_start": 79,
+          "page_end": 79
+        },
+        {
+          "id": "chunk-00259",
+          "chunk_id": "9f2e98a8732a2b3eff4f461a510111fe56a3a2e6ea3c9c49bbd21d2f43cd89f9",
+          "type": "table",
+          "subsection_title": "1104 A X = 13",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản phải thu ngắn hạn và dài hạn, cũng như các khoản phải trả ngắn hạn, tại thời điểm kết thúc kỳ kế toán năm 2024.",
+          "unit": "VND",
+          "page_start": 81,
+          "page_end": 81
+        },
+        {
+          "id": "chunk-00240",
+          "chunk_id": "98a2023f20f2be550168759bcc5a7f234b5fd0b7d1eeff0610c257013a2f81a8",
+          "type": "text",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 75,
+          "page_end": 75
+        },
+        {
+          "id": "chunk-00241",
+          "chunk_id": "0ecc0ddf2edd78200fd9643b77762b2906ec0450513060ac50a168ff3fa0e5a3",
+          "type": "text",
+          "preview": "Danh sách bên liên quan có quan hệ kiểm soát với Công ty và các công ty con, và các bên liên quan khác có giao dịch và còn số dư công nợ với Nhóm Công ty trong năm và tại ngày 31 tháng 12 năm 2024 như sau: (tiếp theo)\n\nBên liên quan\n\nÔng Nguyễn Lê Thăng Long\n\nBà Nguyễn Thị Tiện\n\nBà Trần Thị Thoàn\n\nÔng Phan Trí Nghĩa\n\nÔn",
+          "page_start": 75,
+          "page_end": 76
+        },
+        {
+          "id": "chunk-00254",
+          "chunk_id": "77615d0bbe126ef0f08c0d9f111c1bf59330a1cb038853d28d53538d1aeaee62",
+          "type": "text",
+          "subsection_title": "11.7 < 20.5",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 80,
+          "page_end": 80
+        },
+        {
+          "id": "chunk-00260",
+          "chunk_id": "8655ce41ea43d809765dfd862e44b69ad86736ba9383d1cb9c2d74693c2f7c26",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "以 2.5 /01\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 81,
+          "page_end": 82
+        },
+        {
+          "id": "chunk-00255",
+          "chunk_id": "edbab9f5d7fc6da90e56df0e1136cf14bfa9c3172a2e35301b101553e51032df",
+          "type": "text",
+          "subsection_title": "11.7 < 20.5",
+          "preview": "Tại ngày kết thúc kỳ kế toán năm, các khoản phải thu và phải trả với các bên liên quan như sau: (tiếp theo)\n\nĐơn vị tính: VND",
+          "page_start": 80,
+          "page_end": 80
+        },
+        {
+          "id": "chunk-00261",
+          "chunk_id": "b75ede87879c424c20f1a9b8238acb685bf26f8cea79257ae79eb360543f96bf",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "Tại ngày kết thúc kỳ kế toán năm, các khoản phải thu và phải trả với các bên liên quan như sau: (tiếp theo)",
+          "page_start": 82,
+          "page_end": 82
+        },
+        {
+          "id": "chunk-00242",
+          "chunk_id": "7100d70cee4ecb1b5d3bd20bacdd0314291289dcd9356980930b3250169019ca",
+          "type": "text",
+          "preview": "(tính đến ngày 09/10/2024)\n\nLãnh đạo chủ chốt của Công ty An Phát\n\nHoldings và công ty con\n\nLãnh đạo chủ chốt của công ty con\n\nLãnh đạo chủ chốt của công ty con\n\nLãnh đạo chủ chốt của công ty con\n\nLãnh đạo chủ chốt của công ty con\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 75,
+          "page_end": 76
+        },
+        {
+          "id": "chunk-00243",
+          "chunk_id": "647162e2edfafdd355ecf6a2a4353c64eae088e3ef0c939017b09464480fc6ab",
+          "type": "text",
+          "preview": "Những giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước bao gồm:",
+          "page_start": 76,
+          "page_end": 76
+        },
+        {
+          "id": "chunk-00256",
+          "chunk_id": "9508236c68f98b664d978f45cfbed4b85e010d97d108b2e16615fa02d84d0fc0",
+          "type": "table",
+          "subsection_title": "11.7 < 20.5",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản trả trước cho người bán, phải thu về cho vay ngắn hạn và dài hạn, cùng với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 80,
+          "page_end": 80
+        },
+        {
+          "id": "chunk-00262",
+          "chunk_id": "bddfbfe56d2a20a196cae36b42fc8f6acfa32bfb6d61be8b8022596e454c40ef",
+          "type": "table",
+          "subsection_title": "1104 A X = 13",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm chi phí phải trả, phải trả ngắn hạn khác, vay ngắn hạn và trái phiếu phát hành tại ngày 31 tháng 12 năm 2024.",
+          "unit": "VND",
+          "page_start": 82,
+          "page_end": 82
+        },
+        {
+          "id": "chunk-00263",
+          "chunk_id": "1d5ed3a3415884cc03becbc22bcbcd791451afa2da0932ba9cfc05bc9ea71644",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "id": "chunk-00244",
+          "chunk_id": "0b04a88e7b5e0c069c3945f269433e008f860f2db5d0121fcb28580c21800d0e",
+          "type": "table",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay, bao gồm cho vay, thu hồi gốc vay, lãi cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng các khoản thanh toán và chi phí liên quan.",
+          "unit": "VND",
+          "page_start": 76,
+          "page_end": 76
+        },
+        {
+          "id": "chunk-00245",
+          "chunk_id": "b0c6f5c91ee09ca56aa8a767b49278facc69aeb66d1a8fc1ebd14bd0ff98f0ac",
+          "type": "text",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 77,
+          "page_end": 77
+        },
+        {
+          "id": "chunk-00264",
+          "chunk_id": "ab9bdc3d353016f378a3675b397327a45aeba79111050842b62830406d7d68ad",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "Giao dịch với bên liên quan khác\n\nThu nhập của các thành viên của Hội đồng Quản trị (\"HĐQT\") và Ban Tổng Giám đốc trong năm:",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "id": "chunk-00265",
+          "chunk_id": "9193a3b89fd0d52ebec363477a5ae300b6bbae1e4d2d1fdda668f3720419af50",
+          "type": "table",
+          "subsection_title": "1104 A X = 13",
+          "description": "Thu nhập của các thành viên Hội đồng Quản trị và Ban Tổng Giám đốc trong năm tài chính, so sánh giữa năm nay và năm trước.",
+          "unit": "VND",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "id": "chunk-00246",
+          "chunk_id": "974fa400c23a3d8865214e73226bf8b1f5e9ad3066da802a8556854f2dda751e",
+          "type": "text",
+          "preview": "Những giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước bao gồm: (tiếp theo)",
+          "page_start": 77,
+          "page_end": 77
+        },
+        {
+          "id": "chunk-00247",
+          "chunk_id": "2b3f4820c66f99e69eba8a9dc2a1e455e24717a6758ac87a1bb81ac85e79e68b",
+          "type": "table",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm các nội dung như mua hàng hóa dịch vụ, cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng với các khoản thanh toán và thu hồi gốc vay.",
+          "unit": "VND",
+          "page_start": 77,
+          "page_end": 77
+        },
+        {
+          "id": "chunk-00266",
+          "chunk_id": "b9b0f7168ea6231c06844c6d5276672afe8f0a64d52b588982e1a3a883a03721",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "Thù lao của Ban kiểm soát:",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "id": "chunk-00267",
+          "chunk_id": "e5999458862294ab1686ea42e6ea496eed196c2529ee7e9c2aec3c2e0b717a06",
+          "type": "table",
+          "subsection_title": "1104 A X = 13",
+          "description": "Bảng thù lao của Ban Kiểm soát cho năm nay và năm trước, thể hiện số tiền thù lao bằng VND.",
+          "unit": "VND",
+          "page_start": 83,
+          "page_end": 83
+        },
+        {
+          "id": "chunk-00248",
+          "chunk_id": "1345acdc96b50ab98309bf2c190a0b89ade8223a63ac5f9a8b1c3f28bd9f4334",
+          "type": "text",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 78,
+          "page_end": 78
+        },
+        {
+          "id": "chunk-00249",
+          "chunk_id": "279a462ed891cff5a0b5d9ed6336f3c00497769b39bbec0d3cbb4155f6fac3fe",
+          "type": "text",
+          "preview": "Những giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước bao gồm: (tiếp theo)",
+          "page_start": 78,
+          "page_end": 78
+        },
+        {
+          "id": "chunk-00268",
+          "chunk_id": "f59e5c5f9907b5dface427189082666319752607cd6fefbc7e2478479ea38605",
+          "type": "text",
+          "subsection_title": "1104 A X = 13",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 84,
+          "page_end": 84
+        },
+        {
+          "id": "chunk-00250",
+          "chunk_id": "03e332c3279f843ea55d0d1e6b9ef0e8d2e451df8b0bf963c6cf61626bb21116",
+          "type": "table",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm mua hàng hóa, thanh toán, doanh thu, cổ tức, và tạm ứng.",
+          "unit": "VND",
+          "page_start": 78,
+          "page_end": 78
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00239",
+          "chunk_id": "5605fc9267bf19a539d77d532dc215989075bd246ecde307b723dc88efd3c89e",
+          "description": "Danh sách các bên liên quan và mối quan hệ của họ với Công ty An Phát Holdings và các công ty con tính đến ngày 31 tháng 12 năm 2024."
+        },
+        {
+          "id": "chunk-00253",
+          "chunk_id": "2b2c7881a3f22b1029b1bf6354e5f5ca972ee4c64045c9fac13161713eccd7e0",
+          "description": "Bảng tổng hợp các khoản phải thu ngắn hạn từ các bên liên quan, bao gồm thông tin về công ty, mối quan hệ, nội dung nghiệp vụ và số liệu tài chính cuối năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00259",
+          "chunk_id": "9f2e98a8732a2b3eff4f461a510111fe56a3a2e6ea3c9c49bbd21d2f43cd89f9",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản phải thu ngắn hạn và dài hạn, cũng như các khoản phải trả ngắn hạn, tại thời điểm kết thúc kỳ kế toán năm 2024.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00256",
+          "chunk_id": "9508236c68f98b664d978f45cfbed4b85e010d97d108b2e16615fa02d84d0fc0",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm các khoản trả trước cho người bán, phải thu về cho vay ngắn hạn và dài hạn, cùng với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00262",
+          "chunk_id": "bddfbfe56d2a20a196cae36b42fc8f6acfa32bfb6d61be8b8022596e454c40ef",
+          "description": "Bảng tổng hợp các khoản phải thu và phải trả với các bên liên quan, bao gồm chi phí phải trả, phải trả ngắn hạn khác, vay ngắn hạn và trái phiếu phát hành tại ngày 31 tháng 12 năm 2024.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00244",
+          "chunk_id": "0b04a88e7b5e0c069c3945f269433e008f860f2db5d0121fcb28580c21800d0e",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay, bao gồm cho vay, thu hồi gốc vay, lãi cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng các khoản thanh toán và chi phí liên quan.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00265",
+          "chunk_id": "9193a3b89fd0d52ebec363477a5ae300b6bbae1e4d2d1fdda668f3720419af50",
+          "description": "Thu nhập của các thành viên Hội đồng Quản trị và Ban Tổng Giám đốc trong năm tài chính, so sánh giữa năm nay và năm trước.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00247",
+          "chunk_id": "2b3f4820c66f99e69eba8a9dc2a1e455e24717a6758ac87a1bb81ac85e79e68b",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm các nội dung như mua hàng hóa dịch vụ, cho vay, doanh thu bán hàng và cung cấp dịch vụ, cùng với các khoản thanh toán và thu hồi gốc vay.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00267",
+          "chunk_id": "e5999458862294ab1686ea42e6ea496eed196c2529ee7e9c2aec3c2e0b717a06",
+          "description": "Bảng thù lao của Ban Kiểm soát cho năm nay và năm trước, thể hiện số tiền thù lao bằng VND.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00250",
+          "chunk_id": "03e332c3279f843ea55d0d1e6b9ef0e8d2e451df8b0bf963c6cf61626bb21116",
+          "description": "Bảng tổng hợp các giao dịch trọng yếu của Công ty với các bên liên quan trong năm nay và năm trước, bao gồm mua hàng hóa, thanh toán, doanh thu, cổ tức, và tạm ứng.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-045",
+      "title": "37. LÃI TRÊN CỔ PHIÉU",
+      "chunks": [
+        {
+          "id": "chunk-00269",
+          "chunk_id": "5bbc1173ea846ddb92a714958ca7882a13e5219b106d43f16132efdf2420138d",
+          "type": "text",
+          "preview": "Nhóm Công ty sử dụng các thông tin sau để tính lãi cơ bản và lãi suy giảm trên cổ phiếu:",
+          "page_start": 84,
+          "page_end": 84
+        },
+        {
+          "id": "chunk-00270",
+          "chunk_id": "74935db55c5e638d67602672706836ca71cb445571ed645e52964e560af5cfce",
+          "type": "table",
+          "description": "Bảng tổng hợp lợi nhuận thuần sau thuế phân bổ cho cổ đông sở hữu cổ phiếu phổ thông, bao gồm lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024 và năm trước.",
+          "unit": "VND",
+          "page_start": 84,
+          "page_end": 84
+        },
+        {
+          "id": "chunk-00271",
+          "chunk_id": "59960ca42233666e36fdba71667ac14d7a959378fc9600cc5a92db440afcdf27",
+          "type": "text",
+          "preview": "Không có các giao dịch cổ phiếu phổ thông hoặc giao dịch cổ phiếu phổ thông tiềm năng nào xảy ra từ ngày kết thúc ký kế toán đến ngày hoàn thành báo cáo tài chính hợp nhất này.\n\n(*) Lợi nhuận dùng để tính lãi trên cổ phiếu cho năm tài chính kết thúc ngày 31 tháng 12 năm 2023 đã được điều chỉnh lại so với số liệu đã trìn",
+          "page_start": 84,
+          "page_end": 85
+        },
+        {
+          "id": "chunk-00272",
+          "chunk_id": "1ac5dc39c2ff9876d3edf342a4738daf8e2b8119959d11ab64154dfedac95f20",
+          "type": "text",
+          "preview": "2024 do chưa có Nghị quyết Đại hội đồng Cổ đông để trích lập quỹ từ nguồn lợi nhuận sau thuế cho năm hiện tại.\n\n// < z 5,101\n\nTHUYẾT MINH BẢO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo)\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 84,
+          "page_end": 85
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00270",
+          "chunk_id": "74935db55c5e638d67602672706836ca71cb445571ed645e52964e560af5cfce",
+          "description": "Bảng tổng hợp lợi nhuận thuần sau thuế phân bổ cho cổ đông sở hữu cổ phiếu phổ thông, bao gồm lãi cơ bản và lãi suy giảm trên cổ phiếu cho năm tài chính kết thúc ngày 31 tháng 12 năm 2024 và năm trước.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-046",
+      "title": "38. THÔNG TIN THEO BỘ PHẦN",
+      "chunks": [
+        {
+          "id": "chunk-00273",
+          "chunk_id": "dea487f2dabecde5ab999da409107613e55e750593a504f4924618c2b42285e0",
+          "type": "text",
+          "preview": "Nhóm Công ty lựa chọn các bộ phận theo khu vực địa lý là bộ phận báo cáo chính yếu vì rủi ro và tỷ suất sinh lời của Nhóm Công ty bị tác động bởi những khác biệt về địa điểm theo địa điểm tài sản của Nhóm Công ty. Các hoạt động kinh doanh của Công ty chủ yếu được tổ chức và quản lý theo địa điểm kinh doanh của Nhóm Công",
+          "page_start": 85,
+          "page_end": 86
+        },
+        {
+          "id": "chunk-00275",
+          "chunk_id": "93f55478f71400615106a5c358d42246d02010edb166f8097093b728b0dc1de8",
+          "type": "text",
+          "subsection_title": "38.1 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "preview": "Bộ phận theo khu vực địa lý\n\nThông tin về doanh thu, lợi nhuận và một số tài sản và công nợ của bộ phận theo khu vực địa lý của Nhóm Công ty như sau:",
+          "page_start": 86,
+          "page_end": 86
+        },
+        {
+          "id": "chunk-00277",
+          "chunk_id": "a94be298a1f36a9b143a2caae102d5cfd21bbae566c1836697d0157a8aa7d299",
+          "type": "text",
+          "subsection_title": "11.2XN25 3M+V0 166:",
+          "preview": "Bộ phận theo lĩnh vực kinh doanh\n\nThông tin về doanh thu, lợi nhuận và một số tài sản của bộ phận theo lĩnh vực kinh doanh của Nhóm Công ty như sau:",
+          "page_start": 87,
+          "page_end": 87
+        },
+        {
+          "id": "chunk-00280",
+          "chunk_id": "8d7cab6cfd08f63af9bc8f67e64f38095f59ea27d2c7353f6d5aeecdf2c4f94e",
+          "type": "text",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "preview": "Bộ phận theo khu vực địa lý\n\nThông tin về doanh thu, lợi nhuận và một số tài sản và công nợ của bộ phận theo khu vực địa lý của Nhóm Công ty như sau:",
+          "page_start": 88,
+          "page_end": 88
+        },
+        {
+          "id": "chunk-00276",
+          "chunk_id": "218bd69701abe7695ece5072d32e1d15fc40099c613c9f651bf0086461104b86",
+          "type": "table",
+          "subsection_title": "38.1 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "description": "Thông tin về doanh thu, lợi nhuận và tài sản của các bộ phận theo khu vực địa lý của Nhóm Công ty vào ngày 31 tháng 12 năm 2024.",
+          "unit": "VND",
+          "page_start": 86,
+          "page_end": 86
+        },
+        {
+          "id": "chunk-00278",
+          "chunk_id": "162e05a0f737d78b94069bbeb3a4772b4eaf54bc340116ef3ec79fe0cfbf7e5f",
+          "type": "table",
+          "subsection_title": "11.2XN25 3M+V0 166:",
+          "description": "Bảng tổng hợp doanh thu và chi phí của các bộ phận trong năm tài chính kết thúc vào ngày 31 tháng 12 năm 2024, bao gồm doanh thu từ bán hàng, chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "unit": "VND",
+          "page_start": 87,
+          "page_end": 87
+        },
+        {
+          "id": "chunk-00281",
+          "chunk_id": "5c453930b6f5ea160921e1f7285930bef9fca87764e0c99293e5cf56a0802f9a",
+          "type": "table",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "description": "Thông tin về doanh thu, lợi nhuận và tài sản, công nợ của các bộ phận theo khu vực địa lý vào ngày 31 tháng 12 năm 2023.",
+          "unit": "VND",
+          "page_start": 88,
+          "page_end": 88
+        },
+        {
+          "id": "chunk-00274",
+          "chunk_id": "e27d5a487b47318ecd726e8fff26b6ae287ef39af245ba0784aeeae17c20a450",
+          "type": "text",
+          "preview": "iên, hoạt động tài chính của của Công ty và các công ty (bao gồm chi phí tài chính và doanh thu tài chính) được theo dõi trên cơ sở tập trung và không phân bổ cho từng bộ phận.\n\nGiá áp dụng cho các giao dịch giữa các bộ phận được xác định trên cơ sở tương tự như với các bên thứ ba. Doanh thu, chi phí và kết quả kinh doa",
+          "page_start": 85,
+          "page_end": 86
+        },
+        {
+          "id": "chunk-00279",
+          "chunk_id": "66a1c676eeac3861d4c32e1deffb137fbcf5757d7dd5a65dc7e779f4d029d6a9",
+          "type": "text",
+          "subsection_title": "11.2XN25 3M+V0 166:",
+          "preview": "vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 88,
+          "page_end": 88
+        },
+        {
+          "id": "chunk-00282",
+          "chunk_id": "de0d233e89d2249d3144fa2ba475e3c4d3ae85dafdff098ad03f5a5736cb4414",
+          "type": "text",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "preview": "THUYÊT MINH BÁO CÁO TÀI CHÍNH HỢP NHẤT (tiếp theo) vào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc",
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "id": "chunk-00283",
+          "chunk_id": "0fff9911cf8acf7da4bfeca525340d3249a80585bdbf122bb58dc72b5607a6a1",
+          "type": "text",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "preview": "Bộ phận theo lĩnh vực kinh doanh\n\nThông tin về doanh thu, lợi nhuận và một số tài sản của bộ phận theo lĩnh vực kinh doanh của Nhóm Công ty như sau:",
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "id": "chunk-00284",
+          "chunk_id": "fc5fee4012f9986098c004e236882d93be68546ff8b43a5c56eb33c8499b6aaf",
+          "type": "table",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "description": "Bảng thông tin tài chính theo bộ phận cho năm tài chính kết thúc vào ngày 31 tháng 12 năm 2023, bao gồm doanh thu từ các hoạt động sản xuất, kinh doanh thương mại, cho thuê đất và hạ tầng khu công nghiệp, cùng với chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "unit": "VND",
+          "page_start": 89,
+          "page_end": 89
+        },
+        {
+          "id": "chunk-00285",
+          "chunk_id": "78228fe8a65d14bb03efa048a01cba33c513dd13cd49067dfc4db04d78b3daac",
+          "type": "text",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "preview": "(2) \\(x > 0\\)\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 89,
+          "page_end": 90
+        },
+        {
+          "id": "chunk-00286",
+          "chunk_id": "87e054d748b0b9555733598050dc458b63706352240b33afff910eb1bdc58cd6",
+          "type": "text",
+          "subsection_title": "38.2 Thông tin theo bộ phận vào ngày 31 tháng 12 năm 2023 và cho năm tài chính kết thúc cùng ngày:",
+          "preview": "Bộ phận theo khu vực địa lý\n\n(i) Thu nhập/(chi phí) không phân bổ bao gồm lãi/(lỗ) trong công ty liên kết, chi phí lãi vay, chi phí phát hành trái phiếu và các khoản vay, lãi tiền gửi và lãi tiền cho vay, chi phí khác và thu nhập khác.\n\n(ii) Tài sản không phân bổ bao gồm các khoản đầu tư tài chính dài hạn, tài sản thuế ",
+          "page_start": 90,
+          "page_end": 91
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00276",
+          "chunk_id": "218bd69701abe7695ece5072d32e1d15fc40099c613c9f651bf0086461104b86",
+          "description": "Thông tin về doanh thu, lợi nhuận và tài sản của các bộ phận theo khu vực địa lý của Nhóm Công ty vào ngày 31 tháng 12 năm 2024.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00278",
+          "chunk_id": "162e05a0f737d78b94069bbeb3a4772b4eaf54bc340116ef3ec79fe0cfbf7e5f",
+          "description": "Bảng tổng hợp doanh thu và chi phí của các bộ phận trong năm tài chính kết thúc vào ngày 31 tháng 12 năm 2024, bao gồm doanh thu từ bán hàng, chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00281",
+          "chunk_id": "5c453930b6f5ea160921e1f7285930bef9fca87764e0c99293e5cf56a0802f9a",
+          "description": "Thông tin về doanh thu, lợi nhuận và tài sản, công nợ của các bộ phận theo khu vực địa lý vào ngày 31 tháng 12 năm 2023.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00284",
+          "chunk_id": "fc5fee4012f9986098c004e236882d93be68546ff8b43a5c56eb33c8499b6aaf",
+          "description": "Bảng thông tin tài chính theo bộ phận cho năm tài chính kết thúc vào ngày 31 tháng 12 năm 2023, bao gồm doanh thu từ các hoạt động sản xuất, kinh doanh thương mại, cho thuê đất và hạ tầng khu công nghiệp, cùng với chi phí mua sắm tài sản cố định và tổng tài sản.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-047",
+      "title": "39. CÁC CAM KÉT",
+      "chunks": [
+        {
+          "id": "chunk-00287",
+          "chunk_id": "ab05ccbcbcbd2709410b45f517d4072e45f756e1b612884d8d116a99cc40fecf",
+          "type": "text",
+          "preview": "Cam kết thuê hoạt động\n\nNhóm Công ty hiện đang thuê đất, nhà xưởng, thuê xe và thuê văn phòng theo các hợp đồng thuê hoạt động. Vào ngày kết thúc ký kế toán, các khoản tiền thuê tối thiểu trong tương lai theo các hợp đồng thuê hoạt động được trình bày như sau:",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "id": "chunk-00288",
+          "chunk_id": "79989fb2cbe4ec2f7e297d60efd1eca7ea739535cc5625ec4540fe522d1aa6c3",
+          "type": "table",
+          "description": "Bảng cam kết thuê hoạt động của công ty, bao gồm số tiền thuê tối thiểu theo các hợp đồng thuê hoạt động phân theo thời gian: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm, với số liệu cuối năm và đầu năm.",
+          "unit": "VND",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "id": "chunk-00289",
+          "chunk_id": "59c84fb885016874aa45ee6f290c08c2e80858c706b958a0641a8bbcdfb2af02",
+          "type": "text",
+          "preview": "Cam kết cho thuê hoạt động\n\nNhóm Công ty cho thuê đất, thuê nhà xưởng, thuê dịch vụ theo hợp đồng thuê hoạt động. Vào ngày kết thúc kỳ kế toán, các khoản tiền thuê tối thiểu trong tương lai theo hợp đồng thuê hoạt động được trình bày như sau:",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "id": "chunk-00290",
+          "chunk_id": "76f45ac9150fca19b4b0b6b48514f9d95dca9ee7889d71fe54a117951776a0c9",
+          "type": "table",
+          "description": "Bảng cam kết cho thuê hoạt động của Công ty, bao gồm số tiền thuê tối thiểu trong tương lai theo hợp đồng thuê hoạt động, phân loại theo thời gian cam kết: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm.",
+          "unit": "VND",
+          "page_start": 91,
+          "page_end": 91
+        },
+        {
+          "id": "chunk-00291",
+          "chunk_id": "8d4db299b7d439a76468d778a060440596cc57610aa9e9de9fd8b7954573033a",
+          "type": "text",
+          "preview": "(*) Bao gồm số tiền thuê đã nhận trước của các bất động sản đầu tư thuộc dự án An Phát Complex và Dự án Khu Công nghiệp An Phát 1 (xem Thuyết minh số 23).\n\nCam kết liên quan đến chi phí thuê đất\n\nCông ty An Phát Complex 1 đã nhận được các quyết định cán trừ tiền đền bù, giải phòng mặt bằng với tiền thuê đất cho các phần",
+          "page_start": 91,
+          "page_end": 92
+        },
+        {
+          "id": "chunk-00292",
+          "chunk_id": "06ffe627b7a7d8cd6498a47c5e9e21a09e625e0d8cc4422b8c7ea6ab6ea5afb9",
+          "type": "text",
+          "preview": " triển khai dự án bất động sản và xây dựng hạ tầng. Tổng số vốn cam kết theo các hợp đồng tại thời điểm 31 tháng 12 năm 2024 ước tính là 767 tỷ đồng.\n\nCông ty Cổ phần Nhựa An Phát Xanh B09-DN/HN\n\nvào ngày 31 tháng 12 năm 2024 và cho năm tài chính kết thúc cùng ngày",
+          "page_start": 91,
+          "page_end": 92
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00288",
+          "chunk_id": "79989fb2cbe4ec2f7e297d60efd1eca7ea739535cc5625ec4540fe522d1aa6c3",
+          "description": "Bảng cam kết thuê hoạt động của công ty, bao gồm số tiền thuê tối thiểu theo các hợp đồng thuê hoạt động phân theo thời gian: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm, với số liệu cuối năm và đầu năm.",
+          "unit": "VND"
+        },
+        {
+          "id": "chunk-00290",
+          "chunk_id": "76f45ac9150fca19b4b0b6b48514f9d95dca9ee7889d71fe54a117951776a0c9",
+          "description": "Bảng cam kết cho thuê hoạt động của Công ty, bao gồm số tiền thuê tối thiểu trong tương lai theo hợp đồng thuê hoạt động, phân loại theo thời gian cam kết: đến 1 năm, trên 1 đến 5 năm, và trên 5 năm.",
+          "unit": "VND"
+        }
+      ]
+    },
+    {
+      "id": "section-048",
+      "title": "40. CÁC KHOÀN MỤC NGOÀI BÀNG CÂN ĐỐI KẾ TOÁN",
+      "chunks": [
+        {
+          "id": "chunk-00293",
+          "chunk_id": "79c1eacbc08c300aed579c3318b1166580c68d809cffa37075bf13bf6e53fcc0",
+          "type": "table",
+          "description": "Bảng tổng hợp số dư ngoại tệ vào cuối năm và đầu năm, bao gồm các loại tiền tệ như Đô la Mỹ, Won Hàn Quốc, Euro, Đồng bằng Anh, Đô la Singapore và Rúp Nga.",
+          "unit": "USD",
+          "page_start": 92,
+          "page_end": 92
+        }
+      ],
+      "tables": [
+        {
+          "id": "chunk-00293",
+          "chunk_id": "79c1eacbc08c300aed579c3318b1166580c68d809cffa37075bf13bf6e53fcc0",
+          "description": "Bảng tổng hợp số dư ngoại tệ vào cuối năm và đầu năm, bao gồm các loại tiền tệ như Đô la Mỹ, Won Hàn Quốc, Euro, Đồng bằng Anh, Đô la Singapore và Rúp Nga.",
+          "unit": "USD"
+        }
+      ]
+    },
+    {
+      "id": "section-049",
+      "title": "41. CÁC SỰ KIỆN PHÁT SINH SAU NGÀY KẾT THỨC KỸ KẾ TOÁN",
+      "chunks": [
+        {
+          "id": "chunk-00294",
+          "chunk_id": "15e71533ed211cc9f864767416c59ab5e254f86eaa5831e81271771eb2fca191",
+          "type": "text",
+          "preview": "Theo nghị quyết số 120202/2025/NQ-HĐQT ngày 12 tháng 2 năm 2025, Hội đồng Quản trị của Công ty đã thông qua việc chuyển nhượng 15.511.200 cổ phần, tương đương 48,65% vốn điều lệ của Công ty An Thành, công ty con của Công ty, cho một công ty con khác là Công ty An Tiến. Sau khi thực hiện giao dịch chuyển nhượng này, tỷ l",
+          "page_start": 92,
+          "page_end": 92
+        },
+        {
+          "id": "chunk-00296",
+          "chunk_id": "c86ec574e9ba5a99b7c401d75a2dd42837ec1acd49b730cbf4c2d4cd5624da14",
+          "type": "text",
+          "subsection_title": "ANPHAT",
+          "preview": "suchet\n\nHòa Thị Thu Hà\n\nPhó Tổng Giám đốc\n\nEY | Building a better working world\n\nEY is building a better working world by creating new value for clients, people, society and the planet, while building trust in capital markets.\n\nEnabled by data, AI and advanced technology, EY teams help clients shape the future with conf",
+          "page_start": 92,
+          "page_end": 93
+        },
+        {
+          "id": "chunk-00297",
+          "chunk_id": "cee554e1ad1a4af51cb405b31a537a61757612c8ec92cd08a0a342c4bf81bbb6",
+          "type": "text",
+          "subsection_title": "ANPHAT",
+          "preview": "mited, each of which is a separate legal entity. Ernst & Young Global Limited, a UK company limited by guarantee, does not provide services to clients. Information about how EY collects and uses personal data and a description of the rights individuals have under data protection legislation are available via ey.com/priv",
+          "page_start": 92,
+          "page_end": 93
+        },
+        {
+          "id": "chunk-00295",
+          "chunk_id": "dd0fad271ad3cae53050410d99e899cac68d9b6b467305ee0816d57af4b7c730",
+          "type": "text",
+          "preview": " của Công ty đã thông qua việc chuyển nhượng 7.185.500 cổ phần, tương đương 9,75% vốn điều lệ của của Công ty An Tiến, công ty con của Công ty.\n\nKhông có sự kiện nào khác phát sinh sau ngày kết thúc ký kế toán yêu cầu phải được điều chỉnh hay trình bày trong báo cáo tài chính hợp nhất của Nhóm Công ty.\n\nNguyễn Thị Thùy ",
+          "page_start": 92,
+          "page_end": 92
+        }
+      ],
+      "tables": []
+    }
+  ]
+}
