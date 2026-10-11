@@ -1,0 +1,257 @@
+"""Tests for the Retrieval subgraph and the Expansion -> Retrieval integration graph (no network)."""
+
+from __future__ import annotations
+
+import sys
+import unittest
+from pathlib import Path
+
+from langchain_core.runnables import RunnableLambda
+
+PROJECT_DIR = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(PROJECT_DIR))
+
+from langgraph_agents.integration.expansion_retrieval import (  # noqa: E402
+    build_expansion_retrieval_graph,
+    build_work_queue,
+)
+from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
+from langgraph_agents.retrieval.graph import build_retrieval_graph, retrieve_entity  # noqa: E402
+
+QUERY_VECTOR = [1.0, 0.0]
+
+
+def chunk(chunk_id, text, vector, chunk_type="table"):
+    return {
+        "document_id": "AAA_2024",
+        "company_code": "AAA",
+        "report_year": 2024,
+        "chunk_id": chunk_id,
+        "chunk_type": chunk_type,
+        "text": text,
+        "table_description": text if chunk_type == "table" else None,
+        "table_unit": "VND" if chunk_type == "table" else None,
+        "embedding": vector,
+    }
+
+
+TABLE_ROWS = [
+    chunk("t1", "Lợi nhuận sau thuế 100", [1.0, 0.0]),
+    chunk("t2", "Vốn chủ sở hữu 500", [0.0, 1.0]),
+    chunk("t3", "Doanh thu 900", [0.7, 0.7]),
+]
+TEXT_ROWS = [chunk("x1", "Chiến lược kinh doanh của công ty", [1.0, 0.0], "text")]
+
+
+def fake_embed(calls=None):
+    def run(payload):
+        if calls is not None:
+            calls.append(payload["texts"])
+        return [QUERY_VECTOR for _ in payload["texts"]]
+
+    return RunnableLambda(run)
+
+
+def fake_fetch(rows_by_type, calls=None):
+    def run(payload):
+        if calls is not None:
+            calls.append(payload)
+        return rows_by_type.get(payload.get("required_chunk_type"), [])
+
+    return RunnableLambda(run)
+
+
+ENTITY = {
+    "company_code": "AAA",
+    "company_name": "Công ty AAA",
+    "report_year": 2024,
+    "reporting_period": "cả năm",
+    "report_type": "hợp nhất",
+    "key": {"semantic_query": "ROE", "keywords": ["lợi nhuận"]},
+    "need_calculate": True,
+}
+CALC_PLAN = {
+    "entity_index": 0,
+    "intent": "calculate",
+    "metric_key": "roe",
+    "formula_plan": {
+        "operands": [
+            {"name": "net_income", "description": "lợi nhuận sau thuế", "search_terms": ["lợi nhuận sau thuế"]},
+            {"name": "equity", "description": "vốn chủ sở hữu", "search_terms": ["vốn chủ sở hữu"]},
+        ]
+    },
+    "retrieval_plan": {"semantic_query": "ROE", "keywords": ["lợi nhuận"], "required_chunk_type": "table"},
+}
+SEARCH_ENTITY = {**ENTITY, "need_calculate": False, "key": {"semantic_query": "chiến lược", "keywords": ["chiến lược"]}}
+SEARCH_PLAN = {
+    "entity_index": 0,
+    "intent": "search",
+    "metric_key": None,
+    "formula_plan": None,
+    "retrieval_plan": {"semantic_query": "chiến lược", "keywords": ["chiến lược"], "required_chunk_type": "text"},
+}
+
+
+def request(entity=ENTITY, plan=CALC_PLAN, index=0):
+    return {"question": "Câu hỏi", "entity_index": index, "entity": entity, "entity_plan": plan}
+
+
+class RetrievalGraphTests(unittest.TestCase):
+    def test_calculate_builds_one_group_per_operand(self):
+        fetch_calls = []
+        result = retrieve_entity(
+            request(),
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({"table": TABLE_ROWS}, fetch_calls),
+        )
+        self.assertEqual(result["status"], "retrieved")
+        self.assertEqual([g["operand_name"] for g in result["evidence_groups"]], ["net_income", "equity"])
+        self.assertEqual(result["evidence_groups"][0]["chunks"][0]["chunk_id"], "t1")
+        self.assertEqual(result["missing_operands"], [])
+        self.assertEqual(len(fetch_calls), 2)
+        self.assertEqual(fetch_calls[0]["company_code"], "AAA")
+        self.assertEqual(fetch_calls[0]["required_chunk_type"], "table")
+
+    def test_search_uses_single_query_group(self):
+        result = retrieve_entity(
+            request(SEARCH_ENTITY, SEARCH_PLAN),
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({"text": TEXT_ROWS}),
+        )
+        self.assertEqual(result["status"], "retrieved")
+        self.assertEqual(len(result["evidence_groups"]), 1)
+        self.assertEqual(result["evidence_groups"][0]["purpose"], "query")
+        self.assertEqual(result["evidence_groups"][0]["chunks"][0]["chunk_id"], "x1")
+
+    def test_top_k_limits_chunks(self):
+        result = retrieve_entity(
+            request(),
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({"table": TABLE_ROWS}),
+            top_k=1,
+        )
+        self.assertTrue(all(len(g["chunks"]) == 1 for g in result["evidence_groups"]))
+
+    def test_broaden_retries_without_chunk_type_then_succeeds(self):
+        fetch_calls = []
+        result = retrieve_entity(
+            request(),
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({None: TABLE_ROWS}, fetch_calls),
+        )
+        self.assertEqual(result["status"], "retrieved")
+        self.assertEqual(result["debug"]["attempts"], 2)
+        self.assertEqual([c["required_chunk_type"] for c in fetch_calls], ["table", "table", None, None])
+
+    def test_missing_evidence_reports_needs_evidence(self):
+        result = retrieve_entity(request(), embed=fake_embed(), fetch_chunks=fake_fetch({}))
+        self.assertEqual(result["status"], "needs_evidence")
+        self.assertEqual(result["missing_operands"], ["net_income", "equity"])
+        self.assertEqual(result["debug"]["total_chunks"], 0)
+
+    def test_invalid_input_raises(self):
+        with self.assertRaises(RetrievalError):
+            retrieve_entity(
+                {"question": "q", "entity_index": 0, "entity": {}, "entity_plan": CALC_PLAN},
+                embed=fake_embed(),
+                fetch_chunks=fake_fetch({}),
+            )
+        with self.assertRaises(RetrievalError):
+            retrieve_entity(
+                request(plan={**CALC_PLAN, "intent": "other"}),
+                embed=fake_embed(),
+                fetch_chunks=fake_fetch({}),
+            )
+
+    def test_invalid_settings_raise(self):
+        with self.assertRaises(RetrievalError):
+            build_retrieval_graph(top_k=0)
+        with self.assertRaises(RetrievalError):
+            build_retrieval_graph(vector_weight=0, keyword_weight=0)
+
+    def test_tool_failure_becomes_retrieval_error(self):
+        def boom(_):
+            raise ValueError("neo4j down")
+
+        with self.assertRaises(RetrievalError):
+            retrieve_entity(request(), embed=fake_embed(), fetch_chunks=RunnableLambda(boom))
+
+
+class FakeExpansionGraph:
+    def __init__(self, result):
+        self.result = result
+        self.inputs = []
+
+    def invoke(self, payload):
+        self.inputs.append(payload)
+        return {"result": self.result}
+
+
+def expansion_result():
+    other_plan = {"entity_index": 1, "intent": "other", "retrieval_plan": {}, "formula_plan": None}
+    plan1 = {**SEARCH_PLAN, "entity_index": 2}
+    return {
+        "intent": "calculate",
+        "direct_response": None,
+        "entities": [ENTITY, SEARCH_ENTITY],
+        "entity_plans": [plan1, CALC_PLAN, other_plan],
+    }
+
+
+class ExpansionRetrievalGraphTests(unittest.TestCase):
+    def _graph(self, expansion, rows=None, fetch=None):
+        retrieval = build_retrieval_graph(
+            embed=fake_embed(),
+            fetch_chunks=fetch or fake_fetch(rows or {"table": TABLE_ROWS, "text": TEXT_ROWS}),
+        )
+        return build_expansion_retrieval_graph(
+            expansion_graph=FakeExpansionGraph(expansion), retrieval_graph=retrieval
+        )
+
+    def test_work_queue_skips_other_plans_and_keeps_indexes(self):
+        queue = build_work_queue(expansion_result())
+        self.assertEqual([item["entity_index"] for item in queue], [0, 2])
+        self.assertEqual(queue[0]["entity"], ENTITY)
+        self.assertEqual(queue[1]["entity"], SEARCH_ENTITY)
+
+    def test_retrieves_each_entity_in_order(self):
+        result = self._graph(expansion_result()).invoke({"question": "q"})["result"]
+        self.assertEqual([r["entity_index"] for r in result["retrievals"]], [0, 2])
+        self.assertEqual([r["intent"] for r in result["retrievals"]], ["calculate", "search"])
+        self.assertEqual(result["retrievals"][0]["evidence_groups"][0]["operand_name"], "net_income")
+        self.assertEqual(result["expansion"]["intent"], "calculate")
+
+    def test_other_intent_skips_retrieval(self):
+        expansion = {"intent": "other", "direct_response": "Xin chào", "entities": [], "entity_plans": []}
+
+        def fail(_):
+            raise AssertionError("retrieval must not run")
+
+        graph = self._graph(expansion, fetch=RunnableLambda(fail))
+        result = graph.invoke({"question": "Xin chào"})["result"]
+        self.assertEqual(result["retrievals"], [])
+        self.assertEqual(result["direct_response"], "Xin chào")
+
+    def test_failed_entity_does_not_stop_others(self):
+        def flaky(payload):
+            if payload["required_chunk_type"] == "text":
+                raise RetrievalError("boom")
+            return TABLE_ROWS
+
+        result = self._graph(expansion_result(), fetch=RunnableLambda(flaky)).invoke({"question": "q"})["result"]
+        statuses = {r["entity_index"]: r["status"] for r in result["retrievals"]}
+        self.assertEqual(statuses, {0: "retrieved", 2: "failed"})
+        self.assertIn("boom", result["retrievals"][1]["error"])
+
+    def test_forwards_feedback_to_expansion(self):
+        expansion = FakeExpansionGraph(expansion_result())
+        graph = build_expansion_retrieval_graph(
+            expansion_graph=expansion,
+            retrieval_graph=build_retrieval_graph(embed=fake_embed(), fetch_chunks=fake_fetch({"table": TABLE_ROWS, "text": TEXT_ROWS})),
+        )
+        graph.invoke({"question": "q", "missing_fields": ["report_year"]})
+        self.assertEqual(expansion.inputs[0]["missing_fields"], ["report_year"])
+
+
+if __name__ == "__main__":
+    unittest.main()

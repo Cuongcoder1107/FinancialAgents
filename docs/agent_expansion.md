@@ -1,139 +1,105 @@
-# Agent Expansion Hiện Tại
+# Expansion Agent (LangGraph)
 
 ## Vai Trò
 
-Expansion agent biến câu hỏi người dùng thành output có cấu trúc để các bước sau xử lý. Agent không truy chunk báo cáo, không tính toán kết quả cuối và không tự mở database.
+Expansion agent biến câu hỏi người dùng thành kế hoạch có cấu trúc cho các agent sau (Retrieval, Solving). Agent không truy xuất chunk báo cáo, không tính kết quả cuối và không ghi database.
 
-Luồng hiện tại:
+Agent là một subgraph LangGraph độc lập, tự chứa toàn bộ state, skill (prompt), tool, validator và node. Có thể chạy và test riêng, sau đó gắn vào supervisor graph.
 
-```text
-question
--> entity extraction skill
--> company lookup tool nếu cần
--> entity planning skill cho từng entity
--> formula plan registry tool nếu intent=calculate
--> expansion output
-```
-
-## File Chính
-
-- `Test/agents/expansion/agent.py`
-- `Test/agents/expansion/schema.py`
-- `Test/skills/expansion_entity_extraction_prompt.py`
-- `Test/skills/expansion_entity_planning_prompt.py`
-- `Test/skills/company_resolution_prompt.py`
-- `Test/tools/company_lookup.py`
-- `Test/tools/formula_plan_registry.py`
-
-## API Python
-
-```python
-expand_query(
-    question: str,
-    *,
-    company_by_code=None,
-    company_candidates=None,
-) -> dict
-```
-
-`company_by_code` và `company_candidates` là dependency injection để test hoặc thay provider. Nếu không truyền, Expansion dùng company lookup tool mặc định.
-
-## Bước 1: Entity Extraction
-
-Skill này chỉ trích xuất entity atomic:
+## Cấu Trúc Thư Mục
 
 ```text
-1 công ty + 1 năm + 1 kỳ báo cáo + 1 loại báo cáo
+Test/langgraph_agents/
+  shared/                 config.py, chat_model.py, schema.py   (dùng chung nhiều agent)
+  expansion/
+    graph.py              build_expansion_graph(), expand_query()
+    nodes.py              extract_entities, resolve_companies, fan_out_plans, plan_entity, finalize
+    state.py              ExpansionInput / ExpansionOutput / ExpansionState / PlanEntityInput
+    schema.py             schema entity và plan
+    validators.py         validate + normalise output LLM, QueryExpansionError
+    tools.py              4 @tool
+    company_lookup.py     tra công ty trong Neo4j
+    formula_registry.py   registry công thức (9 chỉ số)
+    chunk_policy.py       chọn loại chunk (table-first)
+    skills/               entity_extraction, entity_planning, company_resolution (prompt)
+Test/main/app.py          FastAPI để test agent với LLM thật
+Test/test-cases/langgraph_agents/test_expansion_graph.py   test với fake LLM/tool
 ```
 
-Output nội bộ:
+## Sơ Đồ Luồng
 
-```json
-{
-  "entities": [
-    {
-      "company_code": "AAA",
-      "company_name": null,
-      "report_year": 2024,
-      "reporting_period": "cả năm",
-      "report_type": "hợp nhất"
-    }
-  ],
-  "direct_response": null
-}
+```text
+START
+  │
+  ▼
+extract_entities ◄──┐  (validate lỗi và attempts <= max_retries: tự lặp lại)
+  │  ├──────────────┘
+  │  ├─ intent = other ───────────────────────────────┐
+  ▼                                                   │
+resolve_companies                                     │
+  │                                                   │
+  ▼ fan_out_plans (Send, mỗi entity một worker)       │
+plan_entity ×N  (chạy song song, gộp bằng reducer)    │
+  │                                                   │
+  ▼                                                   ▼
+finalize ◄────────────────────────────────────────────┘
+  │
+  ▼
+END
 ```
 
-## Bước 2: Company Lookup
+## Các Node
 
-Expansion có thể enrich công ty bằng:
+### 1. `extract_entities`
+- Dùng skill `entity_extraction`, gọi LLM ở chế độ JSON.
+- Trích các entity nguyên tử: 1 công ty + 1 năm + 1 kỳ + 1 loại báo cáo. Nếu câu hỏi có nhiều công ty/năm thì tách thành nhiều entity.
+- Câu hỏi không liên quan tài chính: `entities = []` kèm `direct_response`.
+- `validators.validate_extraction_result` bắt buộc output đúng `{entities, direct_response}`. Nếu sai, `error` được ghi vào state và node tự lặp lại, tối đa `max_retries` (mặc định 2).
+- `review_findings` và `missing_fields` (nếu Reviewer gửi) được đưa vào prompt.
+- Cạnh điều kiện `route_after_extraction`: lặp lại, sang `resolve_companies`, hoặc sang `finalize` khi intent là `other`.
 
-- `search_company_by_stock_symbol()`
-- `search_company_candidates()`
+### 2. `resolve_companies`
+- Loại bỏ ticker do LLM tự suy ra mà người dùng không viết.
+- Tra công ty bằng tool `lookup_company_by_symbol` (theo mã) hoặc `search_companies_by_name` (theo tên, Jaccard trên Neo4j).
+- Khi có nhiều ứng viên theo tên, LLM chọn bằng skill `company_resolution`.
+- Điền `company_code` và `company_name` chuẩn.
 
-Ví dụ:
+### 3. `fan_out_plans`
+- Hàm điều kiện trả về danh sách `Send("plan_entity", ...)`, mỗi entity một lần gửi.
+- Nếu không có entity thì chuyển thẳng sang `finalize`.
 
-```json
-{
-  "company_code": "AAA",
-  "company_name": "Công ty Cổ phần Nhựa An Phát Xanh"
-}
-```
+### 4. `plan_entity` (song song)
+- Mỗi worker xử lý một entity, dùng skill `entity_planning` để chọn:
+  - `intent`: `search` hoặc `calculate`
+  - `metric_key` (ví dụ `roe`, `roa`, `cash_ratio`)
+  - `semantic_query`, `keywords`, `reason`
+- Nếu `intent = calculate`, gọi tool `get_formula_plan_for_metric` để lấy công thức chuẩn từ registry. LLM không tự viết công thức.
+- Tạo `retrieval_plan` bằng `chunk_policy` (ưu tiên bảng). Worker có retry riêng.
+- Kết quả của các worker được gộp vào `entity_plans` bằng reducer `Annotated[list, add]`.
 
-## Bước 3: Entity Planning
+### 5. `finalize`
+- Sắp xếp `entity_plans` theo `entity_index`, gắn `key` và `need_calculate` vào từng entity, tính `intent` tổng, rồi dựng `result`.
 
-Skill này chạy riêng cho từng entity. Nó chọn:
+## State
 
-- `intent`: `search` hoặc `calculate`;
-- `metric_key`: ví dụ `roe`, `roa`, `cash_ratio`;
-- `search_focus`;
-- `keywords`;
-- `reason`.
+| Trường | Ý nghĩa |
+|---|---|
+| `question`, `review_findings`, `missing_fields` | Input |
+| `attempts`, `error` | Điều khiển retry |
+| `intent`, `direct_response`, `entities` | Kết quả trích xuất |
+| `entity_plans` | Do các worker song song ghi, gộp bằng reducer `add` |
+| `result` | Output cuối |
 
-Ví dụ output nội bộ:
+## Tool (`@tool`)
 
-```json
-{
-  "intent": "calculate",
-  "metric_key": "roe",
-  "search_focus": "ROE của AAA năm 2024",
-  "keywords": ["ROE"],
-  "reason": "Người dùng yêu cầu tính ROE."
-}
-```
-
-Skill này không tự viết công thức. Nếu cần tính toán, công thức được lấy từ registry.
-
-## Bước 4: Formula Plan Registry
-
-Nếu entity planning trả `intent=calculate`, Expansion gọi:
-
-```python
-get_formula_plan("roe")
-```
-
-Tool trả formula plan chuẩn:
-
-```json
-{
-  "metric": "roe",
-  "display_name": "ROE",
-  "tool_name": "calculate_roe",
-  "formula": "net_income / ((beginning_equity + ending_equity) / 2) * 100",
-  "result_unit": "%",
-  "operands": [
-    {
-      "name": "net_income",
-      "description": "lợi nhuận sau thuế",
-      "search_terms": ["lợi nhuận sau thuế", "lãi sau thuế"],
-      "required": true
-    }
-  ]
-}
-```
+| Tool | Mục đích |
+|---|---|
+| `lookup_company_by_symbol` | Tra công ty theo mã chứng khoán |
+| `search_companies_by_name` | Tìm ứng viên theo tên |
+| `get_formula_plan_for_metric` | Lấy formula plan từ registry |
+| `list_supported_formula_metrics` | Liệt kê chỉ số hỗ trợ |
 
 ## Output Contract
-
-Expansion trả format backward-compatible và thêm `entity_plans`:
 
 ```json
 {
@@ -146,8 +112,8 @@ Expansion trả format backward-compatible và thêm `entity_plans`:
       "reporting_period": "cả năm",
       "report_type": "hợp nhất",
       "key": {
-        "semantic_query": "ROE của AAA năm 2024",
-        "keywords": ["lợi nhuận sau thuế", "vốn chủ sở hữu"]
+        "semantic_query": "tìm lợi nhuận và vốn chủ sở hữu",
+        "keywords": ["lợi nhuận sau thuế", "vốn chủ sở hữu đầu kỳ", "vốn chủ sở hữu cuối kỳ"]
       },
       "need_calculate": true
     }
@@ -166,58 +132,56 @@ Expansion trả format backward-compatible và thêm `entity_plans`:
 }
 ```
 
-## Tương Tác Với Retrieval
+## API Python
 
-Retrieval hiện hỗ trợ 2 đường:
+```python
+build_expansion_graph(
+    *, llm=None, lookup_by_symbol=None, search_candidates=None,
+    get_formula_plan=None, list_metrics=None, max_retries=2,
+) -> CompiledStateGraph
 
-```text
-retrieve(expansion_output)
-retrieve_entity_plan(question, entity_index, entity, entity_plan)
+expand_query(question, *, review_findings=None, missing_fields=None, **graph_kwargs) -> dict
 ```
 
-Đường cũ `retrieve(expansion_output)` vẫn đọc:
+Mọi dependency (LLM, tool) đều inject được, nên test bằng fake mà không cần mạng, Neo4j hay API key.
 
-```text
-intent
-entities[].key.semantic_query
-entities[].key.keywords
-entities[].need_calculate
+## Chạy Và Test
+
+Chạy API với LLM thật, trong thư mục `Test/`:
+
+```powershell
+& "..\.venv\Scripts\python.exe" -m uvicorn main.app:app --port 8000 --reload
 ```
 
-Đường mới dùng:
+Mở `http://127.0.0.1:8000/docs`. Endpoint: `GET /health`, `POST /agents/expansion`.
 
-```text
-entity_plans[].formula_plan
-entity_plans[].retrieval_plan
+Request tối thiểu chỉ cần `question`. `review_findings` và `missing_fields` chỉ dùng khi Reviewer phản hồi ngược. `include_trace: true` trả thêm danh sách node đã chạy. Lỗi cấu hình LLM trả 503, output không hợp lệ trả 422.
+
+Test đơn vị với fake LLM:
+
+```powershell
+& "..\.venv\Scripts\python.exe" -m unittest test-cases.langgraph_agents.test_expansion_graph
 ```
 
-Với `intent=calculate`, Retrieval tạo task theo từng operand trong `formula_plan.operands`.
+## Phạm Vi Dữ Liệu Hiện Có
 
-## Lưu Database
+Dữ liệu chỉ có 8 mã: A32, AAA, AAH, AAM, AAS, AAT, AAV, ABB (năm 2015–2025, không đủ mọi năm). Mã khác như VNM, FPT không có trong hệ thống.
 
-Bản thân agent không ghi database. Việc lưu được thực hiện bên ngoài agent:
+## Mức Độ Đạt Chuẩn LangGraph
 
-- Full workflow: orchestrator lưu full output vào `agent_runs.output_json`.
-- API riêng `/agents/expansion`: API wrapper tạo session/run rồi gọi `save_expansion_result()`.
+Đã đạt:
+- `StateGraph` với schema input/output/state riêng.
+- Cạnh điều kiện, vòng retry, fan-out song song bằng `Send` kèm reducer.
+- `@tool`, dependency injection, test độc lập.
 
-`save_expansion_result()` chỉ ghi các row theo từng entity vào `expansion_outputs`:
+Chưa đạt, dự kiến làm tiếp:
+- `resolve_companies` vẫn do code cố định gọi tool, chưa có vòng ReAct (`bind_tools` và `ToolNode`) để LLM tự quyết định gọi tool.
+- Output vẫn là JSON thủ công và validate tay, chưa dùng `with_structured_output`.
+- Chưa có `messages` trong state và chưa có checkpointer (sẽ gắn ở supervisor).
+- `company_lookup` mở một driver Neo4j mới cho mỗi lần gọi.
+- Prompt trích xuất có thể loại nhầm câu hỏi tài chính hợp lệ khi gặp mã lạ.
 
-- `output_type = entity`
-- `output_type = plan`
+## Giới Hạn
 
-Không còn ghi `output_type = final`. Full Expansion output nằm trong `agent_runs.output_json`.
-
-Mỗi row `entity`/`plan` có:
-
-```text
-entity_index
-status = pending | processing | completed | failed | skipped
-```
-
-## Giới Hạn Hiện Tại
-
-- Orchestrator vẫn gọi `expand_query(question)` một lần cho toàn câu hỏi.
-- Entity-by-entity workflow chưa được nối trong LangGraph.
-- Retrieval đã dùng `entity_plans` ở mức agent/API, nhưng orchestrator full workflow vẫn đi qua wrapper tương thích cũ.
-- Solving chưa nhận trực tiếp `formula_plan`/`evidence_groups` theo từng entity.
-- Mixed intent theo từng entity đã có contract, nhưng route orchestrator hiện vẫn dựa vào top-level intent.
+- Agent chưa nối với Retrieval, Solving, Reviewer. Tích hợp sẽ làm sau khi từng agent được test độc lập.
+- Việc lưu kết quả vào MySQL (`storage/`) chưa gắn vào agent mới.

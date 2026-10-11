@@ -1,192 +1,112 @@
-# Agent Retrieval Hiện Tại
+# Retrieval Agent (LangGraph)
 
 ## Vai Trò
 
-Retrieval agent nhận một entity và plan đã được Expansion tạo, sau đó truy xuất evidence phù hợp từ Neo4j. Agent không quyết định intent, không ghi database và không gọi agent khác.
+Retrieval agent nhận **một entity** và **plan của entity đó** (do Expansion tạo), rồi truy xuất evidence (chunk) từ Neo4j. Agent không gọi LLM, không quyết định intent, không ghi database và không gọi agent khác.
 
-Luồng mới ưu tiên xử lý theo từng entity:
+Agent là subgraph LangGraph độc lập, tự chứa state, skill (policy), tool, validator và node. Embedding và Neo4j được inject nên test được bằng fake.
 
-```text
-entity + entity_plan
--> tạo retrieval task
--> nếu calculate: tạo task theo từng operand trong formula_plan
--> query chunk theo metadata entity
--> rank từng evidence group
--> trả evidence_groups và missing_operands
-```
-
-`retrieve(expansion_output)` vẫn được giữ để tương thích với orchestrator/API cũ, nhưng bên trong sẽ tách từng `entity_index` rồi gọi `retrieve_entity_plan()`.
-
-## File Chính
-
-- `Test/agents/retrieval/agent.py`
-- `Test/agents/retrieval/schema.py`
-- `Test/skills/retrieval_ranking_policy.py`
-- `Test/tools/chunk_retrieval.py`
-
-## API Python Mới
-
-```python
-retrieve_entity_plan(
-    {
-        "question": "...",
-        "entity_index": 0,
-        "entity": {...},
-        "entity_plan": {...}
-    },
-    top_k=5,
-    vector_weight=0.5,
-    keyword_weight=0.5,
-) -> dict
-```
-
-Với `intent = calculate`, Retrieval đọc:
+## Cấu Trúc Thư Mục
 
 ```text
-entity_plan.formula_plan.operands[].name
-entity_plan.formula_plan.operands[].search_terms
-entity_plan.retrieval_plan.required_chunk_type
+Test/langgraph_agents/retrieval/
+  graph.py          build_retrieval_graph(), retrieve_entity()
+  nodes.py          build_tasks, fan_out_tasks, retrieve_task, collect, route_after_collect, broaden
+  state.py          RetrievalInput, RetrievalOutput, RetrievalState, RetrieveTaskInput
+  validators.py     validate_input, clean_keywords, build_tasks
+  tools.py          @tool embed_queries, @tool fetch_entity_chunks
+  embedding.py      client embedding (OpenAI-compatible)
+  neo4j_store.py    truy vấn chunk, driver dùng chung, cache
+  ranking.py        cosine_similarity, rank_chunks (weighted RRF)
+  errors.py         RetrievalError
+  skills/ranking_policy.py   hằng số và RETRIEVAL_POLICY
+Test/langgraph_agents/integration/expansion_retrieval.py   graph ghép Expansion -> Retrieval
 ```
 
-Sau đó tạo một evidence group cho từng operand.
-
-## API Python Tương Thích Cũ
-
-```python
-retrieve(expansion_output, top_k=5, ...)
-```
-
-Output vẫn có `results[].chunks` để `ArtifactRepository.save_retrieval_result()` hiện tại tiếp tục lưu được `evidence` và `retrieval_hits`.
-
-Ngoài ra mỗi result có thêm:
+## Luồng
 
 ```text
-results[].entity_index
-results[].status
-results[].evidence_groups
-results[].missing_operands
+START -> build_tasks -> [Send] retrieve_task xN -> collect -> END
+                              ^                        |
+                              +------- broaden <-------+  (thiếu evidence và còn lượt retry)
 ```
 
-## API HTTP
+1. **build_tasks**: validate input rồi tạo task.
+   - `calculate`: mỗi operand trong `formula_plan` thành một task (`task_id = "operand:<tên>"`), loại chunk yêu cầu mặc định là `table`.
+   - `search`: một task `query` từ `semantic_query`, `keywords`, `required_chunk_type` của plan.
+2. **fan_out_tasks**: dùng `Send` chạy song song `retrieve_task` cho các task chưa có chunk.
+3. **retrieve_task**:
+   - tool `embed_queries` lấy vector của `semantic_query`;
+   - tool `fetch_entity_chunks` lấy chunk đúng entity (công ty, năm, kỳ, loại báo cáo, loại chunk yêu cầu);
+   - xếp hạng bằng weighted RRF của điểm vector (cosine) và điểm từ khóa, lấy `top_k` (mặc định 5, RRF k=60, trọng số 0.5/0.5);
+   - ghi vào `groups`, gộp theo `task_id` bằng reducer `merge_dicts`.
+4. **collect**: dựng `result`. Operand không có chunk thì `status = needs_evidence`.
+5. **route_after_collect**: nếu `needs_evidence`, còn lượt (`max_retries=1`) và có task bị ràng buộc loại chunk mà không có kết quả thì sang **broaden**, ngược lại kết thúc.
+6. **broaden**: đặt `required_chunk_type = None` cho các task đó rồi chạy lại `retrieve_task` chỉ cho task còn thiếu.
 
-Endpoint cũ:
+## Contract
 
-```text
-POST /agents/retrieval
-```
-
-Nhận nguyên `expansion_output`.
-
-Endpoint mới:
-
-```text
-POST /agents/retrieval/entity
-```
-
-Request mẫu:
+Đầu vào:
 
 ```json
 {
-  "question": "So sánh ROE của AAA và ACB năm 2024",
+  "question": "...",
   "entity_index": 0,
-  "entity": {
-    "company_code": "AAA",
-    "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
-    "report_year": 2024,
-    "reporting_period": "cả năm",
-    "report_type": "hợp nhất",
-    "key": {
-      "semantic_query": "ROE của AAA năm 2024",
-      "keywords": ["lợi nhuận sau thuế", "vốn chủ sở hữu"]
-    },
-    "need_calculate": true
-  },
-  "entity_plan": {
-    "entity_index": 0,
-    "intent": "calculate",
-    "metric_key": "roe",
-    "formula_plan": {
-      "metric": "roe",
-      "tool_name": "calculate_roe",
-      "operands": [
-        {
-          "name": "net_income",
-          "description": "lợi nhuận sau thuế",
-          "search_terms": ["lợi nhuận sau thuế", "lãi sau thuế"],
-          "required": true
-        }
-      ]
-    },
-    "retrieval_plan": {
-      "semantic_query": "ROE của AAA năm 2024",
-      "keywords": ["lợi nhuận sau thuế", "vốn chủ sở hữu"],
-      "required_chunk_type": "table"
-    }
-  }
+  "entity": {"company_code": "AAA", "company_name": "...", "report_year": 2024,
+             "reporting_period": "cả năm", "report_type": "hợp nhất"},
+  "entity_plan": {"intent": "calculate|search", "formula_plan": {...},
+                  "retrieval_plan": {"semantic_query": "...", "keywords": [], "required_chunk_type": "table"}}
 }
 ```
 
-## Output Mới Theo Entity
+Đầu ra:
 
 ```json
 {
-  "entity_index": 0,
-  "intent": "calculate",
-  "status": "retrieved",
-  "entity": {},
-  "evidence_groups": [
-    {
-      "purpose": "operand",
-      "operand_name": "net_income",
-      "query": {
-        "semantic_query": "lợi nhuận sau thuế AAA 2024",
-        "keywords": ["lợi nhuận sau thuế", "lãi sau thuế"],
-        "required_chunk_type": "table"
-      },
-      "chunks": []
-    }
-  ],
+  "entity_index": 0, "intent": "calculate", "status": "retrieved | needs_evidence",
+  "entity": {...},
+  "evidence_groups": [{"purpose": "...", "operand_name": "net_income", "query": {...}, "chunks": [...]}],
   "missing_operands": [],
-  "debug": {
-    "task_count": 1,
-    "total_chunks": 3
-  }
+  "debug": {"task_count": 3, "total_chunks": 15, "attempts": 1}
 }
 ```
 
-`status = needs_evidence` khi có operand không tìm được chunk nào.
+## Lỗi
 
-## Tool Layer
+- Lỗi Neo4j hoặc embedding thành `RetrievalError`. API trả HTTP 422.
+- Trong graph ghép, `retrieve_entity` bắt `RetrievalError` và trả kết quả `status = "failed"` kèm `error` cho entity đó, không làm hỏng các entity khác.
 
-`Test/tools/chunk_retrieval.py` chứa Neo4j adapter:
+## Graph Ghép Expansion -> Retrieval
 
-- `connect_neo4j()`
-- `query_entity_chunks()`
-- `ENTITY_CHUNKS_QUERY`
+`build_expansion_retrieval_graph()`: `expand -> retrieve_entity (lặp tuần tự theo cursor) -> finalize`.
 
-Tool nhận metadata entity và `required_chunk_type`. Nếu `required_chunk_type = table`, chỉ trả table chunks.
+- `build_work_queue` ghép từng plan search/calculate với entity tương ứng, giữ `entity_index` gốc.
+- Intent `other` hoặc không có entity thì đi thẳng `finalize`.
+- Đầu ra: `{question, intent, direct_response, expansion, retrievals[]}`.
 
-## Ranking
+## Cách Chạy
 
-Mỗi task được rank bằng:
+```powershell
+cd Test
+..\.venv\Scripts\python.exe -m unittest test-cases.langgraph_agents.test_retrieval_graph
+..\.venv\Scripts\python.exe -m uvicorn main.app:app --port 8000
+```
 
-- vector similarity giữa query embedding và chunk embedding;
-- keyword match trên `text` và `table_description`;
-- weighted RRF từ vector rank và keyword rank.
+API test (LLM, embedding và Neo4j thật):
 
-Với calculate flow, chunks cũng được flatten lại thành `results[].chunks` để tương thích storage cũ. Chunk trùng giữa nhiều operand được merge và có `matched_operands`.
+- `POST /agents/retrieval`: nhận `question`, `entity_index`, `entity`, `entity_plan`, `top_k`, `include_trace`.
+- `POST /pipelines/expansion-retrieval`: nhận `question`, `include_trace`.
 
-## Tương Tác Storage
+Đã kiểm tra thật với AAA: ROE tạo 3 task operand và lấy 15 chunk; doanh thu thuần lấy 5 chunk.
 
-Retrieval không ghi storage. Orchestrator hoặc API wrapper chịu trách nhiệm:
+## Mức Tuân Thủ LangGraph và Hạn Chế
 
-- tạo `agent_runs`;
-- lưu retrieval output vào `agent_runs.output_json`;
-- gọi `save_retrieval_result()` để tạo `evidence` và `retrieval_hits`;
-- cập nhật `expansion_outputs.status` theo `entity_index` khi luồng entity-by-entity được nối.
+Đạt: StateGraph có schema input/output/state, `Send` fan-out với reducer, conditional edge cho vòng retry, `@tool`, DI, test độc lập.
 
-## Giới Hạn Hiện Tại
+Chưa có:
 
-- Orchestrator full workflow vẫn gọi `retrieve(expansion_output)` một lần, chưa lặp từng row `expansion_outputs`.
-- Chưa có evidence preparation agent để chọn chính xác một evidence cho từng operand.
-- Chưa có retry query theo reviewer finding.
+- Không có ReAct loop (`bind_tools`/`ToolNode`); đây là pipeline xác định vì agent không gọi LLM.
+- Không có `messages` và checkpointer (checkpointer dành cho supervisor).
+- Chọn chunk chỉ dựa vào vector và từ khóa, nên `beginning_equity` và `ending_equity` đang nhận cùng chunk.
+- Mỗi task gọi embedding một lần, chưa gộp batch.
+- Cache chunk `lru_cache(8)` có thể cũ nếu dữ liệu đổi khi server đang chạy.
