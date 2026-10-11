@@ -340,11 +340,6 @@ def _validate_extraction_result(result: dict[str, Any], question: str | None = N
     if not isinstance(result, dict):
         raise QueryExpansionError("Entity extraction response must be a JSON object.")
 
-    # Backward compatibility: older tests and callers may still mock the former
-    # full expansion schema with intent/key/need_calculate fields.
-    if QUERY_REQUIRED_KEYS <= set(result):
-        return _validate_result(result, question=question)
-
     required = {"entities", "direct_response"}
     missing = required - set(result)
     unknown = set(result) - required
@@ -788,27 +783,14 @@ def expand_query(
         LOGGER.info("[expansion] Final metadata: %s", final)
         return final
 
-    has_legacy_entities = all(
-        isinstance(entity, dict) and {"key", "need_calculate"} <= set(entity)
-        for entity in initial["entities"]
+    scoped = dict(initial)
+    scoped["entities"] = _enrich_scope_entities(
+        question,
+        initial["entities"],
+        company_by_code=company_by_code,
+        company_candidates=company_candidates,
     )
-    if has_legacy_entities:
-        final_metadata = dict(initial)
-        final_metadata["entities"] = _enrich_entities(
-            question,
-            initial["entities"],
-            company_by_code=company_by_code,
-            company_candidates=company_candidates,
-        )
-    else:
-        scoped = dict(initial)
-        scoped["entities"] = _enrich_scope_entities(
-            question,
-            initial["entities"],
-            company_by_code=company_by_code,
-            company_candidates=company_candidates,
-        )
-        final_metadata = _build_planned_result(question, scoped)
+    final_metadata = _build_planned_result(question, scoped)
 
     final = _validate_result(final_metadata, question=question)
     LOGGER.info("[expansion] Final metadata: %s", final)

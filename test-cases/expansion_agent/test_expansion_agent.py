@@ -14,26 +14,22 @@ sys.path.insert(0, str(TEST_DIR))
 from agents.expansion.agent import expand_query
 
 
+SEARCH_PLAN = {
+    "intent": "search",
+    "metric_key": None,
+    "search_focus": "doanh thu thuần",
+    "keywords": ["doanh thu thuần"],
+    "reason": "Người dùng hỏi doanh thu.",
+}
+
+
 class ExpansionAgentTests(unittest.TestCase):
+    @patch("agents.expansion.agent._call_entity_planning_agent", return_value=SEARCH_PLAN)
     @patch(
-        "agents.expansion.agent._call_agent",
+        "agents.expansion.agent._resolve_company",
         return_value={
-            "intent": "search",
-            "entities": [
-                {
-                    "company_code": None,
-                    "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
-                    "report_year": 2024,
-                    "reporting_period": "cả năm",
-                    "report_type": None,
-                    "key": {
-                        "semantic_query": "doanh thu thuần",
-                        "keywords": ["doanh thu thuần"],
-                    },
-                    "need_calculate": False,
-                }
-            ],
-            "direct_response": None,
+            "company_code": "AAA",
+            "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
         },
     )
     @patch(
@@ -46,46 +42,55 @@ class ExpansionAgentTests(unittest.TestCase):
         ],
     )
     @patch(
-        "agents.expansion.agent._resolve_company",
-        return_value={
-            "company_code": "AAA",
-            "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
-        },
-    )
-    def test_default_company_tools_are_wired_by_agent(
-        self,
-        resolve_company: object,
-        search_company_candidates: object,
-        _call_agent: object,
-    ) -> None:
-        result = expand_query("Doanh thu Nhựa An Phát Xanh năm 2024")
-
-        self.assertEqual(result["entities"][0]["company_code"], "AAA")
-        search_company_candidates.assert_called_once_with("Công ty Cổ phần Nhựa An Phát Xanh")
-        resolve_company.assert_called_once()
-
-    @patch(
         "agents.expansion.agent._call_agent",
         return_value={
-            "intent": "search",
             "entities": [
                 {
-                    "company_code": "AAA",
-                    "company_name": None,
+                    "company_code": None,
+                    "company_name": "Công ty Cổ phần Nhựa An Phát Xanh",
                     "report_year": 2024,
-                    "reporting_period": "cáº£ nÄƒm",
+                    "reporting_period": "cả năm",
                     "report_type": None,
-                    "key": {
-                        "semantic_query": "doanh thu thuần",
-                        "keywords": ["doanh thu thuần"],
-                    },
-                    "need_calculate": False,
                 }
             ],
             "direct_response": None,
         },
     )
-    def test_normalizes_mojibake_reporting_period(self, _call_agent: object) -> None:
+    def test_default_company_tools_are_wired_by_agent(
+        self,
+        _call_agent: object,
+        search_company_candidates: object,
+        resolve_company: object,
+        _call_entity_planning_agent: object,
+    ) -> None:
+        result = expand_query("Doanh thu Nhựa An Phát Xanh năm 2024")
+
+        self.assertEqual(result["entities"][0]["company_code"], "AAA")
+        self.assertEqual(result["entities"][0]["need_calculate"], False)
+        search_company_candidates.assert_called_once_with("Công ty Cổ phần Nhựa An Phát Xanh")
+        resolve_company.assert_called_once()
+
+    @patch("agents.expansion.agent._call_entity_planning_agent", return_value=SEARCH_PLAN)
+    @patch(
+        "agents.expansion.agent._call_agent",
+        return_value={
+            "entities": [
+                {
+                    "company_code": "AAA",
+                    "company_name": None,
+                    "report_year": 2024,
+                    "reporting_period": "ca nam",
+                    "report_type": None,
+                }
+            ],
+            "direct_response": None,
+        },
+    )
+    def test_normalizes_reporting_period_alias(
+        self,
+        _call_agent: object,
+        _call_entity_planning_agent: object,
+    ) -> None:
         result = expand_query(
             "Doanh thu AAA năm 2024",
             company_by_code=None,
@@ -94,10 +99,10 @@ class ExpansionAgentTests(unittest.TestCase):
 
         self.assertEqual(result["entities"][0]["reporting_period"], "cả năm")
 
+    @patch("agents.expansion.agent._call_entity_planning_agent", return_value=SEARCH_PLAN)
     @patch(
         "agents.expansion.agent._call_agent",
         return_value={
-            "intent": "calculate",
             "entities": [
                 {
                     "company_code": "AAA",
@@ -105,11 +110,6 @@ class ExpansionAgentTests(unittest.TestCase):
                     "report_year": 2025,
                     "reporting_period": "cả năm",
                     "report_type": None,
-                    "key": {
-                        "semantic_query": "doanh thu",
-                        "keywords": ["doanh thu"],
-                    },
-                    "need_calculate": True,
                 },
                 {
                     "company_code": None,
@@ -117,17 +117,16 @@ class ExpansionAgentTests(unittest.TestCase):
                     "report_year": 2025,
                     "reporting_period": "cả năm",
                     "report_type": None,
-                    "key": {
-                        "semantic_query": "doanh thu",
-                        "keywords": ["doanh thu"],
-                    },
-                    "need_calculate": True,
                 },
             ],
             "direct_response": None,
         },
     )
-    def test_repairs_shorthand_company_mention(self, _call_agent: object) -> None:
+    def test_repairs_shorthand_company_mention(
+        self,
+        _call_agent: object,
+        _call_entity_planning_agent: object,
+    ) -> None:
         result = expand_query(
             "So sánh doanh thu của công ty AAA và công ty 32 trong năm 2025",
             company_by_code=None,
@@ -137,7 +136,16 @@ class ExpansionAgentTests(unittest.TestCase):
         self.assertEqual(result["entities"][1]["company_code"], None)
         self.assertEqual(result["entities"][1]["company_name"], "công ty 32")
 
-
+    @patch(
+        "agents.expansion.agent._call_entity_planning_agent",
+        return_value={
+            "intent": "calculate",
+            "metric_key": "roe",
+            "search_focus": "lợi nhuận sau thuế và vốn chủ sở hữu",
+            "keywords": ["ROE"],
+            "reason": "Người dùng yêu cầu tính ROE.",
+        },
+    )
     @patch(
         "agents.expansion.agent._call_agent",
         return_value={
@@ -153,20 +161,10 @@ class ExpansionAgentTests(unittest.TestCase):
             "direct_response": None,
         },
     )
-    @patch(
-        "agents.expansion.agent._call_entity_planning_agent",
-        return_value={
-            "intent": "calculate",
-            "metric_key": "roe",
-            "search_focus": "lợi nhuận sau thuế và vốn chủ sở hữu",
-            "keywords": ["ROE"],
-            "reason": "Người dùng yêu cầu tính ROE.",
-        },
-    )
     def test_entity_planning_uses_formula_registry(
         self,
-        _call_entity_planning_agent: object,
         _call_agent: object,
+        _call_entity_planning_agent: object,
     ) -> None:
         result = expand_query(
             "Tính ROE của AAA năm 2024 trong báo cáo hợp nhất",

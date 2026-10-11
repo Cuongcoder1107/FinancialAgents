@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import re
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import Any, TypedDict
+
+from langgraph.graph import END, START, StateGraph
 
 from agents.shared.llm_client import LLMClientError, chat_json, load_dotenv
 from agents.solving.schema import CITATION_KEYS, NON_EVIDENCE_ARGUMENTS, PLAN_KEYS, SOLVING_PLAN_STATUSES
 from skills.solving_prompt import SOLVING_SYSTEM_PROMPT
-from tools.calculator import SOLVING_TOOLS_BY_NAME
+from tools.calculator import SOLVING_TOOLS_BY_NAME, get_calculator_metric_specs
 
 
 NUMBER_PATTERN = re.compile(
@@ -30,6 +32,14 @@ UNIT_MULTIPLIERS = {
 
 class SolvingAgentError(RuntimeError):
     """Raised when the solver cannot produce a valid calculation plan."""
+
+
+class SolvingState(TypedDict, total=False):
+    question: str
+    evidence: list[dict[str, Any]]
+    raw_plan: dict[str, Any]
+    plan: dict[str, Any]
+    output: dict[str, Any]
 
 
 def _normalize_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -68,13 +78,22 @@ def _normalize_evidence(evidence: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 
 def _tool_specs() -> list[dict[str, Any]]:
+    metadata_by_tool = {
+        metadata["tool_name"]: metadata
+        for metadata in get_calculator_metric_specs().values()
+    }
     specs = []
     for name, tool in SOLVING_TOOLS_BY_NAME.items():
+        metadata = metadata_by_tool.get(name, {})
         specs.append(
             {
                 "name": name,
                 "description": tool.description,
                 "input_schema": tool.args_schema.model_json_schema(),
+                "metric": metadata.get("metric"),
+                "display_name": metadata.get("display_name"),
+                "formula": metadata.get("formula"),
+                "result_unit": metadata.get("result_unit"),
             }
         )
     return specs
@@ -95,7 +114,6 @@ def _build_messages(question: str, evidence: list[dict[str, Any]]) -> list[dict[
     ]
 
 
-# Imported here so callers/tests can replace the prompt without coupling to the skills module.
 def _parse_financial_number(token: str) -> Decimal | None:
     value = re.split(r"\s+(?:nghìn|ngàn|triệu|tỷ|ty)(?:\s+đồng)?\b", token.strip(), maxsplit=1, flags=re.IGNORECASE)[0]
     negative = value.startswith("(") and value.endswith(")")
@@ -267,6 +285,9 @@ def _validate_plan(plan: Any, evidence: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def _result_unit(tool_name: str) -> str:
+    for metadata in get_calculator_metric_specs().values():
+        if metadata.get("tool_name") == tool_name and metadata.get("result_unit"):
+            return str(metadata["result_unit"])
     if tool_name == "calculate_days_sales_outstanding":
         return "ngày"
     if tool_name in {"calculate_debt_to_asset_ratio", "calculate_gross_margin", "calculate_net_margin", "calculate_roa", "calculate_roe"}:
@@ -321,6 +342,99 @@ def _not_ready_result(question: str, plan: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _plan_node(state: SolvingState) -> SolvingState:
+    question = state["question"]
+    evidence = state["evidence"]
+    load_dotenv()
+    try:
+        raw_plan = chat_json(
+            agent="solving",
+            messages=_build_messages(question, evidence),
+            max_tokens=700,
+            title="Financial report solving agent",
+        )
+    except LLMClientError as error:
+        raise SolvingAgentError(str(error)) from error
+
+    plan = _validate_plan(raw_plan, evidence)
+    if plan["status"] != "ready":
+        return {
+            "raw_plan": raw_plan,
+            "plan": plan,
+            "output": _not_ready_result(question, plan),
+        }
+    return {"raw_plan": raw_plan, "plan": plan}
+
+
+def _route_after_plan(state: SolvingState) -> str:
+    return "finalize" if state.get("output") else "execute"
+
+
+def _execute_node(state: SolvingState) -> SolvingState:
+    question = state["question"]
+    evidence = state["evidence"]
+    plan = state["plan"]
+    tool_name = plan["tool_name"]
+    tool = SOLVING_TOOLS_BY_NAME[tool_name]
+    citations = _public_citations(plan["citations"], evidence)
+    try:
+        result = tool.invoke(plan["arguments"])
+    except (TypeError, ValueError) as error:
+        return {
+            "output": {
+                "status": "error",
+                "question": question,
+                "metric": plan["metric"],
+                "formula": plan["formula"],
+                "tool_name": tool_name,
+                "arguments": plan["arguments"],
+                "result": None,
+                "result_unit": _result_unit(tool_name),
+                "citations": citations,
+                "missing_fields": [],
+                "explanation": plan["explanation"],
+                "error": str(error),
+            }
+        }
+
+    return {
+        "output": {
+            "status": "calculated",
+            "question": question,
+            "metric": plan["metric"],
+            "formula": plan["formula"],
+            "tool_name": tool_name,
+            "arguments": plan["arguments"],
+            "result": result,
+            "result_unit": _result_unit(tool_name),
+            "citations": citations,
+            "missing_fields": [],
+            "explanation": plan["explanation"],
+            "error": None,
+        }
+    }
+
+
+def _finalize_node(state: SolvingState) -> SolvingState:
+    return {"output": state["output"]}
+
+
+def build_solving_graph() -> Any:
+    """Build the local LangGraph used by the solving agent."""
+
+    graph = StateGraph(SolvingState)
+    graph.add_node("plan", _plan_node)
+    graph.add_node("execute", _execute_node)
+    graph.add_node("finalize", _finalize_node)
+    graph.add_edge(START, "plan")
+    graph.add_conditional_edges(
+        "plan", _route_after_plan, {"execute": "execute", "finalize": "finalize"}
+    )
+    graph.add_edge("execute", "finalize")
+    graph.add_edge("finalize", END)
+    return graph.compile()
+
+
 def solve_financial_question(
     question: str,
     evidence: list[dict[str, Any]],
@@ -350,53 +464,6 @@ def solve_financial_question(
             "error": None,
         }
 
-    load_dotenv()
-    try:
-        raw_plan = chat_json(
-            agent="solving",
-            messages=_build_messages(question, normalized_evidence),
-            max_tokens=700,
-            title="Financial report solving agent",
-        )
-    except LLMClientError as error:
-        raise SolvingAgentError(str(error)) from error
-
-    plan = _validate_plan(raw_plan, normalized_evidence)
-    if plan["status"] != "ready":
-        return _not_ready_result(question, plan)
-
-    tool_name = plan["tool_name"]
-    tool = SOLVING_TOOLS_BY_NAME[tool_name]
-    citations = _public_citations(plan["citations"], normalized_evidence)
-    try:
-        result = tool.invoke(plan["arguments"])
-    except (TypeError, ValueError) as error:
-        return {
-            "status": "error",
-            "question": question,
-            "metric": plan["metric"],
-            "formula": plan["formula"],
-            "tool_name": tool_name,
-            "arguments": plan["arguments"],
-            "result": None,
-            "result_unit": _result_unit(tool_name),
-            "citations": citations,
-            "missing_fields": [],
-            "explanation": plan["explanation"],
-            "error": str(error),
-        }
-
-    return {
-        "status": "calculated",
-        "question": question,
-        "metric": plan["metric"],
-        "formula": plan["formula"],
-        "tool_name": tool_name,
-        "arguments": plan["arguments"],
-        "result": result,
-        "result_unit": _result_unit(tool_name),
-        "citations": citations,
-        "missing_fields": [],
-        "explanation": plan["explanation"],
-        "error": None,
-    }
+    graph = build_solving_graph()
+    final_state = graph.invoke({"question": question, "evidence": normalized_evidence})
+    return final_state["output"]

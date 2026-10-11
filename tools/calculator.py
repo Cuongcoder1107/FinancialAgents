@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from copy import deepcopy
 from decimal import Decimal, InvalidOperation
 from typing import Annotated, Any
 
@@ -199,6 +200,221 @@ SOLVING_TOOLS = [
 SOLVING_TOOLS_BY_NAME = {solving_tool.name: solving_tool for solving_tool in SOLVING_TOOLS}
 
 
+def _operand(
+    name: str,
+    description: str,
+    search_terms: list[str],
+    *,
+    required: bool = True,
+) -> dict[str, Any]:
+    return {
+        "name": name,
+        "description": description,
+        "search_terms": search_terms,
+        "required": required,
+    }
+
+
+CALCULATOR_TOOL_METADATA: dict[str, dict[str, Any]] = {
+    "current_ratio": {
+        "metric": "current_ratio",
+        "display_name": "hệ số thanh toán hiện hành",
+        "aliases": ["current_ratio", "he_so_thanh_toan_hien_hanh"],
+        "tool_name": "calculate_current_ratio",
+        "formula": "current_assets / current_liabilities",
+        "result_unit": "lần",
+        "operands": [
+            _operand("current_assets", "tài sản ngắn hạn", ["tài sản ngắn hạn"]),
+            _operand("current_liabilities", "nợ ngắn hạn", ["nợ ngắn hạn"]),
+        ],
+    },
+    "quick_ratio": {
+        "metric": "quick_ratio",
+        "display_name": "hệ số thanh toán nhanh",
+        "aliases": ["quick_ratio", "he_so_thanh_toan_nhanh"],
+        "tool_name": "calculate_quick_ratio",
+        "formula": "(current_assets - inventory) / current_liabilities",
+        "result_unit": "lần",
+        "operands": [
+            _operand("current_assets", "tài sản ngắn hạn", ["tài sản ngắn hạn"]),
+            _operand("inventory", "hàng tồn kho", ["hàng tồn kho"]),
+            _operand("current_liabilities", "nợ ngắn hạn", ["nợ ngắn hạn"]),
+        ],
+    },
+    "cash_ratio": {
+        "metric": "cash_ratio",
+        "display_name": "hệ số thanh toán tiền mặt",
+        "aliases": ["cash_ratio", "he_so_thanh_toan_tien_mat"],
+        "tool_name": "calculate_cash_ratio",
+        "formula": "cash_and_equivalents / current_liabilities",
+        "result_unit": "lần",
+        "operands": [
+            _operand(
+                "cash_and_equivalents",
+                "tiền và các khoản tương đương tiền",
+                ["tiền và các khoản tương đương tiền", "tiền", "tương đương tiền"],
+            ),
+            _operand("current_liabilities", "nợ ngắn hạn", ["nợ ngắn hạn"]),
+        ],
+    },
+    "debt_to_asset_ratio": {
+        "metric": "debt_to_asset_ratio",
+        "display_name": "tỷ suất nợ trên tổng tài sản",
+        "aliases": ["debt_to_asset_ratio", "debt_to_assets", "ty_suat_no_tren_tong_tai_san"],
+        "tool_name": "calculate_debt_to_asset_ratio",
+        "formula": "total_liabilities / total_assets * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand("total_liabilities", "tổng nợ phải trả", ["tổng nợ phải trả", "nợ phải trả"]),
+            _operand("total_assets", "tổng tài sản", ["tổng tài sản"]),
+        ],
+    },
+    "debt_to_equity_ratio": {
+        "metric": "debt_to_equity_ratio",
+        "display_name": "tỷ số nợ trên vốn chủ sở hữu",
+        "aliases": ["debt_to_equity_ratio", "debt_to_equity", "d_e"],
+        "tool_name": "calculate_debt_to_equity_ratio",
+        "formula": "total_liabilities / total_equity",
+        "result_unit": "lần",
+        "operands": [
+            _operand("total_liabilities", "tổng nợ phải trả", ["tổng nợ phải trả", "nợ phải trả"]),
+            _operand("total_equity", "vốn chủ sở hữu", ["vốn chủ sở hữu"]),
+        ],
+    },
+    "interest_coverage": {
+        "metric": "interest_coverage",
+        "display_name": "hệ số khả năng thanh toán lãi vay",
+        "aliases": ["interest_coverage", "he_so_kha_nang_thanh_toan_lai_vay"],
+        "tool_name": "calculate_interest_coverage",
+        "formula": "ebit / interest_expense",
+        "result_unit": "lần",
+        "operands": [
+            _operand("ebit", "lợi nhuận trước thuế và lãi vay", ["EBIT", "lợi nhuận trước thuế và lãi vay"]),
+            _operand("interest_expense", "chi phí lãi vay", ["chi phí lãi vay", "lãi vay"]),
+        ],
+    },
+    "inventory_turnover": {
+        "metric": "inventory_turnover",
+        "display_name": "vòng quay hàng tồn kho",
+        "aliases": ["inventory_turnover", "vong_quay_hang_ton_kho"],
+        "tool_name": "calculate_inventory_turnover",
+        "formula": "cost_of_goods_sold / ((beginning_inventory + ending_inventory) / 2)",
+        "result_unit": "vòng",
+        "operands": [
+            _operand("cost_of_goods_sold", "giá vốn hàng bán", ["giá vốn hàng bán"]),
+            _operand("beginning_inventory", "hàng tồn kho đầu kỳ", ["hàng tồn kho đầu năm", "hàng tồn kho đầu kỳ"]),
+            _operand("ending_inventory", "hàng tồn kho cuối kỳ", ["hàng tồn kho cuối năm", "hàng tồn kho cuối kỳ"]),
+        ],
+    },
+    "days_sales_outstanding": {
+        "metric": "days_sales_outstanding",
+        "display_name": "kỳ thu tiền bình quân",
+        "aliases": ["days_sales_outstanding", "dso", "ky_thu_tien_binh_quan"],
+        "tool_name": "calculate_days_sales_outstanding",
+        "formula": "((beginning_receivables + ending_receivables) / 2) / net_revenue * days_in_period",
+        "result_unit": "ngày",
+        "operands": [
+            _operand("beginning_receivables", "khoản phải thu đầu kỳ", ["phải thu đầu năm", "khoản phải thu đầu kỳ"]),
+            _operand("ending_receivables", "khoản phải thu cuối kỳ", ["phải thu cuối năm", "khoản phải thu cuối kỳ"]),
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+            _operand("days_in_period", "số ngày của kỳ tính", ["số ngày trong kỳ"], required=False),
+        ],
+    },
+    "receivables_turnover": {
+        "metric": "receivables_turnover",
+        "display_name": "vòng quay khoản phải thu",
+        "aliases": ["receivables_turnover", "vong_quay_khoan_phai_thu"],
+        "tool_name": "calculate_receivables_turnover",
+        "formula": "net_revenue / ((beginning_receivables + ending_receivables) / 2)",
+        "result_unit": "vòng",
+        "operands": [
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+            _operand("beginning_receivables", "khoản phải thu đầu kỳ", ["phải thu đầu năm", "khoản phải thu đầu kỳ"]),
+            _operand("ending_receivables", "khoản phải thu cuối kỳ", ["phải thu cuối năm", "khoản phải thu cuối kỳ"]),
+        ],
+    },
+    "total_asset_turnover": {
+        "metric": "total_asset_turnover",
+        "display_name": "vòng quay tổng tài sản",
+        "aliases": ["total_asset_turnover", "vong_quay_tong_tai_san"],
+        "tool_name": "calculate_total_asset_turnover",
+        "formula": "net_revenue / ((beginning_total_assets + ending_total_assets) / 2)",
+        "result_unit": "vòng",
+        "operands": [
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+            _operand("beginning_total_assets", "tổng tài sản đầu kỳ", ["tổng tài sản đầu năm", "tổng tài sản đầu kỳ"]),
+            _operand("ending_total_assets", "tổng tài sản cuối kỳ", ["tổng tài sản cuối năm", "tổng tài sản cuối kỳ"]),
+        ],
+    },
+    "gross_margin": {
+        "metric": "gross_margin",
+        "display_name": "biên lợi nhuận gộp",
+        "aliases": ["gross_margin", "gross_profit_margin", "bien_loi_nhuan_gop"],
+        "tool_name": "calculate_gross_margin",
+        "formula": "gross_profit / net_revenue * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand("gross_profit", "lợi nhuận gộp", ["lợi nhuận gộp"]),
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+        ],
+    },
+    "net_margin": {
+        "metric": "net_margin",
+        "display_name": "biên lợi nhuận ròng",
+        "aliases": ["net_margin", "net_profit_margin", "ros", "bien_loi_nhuan_rong"],
+        "tool_name": "calculate_net_margin",
+        "formula": "net_income / net_revenue * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand("net_income", "lợi nhuận sau thuế", ["lợi nhuận sau thuế", "lãi sau thuế"]),
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+        ],
+    },
+    "roa": {
+        "metric": "roa",
+        "display_name": "ROA",
+        "aliases": ["roa", "return_on_assets"],
+        "tool_name": "calculate_roa",
+        "formula": "net_income / ((beginning_total_assets + ending_total_assets) / 2) * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand("net_income", "lợi nhuận sau thuế", ["lợi nhuận sau thuế", "lãi sau thuế"]),
+            _operand("beginning_total_assets", "tổng tài sản đầu kỳ", ["tổng tài sản đầu năm", "tổng tài sản đầu kỳ"]),
+            _operand("ending_total_assets", "tổng tài sản cuối kỳ", ["tổng tài sản cuối năm", "tổng tài sản cuối kỳ"]),
+        ],
+    },
+    "roe": {
+        "metric": "roe",
+        "display_name": "ROE",
+        "aliases": ["roe", "return_on_equity"],
+        "tool_name": "calculate_roe",
+        "formula": "net_income / ((beginning_equity + ending_equity) / 2) * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand("net_income", "lợi nhuận sau thuế", ["lợi nhuận sau thuế", "lãi sau thuế"]),
+            _operand("beginning_equity", "vốn chủ sở hữu đầu kỳ", ["vốn chủ sở hữu đầu năm", "vốn chủ sở hữu đầu kỳ"]),
+            _operand("ending_equity", "vốn chủ sở hữu cuối kỳ", ["vốn chủ sở hữu cuối năm", "vốn chủ sở hữu cuối kỳ"]),
+        ],
+    },
+}
+
+
+def _validate_calculator_tool_metadata() -> None:
+    for metric, metadata in CALCULATOR_TOOL_METADATA.items():
+        tool_name = metadata.get("tool_name")
+        if tool_name not in SOLVING_TOOLS_BY_NAME:
+            raise RuntimeError(f"Calculator metadata for {metric!r} references unknown tool {tool_name!r}.")
+        if metadata.get("metric") != metric:
+            raise RuntimeError(f"Calculator metadata key {metric!r} does not match metric field.")
+
+
 def get_solving_tools() -> list[Any]:
     """Return tools for binding to a model or LangGraph ToolNode."""
     return list(SOLVING_TOOLS)
+
+
+def get_calculator_metric_specs() -> dict[str, dict[str, Any]]:
+    """Return calculator metric metadata used by Expansion and Solving."""
+
+    _validate_calculator_tool_metadata()
+    return deepcopy(CALCULATOR_TOOL_METADATA)

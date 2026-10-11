@@ -1,6 +1,11 @@
 ﻿"""Shared tools available to financial-report agents."""
 
-from tools.calculator import SOLVING_TOOLS, SOLVING_TOOLS_BY_NAME, get_solving_tools
+from tools.calculator import (
+    SOLVING_TOOLS,
+    SOLVING_TOOLS_BY_NAME,
+    get_calculator_metric_specs,
+    get_solving_tools,
+)
 from tools.chunk_retrieval import (
     RetrievalError,
     connect_neo4j,
@@ -31,6 +36,7 @@ __all__ = [
     "TavilyStockSymbolSearchError",
     "connect_neo4j",
     "get_formula_plan",
+    "get_calculator_metric_specs",
     "get_solving_tools",
     "list_supported_metrics",
     "normalize_metric",
