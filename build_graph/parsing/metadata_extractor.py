@@ -3,8 +3,12 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 from pathlib import Path
 from typing import Any
+
+import requests
 
 from build_graph.common.llm_client import LLMClientError, chat_json, load_dotenv
 from build_graph.common.schema import normalize_report_type, normalize_reporting_period
@@ -20,8 +24,45 @@ MAX_AGENT_ROUNDS = 4
 NULL_STRINGS = {"", "null", "none", "n/a", "na", "unknown", "khÃ´ng rÃµ", "khong ro"}
 
 
+TICKER_RE = re.compile(r"[A-Z0-9]{3}")
+EXCHANGE_NAMES = {"HNX", "HOSE", "UPC", "OTC"}
+TAVILY_URL = "https://api.tavily.com/search"
+
+
 class MetadataExtractionError(RuntimeError):
     """Raised when the metadata agent cannot return valid metadata."""
+
+
+def _is_valid_ticker(value: Any) -> bool:
+    return isinstance(value, str) and bool(TICKER_RE.fullmatch(value)) and value not in EXCHANGE_NAMES
+
+
+def search_stock_symbol_web(company_name: str, max_results: int = 5) -> list[dict[str, Any]]:
+    """Search the web for the company's ticker. Returns [] when search is unavailable."""
+
+    load_dotenv()
+    api_key = os.environ.get("TAVILY_API_KEY")
+    if not api_key:
+        return []
+    try:
+        response = requests.post(
+            TAVILY_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "query": f"{company_name} mã chứng khoán cổ phiếu",
+                "max_results": max_results,
+                "search_depth": "basic",
+            },
+            timeout=30,
+        )
+        response.raise_for_status()
+        results = response.json().get("results", [])
+    except (requests.RequestException, ValueError):
+        return []
+    return [
+        {"title": r.get("title"), "url": r.get("url"), "content": (r.get("content") or "")[:500]}
+        for r in results
+    ]
 
 
 def _normalize_null_string(value: Any) -> Any:
@@ -39,7 +80,6 @@ def _request_metadata(
     load_dotenv()
     system_prompt = metadata_extraction_system_prompt(requested_fields)
     user_prompt = (
-        f"Source file: {source_name}\n"
         f"Evidence window: characters {window_start}-{window_start + len(report_text) - 1}\n\n"
         f"REPORT TEXT:\n{report_text}"
     )
@@ -163,17 +203,16 @@ def extract_metadata(
             if value is not None:
                 metadata[key] = value
 
-    if (
-        metadata.get("company_name")
-        and not metadata.get("stock_symbol")
-        and stock_symbol_web_results
-    ):
-        stock_symbol = _resolve_stock_symbol_from_web(
-            str(metadata["company_name"]),
-            stock_symbol_web_results,
-        )
-        if stock_symbol:
-            metadata["stock_symbol"] = stock_symbol
+    if not _is_valid_ticker(metadata.get("stock_symbol")):
+        metadata["stock_symbol"] = None
+
+    # Web lookup is only a fallback when the report text did not yield a ticker.
+    if metadata.get("company_name") and not metadata.get("stock_symbol"):
+        web_results = stock_symbol_web_results or search_stock_symbol_web(str(metadata["company_name"]))
+        if web_results:
+            stock_symbol = _resolve_stock_symbol_from_web(str(metadata["company_name"]), web_results)
+            if _is_valid_ticker(stock_symbol):
+                metadata["stock_symbol"] = stock_symbol
 
     return _validate_metadata(metadata)
 

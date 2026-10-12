@@ -29,6 +29,8 @@ from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
+from storage.database import connect_database, initialize_database  # noqa: E402
+from storage.repositories import ArtifactRepository, StorageRepositoryError, new_id  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 
@@ -37,6 +39,14 @@ app = FastAPI(title="Financial report agents (LangGraph)", version="0.1.0")
 
 class ExpansionRequest(BaseModel):
     question: str = Field(min_length=1, examples=["ROE của VNM năm 2023 là bao nhiêu?"])
+    session_id: str | None = Field(
+        default=None,
+        description="Optional existing session id. Leave null to create a new session.",
+    )
+    thread_id: str | None = Field(
+        default=None,
+        description="Optional workflow thread id. Leave null to create one.",
+    )
     review_findings: list[dict[str, Any]] = Field(
         default_factory=list,
         description="Optional feedback from the Reviewer agent. Leave empty when testing alone.",
@@ -59,6 +69,10 @@ class ExpansionRequest(BaseModel):
 class ExpansionResponse(BaseModel):
     result: dict[str, Any]
     trace: list[dict[str, Any]] | None = None
+    session_id: str | None = None
+    thread_id: str | None = None
+    agent_run_id: str | None = None
+    expansion_output_ids: list[str] = Field(default_factory=list)
 
 
 @lru_cache(maxsize=1)
@@ -105,7 +119,40 @@ def _raise_http(error: Exception) -> None:
         raise HTTPException(status_code=503, detail=str(error)) from error
     if isinstance(error, (QueryExpansionError, RetrievalError)):
         raise HTTPException(status_code=422, detail=str(error)) from error
+    if isinstance(error, StorageRepositoryError):
+        raise HTTPException(status_code=500, detail=str(error)) from error
     raise error
+
+
+def _start_agent_run(
+    *,
+    user_question: str,
+    session_id: str | None,
+    thread_id: str | None,
+    agent_name: str,
+    input_payload: dict[str, Any],
+) -> tuple[Any, ArtifactRepository, str, str, str]:
+    initialize_database()
+    connection = connect_database()
+    repo = ArtifactRepository(connection)
+    resolved_session_id = session_id or new_id("session")
+    resolved_thread_id = thread_id or resolved_session_id
+    existing_session = repo.get_session(resolved_session_id)
+    if existing_session is None:
+        repo.create_session(
+            session_id=resolved_session_id,
+            thread_id=resolved_thread_id,
+            user_question=user_question,
+            status="running",
+        )
+    else:
+        repo.update_session_status(resolved_session_id, status="running")
+    run_id = repo.create_agent_run(
+        session_id=resolved_session_id,
+        agent_name=agent_name,
+        input_payload=input_payload,
+    )
+    return connection, repo, resolved_session_id, resolved_thread_id, run_id
 
 
 class RetrievalRequest(BaseModel):
@@ -161,16 +208,55 @@ def health() -> dict[str, str]:
 def run_expansion(request: ExpansionRequest) -> ExpansionResponse:
     """Run the Expansion agent alone: question -> entities + per-entity plans."""
 
+    question = request.question.strip()
     payload = {
-        "question": request.question.strip(),
+        "question": question,
         "review_findings": request.review_findings,
         "missing_fields": request.missing_fields,
     }
+    connection = None
+    repo = None
+    session_id = None
+    thread_id = None
+    run_id = None
+    output_ids: list[str] = []
     try:
+        connection, repo, session_id, thread_id, run_id = _start_agent_run(
+            user_question=question,
+            session_id=request.session_id,
+            thread_id=request.thread_id,
+            agent_name="expansion",
+            input_payload=payload,
+        )
         result, trace = _run_graph(_expansion_graph(), payload, request.include_trace)
-    except (ChatModelConfigError, QueryExpansionError) as error:
+        output_ids = repo.save_expansion_result(
+            session_id=session_id,
+            agent_run_id=run_id,
+            expansion_output=result,
+        )
+        repo.finish_agent_run(run_id, status="completed", output_payload=result)
+        repo.update_session_status(session_id, status="completed")
+    except (ChatModelConfigError, QueryExpansionError, StorageRepositoryError) as error:
+        if repo is not None and run_id is not None:
+            repo.finish_agent_run(
+                run_id,
+                status="failed",
+                error_payload={"type": type(error).__name__, "message": str(error)},
+            )
+        if repo is not None and session_id is not None:
+            repo.update_session_status(session_id, status="failed")
         _raise_http(error)
-    return ExpansionResponse(result=result, trace=trace)
+    finally:
+        if connection is not None:
+            connection.close()
+    return ExpansionResponse(
+        result=result,
+        trace=trace,
+        session_id=session_id,
+        thread_id=thread_id,
+        agent_run_id=run_id,
+        expansion_output_ids=output_ids,
+    )
 
 
 @app.post("/agents/retrieval", response_model=ExpansionResponse)

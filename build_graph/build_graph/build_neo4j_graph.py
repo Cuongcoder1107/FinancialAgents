@@ -70,6 +70,21 @@ def read_parser_result(path: Path) -> dict[str, Any]:
         metadata["reporting_period"] = normalize_reporting_period(metadata.get("reporting_period"))
     return result
 
+CHUNK_OPTIONAL_FIELDS = (
+    "statement", "note_no", "note_title", "note_group", "table_title", "statement_part", "statement_parts",
+)
+
+
+def _chunk_fields(chunk: dict[str, Any]) -> dict[str, Any]:
+    """Chunk fields for Neo4j; table rows are stored as a JSON string (no list-of-map properties)."""
+
+    fields = {key: value for key, value in chunk.items() if key not in ("table_rows", "table_header")}
+    for key in CHUNK_OPTIONAL_FIELDS:
+        fields.setdefault(key, None)
+    rows = chunk.get("table_rows")
+    fields["table_rows_json"] = json.dumps(rows, ensure_ascii=False) if rows else None
+    return fields
+
 
 def chunks_for_scope(scope: dict[str, Any]) -> list[dict[str, Any]]:
     return [chunk for chunk in scope.get("chunks", []) if isinstance(chunk, dict)]
@@ -238,6 +253,7 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                     "heading": section.get("heading", ""),
                     "page_start": section.get("page_start"),
                     "page_end": section.get("page_end"),
+                    "statement": section.get("statement"),
                     "position": section_position,
                 }
             )
@@ -252,7 +268,7 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                         "chunk_id": chunk_id,
                         "source_chunk_id": chunk["id"],
                         "chunk_number": _chunk_number(chunk["id"]),
-                        **chunk,
+                        **_chunk_fields(chunk),
                     }
                 )
                 section_chunk_rows.append(
@@ -292,6 +308,9 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                         "heading": subsection.get("heading", ""),
                         "page_start": subsection.get("page_start"),
                         "page_end": subsection.get("page_end"),
+                        "statement": subsection.get("statement"),
+                        "note_no": subsection.get("note_no"),
+                        "note_group": subsection.get("note_group"),
                         "position": subsection_position,
                     }
                 )
@@ -306,7 +325,7 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                             "chunk_id": chunk_id,
                             "source_chunk_id": chunk["id"],
                             "chunk_number": _chunk_number(chunk["id"]),
-                            **chunk,
+                            **_chunk_fields(chunk),
                         }
                     )
                     subsection_chunk_rows.append(
@@ -337,6 +356,7 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                 s.section_number = row.section_number,
                 s.title = row.title, s.heading = row.heading,
                 s.page_start = row.page_start, s.page_end = row.page_end,
+                s.statement = row.statement,
                 s.position = row.position
             MERGE (d)-[r:HAS_SECTION]->(s)
             SET r.position = row.position
@@ -355,6 +375,8 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                 ss.subsection_number = row.subsection_number,
                 ss.title = row.title, ss.heading = row.heading,
                 ss.page_start = row.page_start, ss.page_end = row.page_end,
+                ss.statement = row.statement, ss.note_no = row.note_no,
+                ss.note_group = row.note_group,
                 ss.position = row.position
             MERGE (s)-[r:HAS_SUBSECTION]->(ss)
             SET r.position = row.position
@@ -382,7 +404,12 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                 c.table_unit = row.table_unit,
                 c.table_description_model = row.table_description_model,
                 c.table_description_source_hash = row.table_description_source_hash,
-                c.table_description_updated_at = row.table_description_updated_at
+                c.table_description_updated_at = row.table_description_updated_at,
+                c.statement = row.statement, c.note_no = row.note_no,
+                c.note_title = row.note_title, c.note_group = row.note_group,
+                c.table_title = row.table_title, c.statement_part = row.statement_part,
+                c.statement_parts = row.statement_parts,
+                c.table_rows_json = row.table_rows_json
             """,
             rows=chunk_rows,
         ).consume()
