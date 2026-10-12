@@ -132,6 +132,43 @@ class RetrievalGraphTests(unittest.TestCase):
         )
         self.assertTrue(all(len(g["chunks"]) == 1 for g in result["evidence_groups"]))
 
+    def test_search_matches_structured_table_row_synonym_and_returns_column_context(self):
+        irrelevant = chunk("irrelevant", "EPS diluted", [1.0, 0.0])
+        target = chunk("assets", "balance sheet", [0.0, 1.0])
+        target["table_header_json"] = '["Mã số", "Chỉ tiêu", "31/12/2023", "01/01/2023"]'
+        target["table_rows_json"] = (
+            '[{"label":"TỔNG CỘNG TÀI SẢN (270=100+200)","code":"270",'
+            '"cells":["505.434.223.253","547.452.252.182"]}]'
+        )
+        plan = {
+            **SEARCH_PLAN,
+            "retrieval_plan": {
+                "semantic_query": "tổng tài sản năm 2023",
+                "keywords": ["tổng tài sản"],
+                "required_chunk_type": "table",
+            },
+        }
+        entity = {**SEARCH_ENTITY, "report_year": 2023, "report_type": None}
+        result = retrieve_entity(
+            request(entity, plan),
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({"table": [irrelevant, target]}),
+            top_k=1,
+        )
+
+        chunk_result = result["evidence_groups"][0]["chunks"][0]
+        self.assertEqual(chunk_result["chunk_id"], "assets")
+        self.assertEqual(chunk_result["matched_table_rows"][0]["code"], "270")
+        self.assertGreater(chunk_result["bm25_score"], 0)
+        self.assertGreater(chunk_result["matched_table_rows"][0]["bm25_score"], 0)
+        self.assertEqual(
+            chunk_result["matched_table_rows"][0]["column_values"],
+            [
+                {"column": "31/12/2023", "value": "505.434.223.253"},
+                {"column": "01/01/2023", "value": "547.452.252.182"},
+            ],
+        )
+
     def test_broaden_retries_without_chunk_type_then_succeeds(self):
         fetch_calls = []
         result = retrieve_entity(

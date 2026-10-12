@@ -43,6 +43,8 @@ RETURN DISTINCT
   chunk.text AS text,
   chunk.table_description AS table_description,
   chunk.table_unit AS table_unit,
+  chunk.table_rows_json AS table_rows_json,
+  chunk.table_header_json AS table_header_json,
   chunk.page_start AS page_start,
   chunk.page_end AS page_end,
   chunk.embedding AS embedding

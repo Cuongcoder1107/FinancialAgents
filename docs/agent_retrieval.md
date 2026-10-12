@@ -38,7 +38,9 @@ START -> build_tasks -> [Send] retrieve_task xN -> collect -> END
 3. **retrieve_task**:
    - tool `embed_queries` lấy vector của `semantic_query`;
    - tool `fetch_entity_chunks` lấy chunk đúng entity (công ty, năm, kỳ, loại báo cáo, loại chunk yêu cầu);
-   - xếp hạng bằng weighted RRF của điểm vector (cosine) và điểm từ khóa, lấy `top_k` (mặc định 5, RRF k=60, trọng số 0.5/0.5);
+   - xếp hạng bằng weighted RRF của điểm vector (cosine) và BM25, lấy `top_k` (mặc định 5, RRF k=60, trọng số 0.5/0.5);
+   - với table chunk, BM25 tính trên từng dòng từ `table_rows_json` (`label`, `code`, `cells`); chunk có dòng khớp từ khóa/đồng nghĩa được ưu tiên trước các chunk chỉ khớp nội dung chung và dòng khớp trả về trong `matched_table_rows`, kèm giá trị theo cột nếu `table_header_json` có sẵn;
+   - truy vấn “tổng tài sản” mở rộng thêm cụm “tổng cộng tài sản” để khớp nhãn báo cáo.
    - ghi vào `groups`, gộp theo `task_id` bằng reducer `merge_dicts`.
 4. **collect**: dựng `result`. Operand không có chunk thì `status = needs_evidence`.
 5. **route_after_collect**: nếu `needs_evidence`, còn lượt (`max_retries=1`) và có task bị ràng buộc loại chunk mà không có kết quả thì sang **broaden**, ngược lại kết thúc.
@@ -110,3 +112,5 @@ Chưa có:
 - Chọn chunk chỉ dựa vào vector và từ khóa, nên `beginning_equity` và `ending_equity` đang nhận cùng chunk.
 - Mỗi task gọi embedding một lần, chưa gộp batch.
 - Cache chunk `lru_cache(8)` có thể cũ nếu dữ liệu đổi khi server đang chạy.
+- `table_header_json` chỉ có trên dữ liệu được import lại sau khi bật lưu header; với dữ liệu cũ, Retrieval vẫn tìm và trả các dòng cấu trúc nhưng không gắn được nhãn cột cho các giá trị.
+- Bảng đồng nghĩa truy vấn hiện được quản lý trong `retrieval/ranking.py` và còn giới hạn ở các alias đã khai báo tường minh.

@@ -76,13 +76,15 @@ CHUNK_OPTIONAL_FIELDS = (
 
 
 def _chunk_fields(chunk: dict[str, Any]) -> dict[str, Any]:
-    """Chunk fields for Neo4j; table rows are stored as a JSON string (no list-of-map properties)."""
+    """Chunk fields for Neo4j; structured table data is stored as JSON strings."""
 
     fields = {key: value for key, value in chunk.items() if key not in ("table_rows", "table_header")}
     for key in CHUNK_OPTIONAL_FIELDS:
         fields.setdefault(key, None)
     rows = chunk.get("table_rows")
+    header = chunk.get("table_header")
     fields["table_rows_json"] = json.dumps(rows, ensure_ascii=False) if rows else None
+    fields["table_header_json"] = json.dumps(header, ensure_ascii=False) if header else None
     return fields
 
 
@@ -409,7 +411,8 @@ def build_graph(driver: Any, database: str, document: dict[str, Any]) -> dict[st
                 c.note_title = row.note_title, c.note_group = row.note_group,
                 c.table_title = row.table_title, c.statement_part = row.statement_part,
                 c.statement_parts = row.statement_parts,
-                c.table_rows_json = row.table_rows_json
+                c.table_rows_json = row.table_rows_json,
+                c.table_header_json = row.table_header_json
             """,
             rows=chunk_rows,
         ).consume()
