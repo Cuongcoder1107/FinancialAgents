@@ -16,7 +16,10 @@ from langgraph_agents.expansion.company_lookup import (
     search_company_by_stock_symbol,
     search_company_candidates,
 )
-from langgraph_agents.expansion.formula_registry import get_formula_plan, list_supported_metrics
+from langgraph_agents.expansion.formula_registry import (
+    get_formula_plan,
+    list_supported_metric_descriptions,
+)
 
 
 @tool
@@ -41,7 +44,7 @@ def get_formula_plan_for_metric(metric_key: str) -> dict[str, Any]:
 
 
 @tool
-def list_supported_formula_metrics() -> list[str]:
-    """List the metric keys that have a deterministic formula plan."""
+def list_supported_formula_metrics() -> list[dict[str, str]]:
+    """List supported metric keys with concise meanings for metric selection."""
 
-    return list(list_supported_metrics())
+    return list_supported_metric_descriptions()

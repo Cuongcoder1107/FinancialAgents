@@ -29,6 +29,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "current_ratio": {
         "metric": "current_ratio",
         "display_name": "hệ số thanh toán hiện hành",
+        "meaning": "Cho biết tài sản ngắn hạn bảo đảm nợ ngắn hạn ở mức nào.",
         "tool_name": "calculate_current_ratio",
         "formula": "current_assets / current_liabilities",
         "result_unit": "lần",
@@ -40,6 +41,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "quick_ratio": {
         "metric": "quick_ratio",
         "display_name": "hệ số thanh toán nhanh",
+        "meaning": "Đo khả năng trả nợ ngắn hạn mà không cần bán hàng tồn kho.",
         "tool_name": "calculate_quick_ratio",
         "formula": "(current_assets - inventory) / current_liabilities",
         "result_unit": "lần",
@@ -52,6 +54,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "cash_ratio": {
         "metric": "cash_ratio",
         "display_name": "hệ số thanh toán tiền mặt",
+        "meaning": "Đo khả năng trả nợ ngắn hạn bằng tiền và tương đương tiền.",
         "tool_name": "calculate_cash_ratio",
         "formula": "cash_and_equivalents / current_liabilities",
         "result_unit": "lần",
@@ -67,6 +70,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "debt_to_asset_ratio": {
         "metric": "debt_to_asset_ratio",
         "display_name": "tỷ suất nợ trên tổng tài sản",
+        "meaning": "Cho biết nợ phải trả chiếm bao nhiêu trong tổng tài sản.",
         "tool_name": "calculate_debt_to_asset_ratio",
         "formula": "total_liabilities / total_assets * 100",
         "result_unit": "%",
@@ -78,6 +82,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "debt_to_equity_ratio": {
         "metric": "debt_to_equity_ratio",
         "display_name": "tỷ số nợ trên vốn chủ sở hữu",
+        "meaning": "Phản ánh mức độ sử dụng nợ so với vốn chủ sở hữu.",
         "tool_name": "calculate_debt_to_equity_ratio",
         "formula": "total_liabilities / total_equity",
         "result_unit": "lần",
@@ -86,9 +91,74 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
             _operand("total_equity", "vốn chủ sở hữu", ["vốn chủ sở hữu"]),
         ],
     },
+    "interest_coverage": {
+        "metric": "interest_coverage",
+        "display_name": "hệ số khả năng thanh toán lãi vay",
+        "meaning": "Đo khả năng tạo lợi nhuận để thanh toán chi phí lãi vay.",
+        "tool_name": "calculate_interest_coverage",
+        "formula": "ebit / interest_expense",
+        "result_unit": "lần",
+        "operands": [
+            _operand("ebit", "lợi nhuận trước thuế và lãi vay (EBIT)", ["EBIT", "lợi nhuận trước thuế và lãi vay"]),
+            _operand("interest_expense", "chi phí lãi vay", ["chi phí lãi vay"]),
+        ],
+    },
+    "inventory_turnover": {
+        "metric": "inventory_turnover",
+        "display_name": "vòng quay hàng tồn kho",
+        "meaning": "Cho biết hàng tồn kho được bán và thay thế bao nhiêu lần trong kỳ.",
+        "tool_name": "calculate_inventory_turnover",
+        "formula": "cost_of_goods_sold / ((beginning_inventory + ending_inventory) / 2)",
+        "result_unit": "lần",
+        "operands": [
+            _operand("cost_of_goods_sold", "giá vốn hàng bán", ["giá vốn hàng bán"]),
+            _operand("beginning_inventory", "hàng tồn kho đầu kỳ", ["hàng tồn kho đầu kỳ", "hàng tồn kho đầu năm"]),
+            _operand("ending_inventory", "hàng tồn kho cuối kỳ", ["hàng tồn kho cuối kỳ", "hàng tồn kho cuối năm"]),
+        ],
+    },
+    "days_sales_outstanding": {
+        "metric": "days_sales_outstanding",
+        "display_name": "kỳ thu tiền bình quân",
+        "meaning": "Cho biết trung bình mất bao nhiêu ngày để thu tiền từ khách hàng.",
+        "tool_name": "calculate_days_sales_outstanding",
+        "formula": "((beginning_receivables + ending_receivables) / 2) / net_revenue * 365",
+        "result_unit": "ngày",
+        "operands": [
+            _operand("beginning_receivables", "khoản phải thu đầu kỳ", ["khoản phải thu đầu kỳ", "khoản phải thu đầu năm"]),
+            _operand("ending_receivables", "khoản phải thu cuối kỳ", ["khoản phải thu cuối kỳ", "khoản phải thu cuối năm"]),
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+        ],
+    },
+    "receivables_turnover": {
+        "metric": "receivables_turnover",
+        "display_name": "vòng quay khoản phải thu",
+        "meaning": "Đánh giá tốc độ thu hồi các khoản phải thu từ khách hàng.",
+        "tool_name": "calculate_receivables_turnover",
+        "formula": "net_revenue / ((beginning_receivables + ending_receivables) / 2)",
+        "result_unit": "lần",
+        "operands": [
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+            _operand("beginning_receivables", "khoản phải thu đầu kỳ", ["khoản phải thu đầu kỳ", "khoản phải thu đầu năm"]),
+            _operand("ending_receivables", "khoản phải thu cuối kỳ", ["khoản phải thu cuối kỳ", "khoản phải thu cuối năm"]),
+        ],
+    },
+    "total_asset_turnover": {
+        "metric": "total_asset_turnover",
+        "display_name": "vòng quay tổng tài sản",
+        "meaning": "Cho biết một đồng tài sản tạo ra bao nhiêu đồng doanh thu.",
+        "tool_name": "calculate_total_asset_turnover",
+        "formula": "net_revenue / ((beginning_total_assets + ending_total_assets) / 2)",
+        "result_unit": "lần",
+        "operands": [
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+            _operand("beginning_total_assets", "tổng tài sản đầu kỳ", ["tổng tài sản đầu kỳ", "tổng tài sản đầu năm"]),
+            _operand("ending_total_assets", "tổng tài sản cuối kỳ", ["tổng tài sản cuối kỳ", "tổng tài sản cuối năm"]),
+        ],
+    },
     "gross_margin": {
         "metric": "gross_margin",
         "display_name": "biên lợi nhuận gộp",
+        "meaning": "Phản ánh phần doanh thu còn lại sau khi trừ giá vốn hàng bán.",
         "tool_name": "calculate_gross_margin",
         "formula": "gross_profit / net_revenue * 100",
         "result_unit": "%",
@@ -100,6 +170,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "net_margin": {
         "metric": "net_margin",
         "display_name": "biên lợi nhuận ròng",
+        "meaning": "Cho biết một đồng doanh thu thuần tạo ra bao nhiêu lợi nhuận sau thuế.",
         "tool_name": "calculate_net_margin",
         "formula": "net_income / net_revenue * 100",
         "result_unit": "%",
@@ -115,6 +186,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "roa": {
         "metric": "roa",
         "display_name": "ROA",
+        "meaning": "Đánh giá hiệu quả sử dụng tổng tài sản để tạo ra lợi nhuận.",
         "tool_name": "calculate_roa",
         "formula": "net_income / ((beginning_total_assets + ending_total_assets) / 2) * 100",
         "result_unit": "%",
@@ -135,6 +207,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
     "roe": {
         "metric": "roe",
         "display_name": "ROE",
+        "meaning": "Đo lường lợi nhuận tạo ra trên vốn chủ sở hữu của cổ đông.",
         "tool_name": "calculate_roe",
         "formula": "net_income / ((beginning_equity + ending_equity) / 2) * 100",
         "result_unit": "%",
@@ -167,6 +240,12 @@ METRIC_ALIASES = {
     "current_ratio": "current_ratio",
     "debt_to_asset_ratio": "debt_to_asset_ratio",
     "debt_to_equity_ratio": "debt_to_equity_ratio",
+    "interest_coverage": "interest_coverage",
+    "inventory_turnover": "inventory_turnover",
+    "days_sales_outstanding": "days_sales_outstanding",
+    "dso": "days_sales_outstanding",
+    "receivables_turnover": "receivables_turnover",
+    "total_asset_turnover": "total_asset_turnover",
 }
 
 
@@ -188,3 +267,15 @@ def get_formula_plan(metric: str) -> dict[str, Any]:
 
 def list_supported_metrics() -> list[str]:
     return sorted(FORMULA_PLANS)
+
+
+def list_supported_metric_descriptions() -> list[dict[str, str]]:
+    """Return supported metric keys with concise meanings for LLM selection."""
+
+    return [
+        {
+            "metric_key": metric_key,
+            "meaning": FORMULA_PLANS[metric_key]["meaning"],
+        }
+        for metric_key in list_supported_metrics()
+    ]

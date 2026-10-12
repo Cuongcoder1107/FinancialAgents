@@ -138,6 +138,23 @@ class ExpansionGraphTests(unittest.TestCase):
         plan = get_formula_plan_for_metric.invoke({"metric_key": "roe"})
         self.assertEqual(plan["metric"], "roe")
 
+    def test_metric_keys_are_passed_with_meanings_to_planning_prompt(self):
+        llm = FakeLLM(
+            {"entities": [scope("VNM")], "direct_response": None},
+            plans={"VNM": ROE_PLAN},
+        )
+
+        expand_query("ROE VNM 2023", llm=llm, **tools)
+
+        planning_input = json.loads(next(user for kind, user in llm.calls if kind == "plan"))
+        metrics = planning_input["supported_metrics"]
+        roe = next(metric for metric in metrics if metric["metric_key"] == "roe")
+        self.assertEqual(
+            roe["meaning"],
+            "Đo lường lợi nhuận tạo ra trên vốn chủ sở hữu của cổ đông.",
+        )
+        self.assertEqual(len(metrics), 14)
+
 
 if __name__ == "__main__":
     unittest.main()

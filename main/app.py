@@ -25,10 +25,15 @@ from langgraph_agents.expansion.validators import QueryExpansionError  # noqa: E
 from langgraph_agents.integration.expansion_retrieval import (  # noqa: E402
     build_expansion_retrieval_graph,
 )
+from langgraph_agents.integration.expansion_retrieval_solving import (  # noqa: E402
+    build_expansion_retrieval_solving_graph,
+)
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
+from langgraph_agents.solving.graph import build_solving_graph  # noqa: E402
+from langgraph_agents.solving.validators import SolvingError  # noqa: E402
 from storage.database import connect_database, initialize_database  # noqa: E402
 from storage.repositories import ArtifactRepository, StorageRepositoryError, new_id  # noqa: E402
 
@@ -92,6 +97,20 @@ def _expansion_retrieval_graph():
     )
 
 
+@lru_cache(maxsize=1)
+def _solving_graph():
+    return build_solving_graph()
+
+
+@lru_cache(maxsize=1)
+def _expansion_retrieval_solving_graph():
+    return build_expansion_retrieval_solving_graph(
+        expansion_graph=_expansion_graph(),
+        retrieval_graph=_retrieval_graph(5),
+        solving_graph=_solving_graph(),
+    )
+
+
 @app.on_event("shutdown")
 def _shutdown() -> None:
     close_driver()
@@ -117,7 +136,7 @@ def _run_graph(graph: Any, payload: dict[str, Any], include_trace: bool) -> tupl
 def _raise_http(error: Exception) -> None:
     if isinstance(error, ChatModelConfigError):
         raise HTTPException(status_code=503, detail=str(error)) from error
-    if isinstance(error, (QueryExpansionError, RetrievalError)):
+    if isinstance(error, (QueryExpansionError, RetrievalError, SolvingError)):
         raise HTTPException(status_code=422, detail=str(error)) from error
     if isinstance(error, StorageRepositoryError):
         raise HTTPException(status_code=500, detail=str(error)) from error
@@ -188,6 +207,15 @@ class RetrievalRequest(BaseModel):
             ]
         }
     }
+
+
+class SolvingRequest(BaseModel):
+    question: str = Field(min_length=1, examples=["Tính ROE của AAA năm 2024."])
+    entity_index: int = Field(ge=0)
+    entity: dict[str, Any]
+    entity_plan: dict[str, Any]
+    retrieval_result: dict[str, Any]
+    include_trace: bool = Field(default=False, description="Return per-node updates for debugging.")
 
 
 class PipelineRequest(BaseModel):
@@ -276,6 +304,24 @@ def run_retrieval(request: RetrievalRequest) -> ExpansionResponse:
     return ExpansionResponse(result=result, trace=trace)
 
 
+@app.post("/agents/solving", response_model=ExpansionResponse)
+def run_solving(request: SolvingRequest) -> ExpansionResponse:
+    """Run Solving for one entity using its Expansion plan and Retrieval evidence."""
+
+    payload = {
+        "question": request.question.strip(),
+        "entity_index": request.entity_index,
+        "entity": request.entity,
+        "entity_plan": request.entity_plan,
+        "retrieval_result": request.retrieval_result,
+    }
+    try:
+        result, trace = _run_graph(_solving_graph(), payload, request.include_trace)
+    except (ChatModelConfigError, SolvingError) as error:
+        _raise_http(error)
+    return ExpansionResponse(result=result, trace=trace)
+
+
 @app.post("/pipelines/expansion-retrieval", response_model=ExpansionResponse)
 def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
     """Run Expansion then Retrieval (one entity at a time) on a real question."""
@@ -288,3 +334,17 @@ def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
 
+
+@app.post("/pipelines/expansion-retrieval-solving", response_model=ExpansionResponse)
+def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionResponse:
+    """Run Expansion, Retrieval, and Solving to produce financial calculation answers."""
+
+    try:
+        result, trace = _run_graph(
+            _expansion_retrieval_solving_graph(),
+            {"question": request.question.strip()},
+            request.include_trace,
+        )
+    except (ChatModelConfigError, QueryExpansionError, RetrievalError, SolvingError) as error:
+        _raise_http(error)
+    return ExpansionResponse(result=result, trace=trace)
