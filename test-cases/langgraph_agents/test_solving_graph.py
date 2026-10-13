@@ -193,7 +193,8 @@ class SolvingGraphTests(unittest.TestCase):
         self.assertIn("calculator_tool", llm.normalization_payload)
         self.assertIn("calculator specification", llm.normalization_prompt)
         self.assertEqual(len(result["citations"]), 3)
-        self.assertIn("10.00%", result["answer"])
+        self.assertEqual(result["metric"], "ROE")
+        self.assertNotIn("answer", result)
 
     def test_missing_operand_returns_needs_data_and_still_processes_other_operands(self):
         payload, values = roe_inputs(missing={"ending_equity"})
@@ -203,7 +204,7 @@ class SolvingGraphTests(unittest.TestCase):
         self.assertEqual(llm.calls, ["net_income", "beginning_equity"])
         self.assertEqual(result["status"], "needs_data")
         self.assertEqual(result["missing_operands"], ["ending_equity"])
-        self.assertIsNone(result["answer"])
+        self.assertNotIn("answer", result)
 
     def test_compiled_graph_contains_sequential_extraction_and_calculation_nodes(self):
         payload, _ = roe_inputs()

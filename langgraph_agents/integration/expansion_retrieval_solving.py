@@ -19,6 +19,10 @@ from langgraph_agents.integration.expansion_retrieval import (
     route_after_expand,
     route_after_retrieve,
 )
+from langgraph_agents.integration.answer_generation import (
+    AnswerGenerationError,
+    generate_answer,
+)
 from langgraph_agents.retrieval.graph import build_retrieval_graph
 from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.graph import build_solving_graph
@@ -28,14 +32,17 @@ from langgraph_agents.solving.validators import SolvingError
 
 class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
     solvings: Annotated[list[dict[str, Any]], add]
+    generated_answers: Annotated[list[dict[str, Any]], add]
 
 
 def route_after_retrieval(state: ExpansionRetrievalSolvingState) -> str:
     retrieval = (state.get("retrievals") or [])[-1]
-    if retrieval.get("intent") == "calculate" and retrieval.get("status") != "failed":
+    if retrieval.get("status") == "failed":
+        route = "generate_answer"
+    elif retrieval.get("intent") == "calculate":
         route = "solve_entity"
     else:
-        route = route_after_retrieve(state)
+        route = "generate_answer"
     record_agent_event(
         "expansion_retrieval_solving",
         "route_after_retrieval",
@@ -73,7 +80,6 @@ def solve_entity(state: ExpansionRetrievalSolvingState, *, solving_graph: Any) -
         result = {
             "entity_index": item["entity_index"],
             "status": "failed",
-            "answer": None,
             "error": str(error),
         }
     output = {"solvings": [result]}
@@ -85,14 +91,18 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
     record_agent_event("expansion_retrieval_solving", "finalize", "input", dict(state))
     base_result = finalize_expansion_retrieval(state)["result"]
     solvings = sorted(state.get("solvings") or [], key=lambda item: item["entity_index"])
+    generated_answers = sorted(
+        state.get("generated_answers") or [], key=lambda item: item["entity_index"]
+    )
     answers = [
         item["answer"]
-        for item in solvings
-        if item.get("status") == "calculated" and isinstance(item.get("answer"), str)
+        for item in generated_answers
+        if isinstance(item.get("answer"), str)
     ]
     base_result.update(
         {
             "solvings": solvings,
+            "generated_answers": generated_answers,
             "answers": answers,
             "answer": "\n".join(answers) if answers else base_result["direct_response"],
         }
@@ -107,6 +117,7 @@ def build_expansion_retrieval_solving_graph(
     expansion_graph: Any = None,
     retrieval_graph: Any = None,
     solving_graph: Any = None,
+    answer_llm: Any = None,
 ):
     """Compile the full financial-question pipeline with injectable subgraphs."""
 
@@ -115,6 +126,7 @@ def build_expansion_retrieval_solving_graph(
     solving_graph = solving_graph or build_solving_graph(
         llm=build_chat_model("solving", max_tokens=600)
     )
+    answer_llm = answer_llm or build_chat_model("answer_generation", max_tokens=600)
 
     builder = StateGraph(
         ExpansionRetrievalSolvingState,
@@ -127,14 +139,21 @@ def build_expansion_retrieval_solving_graph(
         lambda state: retrieve_entity(state, retrieval_graph=retrieval_graph),
     )
     builder.add_node("solve_entity", lambda state: solve_entity(state, solving_graph=solving_graph))
+    builder.add_node(
+        "generate_answer",
+        lambda state: generate_answer(state, llm=answer_llm),
+    )
     builder.add_node("finalize", finalize)
 
     builder.add_edge(START, "expand")
     builder.add_conditional_edges("expand", route_after_expand, ["retrieve_entity", "finalize"])
     builder.add_conditional_edges(
-        "retrieve_entity", route_after_retrieval, ["retrieve_entity", "solve_entity", "finalize"]
+        "retrieve_entity", route_after_retrieval, ["retrieve_entity", "solve_entity", "generate_answer", "finalize"]
     )
-    builder.add_conditional_edges("solve_entity", route_after_retrieve, ["retrieve_entity", "finalize"])
+    builder.add_edge("solve_entity", "generate_answer")
+    builder.add_conditional_edges(
+        "generate_answer", route_after_retrieve, ["retrieve_entity", "finalize"]
+    )
     builder.add_edge("finalize", END)
     return LoggedGraph(
         builder.compile(name="expansion_retrieval_solving"),

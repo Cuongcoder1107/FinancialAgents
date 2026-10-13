@@ -28,6 +28,10 @@ from langgraph_agents.integration.expansion_retrieval import (  # noqa: E402
 from langgraph_agents.integration.expansion_retrieval_solving import (  # noqa: E402
     build_expansion_retrieval_solving_graph,
 )
+from langgraph_agents.integration.answer_generation import (
+    AnswerGenerationError,
+    AnswerGenerationModelError,
+)
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
@@ -136,9 +140,9 @@ def _run_graph(graph: Any, payload: dict[str, Any], include_trace: bool) -> tupl
 
 
 def _raise_http(error: Exception) -> None:
-    if isinstance(error, ChatModelConfigError):
+    if isinstance(error, (ChatModelConfigError, AnswerGenerationModelError)):
         raise HTTPException(status_code=503, detail=str(error)) from error
-    if isinstance(error, (QueryExpansionError, RetrievalError, SolvingError)):
+    if isinstance(error, (QueryExpansionError, RetrievalError, SolvingError, AnswerGenerationError)):
         raise HTTPException(status_code=422, detail=str(error)) from error
     if isinstance(error, StorageRepositoryError):
         raise HTTPException(status_code=500, detail=str(error)) from error
@@ -365,7 +369,12 @@ def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
         result, trace = _run_graph(
             _expansion_retrieval_graph(), {"question": request.question.strip()}, request.include_trace
         )
-    except (ChatModelConfigError, QueryExpansionError, RetrievalError) as error:
+    except (
+        ChatModelConfigError,
+        QueryExpansionError,
+        RetrievalError,
+        AnswerGenerationError,
+    ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
 
@@ -381,6 +390,12 @@ def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionRespon
                 {"question": request.question.strip()},
                 request.include_trace,
             )
-    except (ChatModelConfigError, QueryExpansionError, RetrievalError, SolvingError) as error:
+    except (
+        ChatModelConfigError,
+        QueryExpansionError,
+        RetrievalError,
+        SolvingError,
+        AnswerGenerationError,
+    ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)

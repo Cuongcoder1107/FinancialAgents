@@ -18,8 +18,13 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from langgraph_agents.expansion.graph import build_expansion_graph
+from langgraph_agents.integration.answer_generation import (
+    AnswerGenerationError,
+    generate_answer,
+)
 from langgraph_agents.retrieval.errors import RetrievalError
 from langgraph_agents.retrieval.graph import build_retrieval_graph
+from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
 
 LOGGER = logging.getLogger(__name__)
@@ -40,6 +45,7 @@ class ExpansionRetrievalState(ExpansionRetrievalInput, ExpansionRetrievalOutput,
     queue: list[dict[str, Any]]
     cursor: int
     retrievals: Annotated[list[dict[str, Any]], add]
+    generated_answers: Annotated[list[dict[str, Any]], add]
 
 
 def build_work_queue(expansion: dict[str, Any]) -> list[dict[str, Any]]:
@@ -124,6 +130,31 @@ def route_after_retrieve(state: ExpansionRetrievalState) -> str:
     return route
 
 
+def route_after_retrieval(state: ExpansionRetrievalState) -> str:
+    retrieval = (state.get("retrievals") or [])[-1]
+    route = (
+        "generate_answer"
+        if retrieval.get("intent") == "search"
+        else route_after_retrieve(state)
+    )
+    record_agent_event(
+        "expansion_retrieval",
+        "route_after_retrieval",
+        "input",
+        {"intent": retrieval.get("intent"), "status": retrieval.get("status")},
+    )
+    record_agent_event(
+        "expansion_retrieval", "route_after_retrieval", "output", {"next_node": route}
+    )
+    return route
+
+
+def generate_entity_answer(
+    state: ExpansionRetrievalState, *, answer_llm: Any
+) -> dict[str, Any]:
+    return generate_answer(state, llm=answer_llm)
+
+
 def finalize(state: ExpansionRetrievalState) -> dict[str, Any]:
     record_agent_event("expansion_retrieval", "finalize", "input", dict(state))
     expansion = state["expansion"]
@@ -133,18 +164,40 @@ def finalize(state: ExpansionRetrievalState) -> dict[str, Any]:
             "intent": expansion["intent"],
             "direct_response": expansion["direct_response"],
             "expansion": expansion,
-            "retrievals": sorted(state.get("retrievals") or [], key=lambda item: item["entity_index"]),
+            "retrievals": sorted(
+                state.get("retrievals") or [], key=lambda item: item["entity_index"]
+            ),
+            "generated_answers": sorted(
+                state.get("generated_answers") or [],
+                key=lambda item: item["entity_index"],
+            ),
         }
     }
+    generated_answers = result["result"]["generated_answers"]
+    answers = [
+        item["answer"]
+        for item in generated_answers
+        if isinstance(item.get("answer"), str)
+    ]
+    result["result"]["answers"] = answers
+    result["result"]["answer"] = (
+        "\n".join(answers) if answers else result["result"]["direct_response"]
+    )
     record_agent_event("expansion_retrieval", "finalize", "output", result)
     return result
 
 
-def build_expansion_retrieval_graph(*, expansion_graph: Any = None, retrieval_graph: Any = None):
+def build_expansion_retrieval_graph(
+    *,
+    expansion_graph: Any = None,
+    retrieval_graph: Any = None,
+    answer_llm: Any = None,
+):
     """Compile the integration graph; pass pre-built (or fake-backed) subgraphs to override defaults."""
 
     expansion_graph = expansion_graph or build_expansion_graph()
     retrieval_graph = retrieval_graph or build_retrieval_graph()
+    answer_llm = answer_llm or build_chat_model("answer_generation", max_tokens=600)
 
     builder = StateGraph(
         ExpansionRetrievalState,
@@ -153,12 +206,21 @@ def build_expansion_retrieval_graph(*, expansion_graph: Any = None, retrieval_gr
     )
     builder.add_node("expand", partial(expand, expansion_graph=expansion_graph))
     builder.add_node("retrieve_entity", partial(retrieve_entity, retrieval_graph=retrieval_graph))
+    builder.add_node(
+        "generate_answer",
+        partial(generate_entity_answer, answer_llm=answer_llm),
+    )
     builder.add_node("finalize", finalize)
 
     builder.add_edge(START, "expand")
     builder.add_conditional_edges("expand", route_after_expand, ["retrieve_entity", "finalize"])
     builder.add_conditional_edges(
-        "retrieve_entity", route_after_retrieve, ["retrieve_entity", "finalize"]
+        "retrieve_entity",
+        route_after_retrieval,
+        ["generate_answer", "retrieve_entity", "finalize"],
+    )
+    builder.add_conditional_edges(
+        "generate_answer", route_after_retrieve, ["retrieve_entity", "finalize"]
     )
     builder.add_edge("finalize", END)
     return LoggedGraph(builder.compile(name="expansion_retrieval"), agent="expansion_retrieval")

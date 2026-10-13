@@ -364,13 +364,11 @@ def calculate(state: SolvingState) -> dict[str, Any]:
 def finalize(state: SolvingState) -> dict[str, Any]:
     _log_step("finalize", "input", dict(state))
     formula = state["entity_plan"]["formula_plan"]
-    entity = state["entity"]
     status = state.get("status")
     if status == "needs_data" or state.get("missing_operands"):
         result = {
             "entity_index": state["entity_index"],
             "status": "needs_data",
-            "answer": None,
             "metric": formula.get("display_name") or formula.get("metric"),
             "missing_operands": list(dict.fromkeys(state.get("missing_operands") or [])),
             "ambiguous_operands": state.get("ambiguous_operands") or [],
@@ -384,7 +382,6 @@ def finalize(state: SolvingState) -> dict[str, Any]:
         result = {
             "entity_index": state["entity_index"],
             "status": "ambiguous",
-            "answer": None,
             "metric": formula.get("display_name") or formula.get("metric"),
             "missing_operands": [],
             "ambiguous_operands": state["ambiguous_operands"],
@@ -396,24 +393,11 @@ def finalize(state: SolvingState) -> dict[str, Any]:
         return {"result": result}
 
     value = state["calculated_value"]
-    unit = formula.get("result_unit") or ""
     metric = formula.get("display_name") or formula.get("metric") or "chỉ số tài chính"
-    company = entity.get("company_name") or entity.get("company_code") or "doanh nghiệp"
-    period = entity.get("report_year")
-    period_text = f" năm {period}" if period is not None else ""
-    if unit == "%":
-        formatted_value = f"{value:.2f}%"
-    elif unit == "ngày":
-        formatted_value = f"{value:.2f} ngày"
-    elif unit == "lần":
-        formatted_value = f"{value:.4f} lần"
-    else:
-        formatted_value = f"{value:.4f} {unit}".strip()
-    answer = f"{metric} của {company}{period_text} là {formatted_value}."
+    unit = formula.get("result_unit") or ""
     result = {
         "entity_index": state["entity_index"],
         "status": "calculated",
-        "answer": answer,
         "metric": metric,
         "value": value,
         "unit": unit,

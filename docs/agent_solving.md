@@ -130,8 +130,25 @@ các node xử lý operand.
 
 `build_expansion_retrieval_solving_graph()` trong
 `langgraph_agents/integration/expansion_retrieval_solving.py` chạy Expansion,
-Retrieval và Solving lần lượt cho từng entity. Search entity chỉ chạy Retrieval;
-calculate entity chạy tiếp Solving sau Retrieval. Kết quả giữ danh sách
-`retrievals`, `solvings`, các câu trả lời `answers` và chuỗi tổng hợp `answer`.
-API đầy đủ là `POST /pipelines/expansion-retrieval-solving` với body chỉ cần
-`question` và tùy chọn `include_trace`.
+Retrieval và xử lý từng entity theo intent. Search entity chuyển evidence từ
+Retrieval thẳng sang node `generate_answer`; calculate entity chạy Solving trước,
+rồi chuyển kết quả số và citations sang cùng node tạo câu trả lời. Solving chỉ
+trích operand, chuẩn hóa đơn vị, tính bằng calculator và trả giá trị/trạng thái/
+citations; không viết câu trả lời cho người dùng. Node `generate_answer` tổng hợp
+câu trả lời chỉ từ evidence và kết quả tính toán, kiểm tra mọi evidence ID được
+LLM trích dẫn thuộc tập dữ liệu đã cung cấp, đồng thời giữ citations của Solving.
+Kết quả gồm `retrievals`, `solvings`, `generated_answers`, `answers` và chuỗi
+tổng hợp `answer`. Câu hỏi ngoài phạm vi financial QA vẫn dùng `direct_response`
+từ Expansion vì không có evidence để tổng hợp. API đầy đủ là
+`POST /pipelines/expansion-retrieval-solving` với body chỉ cần `question` và tùy
+chọn `include_trace`.
+
+## Expansion-Retrieval pipeline
+
+`build_expansion_retrieval_graph()` cũng dùng node `generate_answer` cho entity
+có intent `search`: sau Retrieval, evidence được đưa sang node này để tạo câu trả
+lời và citations. Entity có intent `calculate` chỉ được Retrieval trong pipeline
+này; không được chuyển sang Generate Answer như thể đã tính xong. Để tạo câu trả
+lời cho yêu cầu tính toán, dùng pipeline Expansion-Retrieval-Solving ở trên, nơi
+Solving chạy trước Generate Answer. Nếu Retrieval không trả evidence, node tạo
+thông báo thiếu evidence mà không gọi LLM.

@@ -11,10 +11,28 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_DIR))
 
 from fastapi import HTTPException  # noqa: E402
+from langgraph_agents.integration.answer_generation import (  # noqa: E402
+    AnswerGenerationError,
+    AnswerGenerationModelError,
+)
 from main import app as app_module  # noqa: E402
 
 
 class ClearMySQLRecordsApiTests(unittest.TestCase):
+    def test_maps_answer_generation_model_failures_to_service_unavailable(self):
+        with self.assertRaises(HTTPException) as raised:
+            app_module._raise_http(AnswerGenerationModelError("provider timeout"))
+
+        self.assertEqual(raised.exception.status_code, 503)
+        self.assertEqual(raised.exception.detail, "provider timeout")
+
+    def test_maps_invalid_answer_generation_output_to_unprocessable_entity(self):
+        with self.assertRaises(HTTPException) as raised:
+            app_module._raise_http(AnswerGenerationError("invalid answer schema"))
+
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertEqual(raised.exception.detail, "invalid answer schema")
+
     def test_clears_records_and_closes_connection(self):
         connection = Mock()
         deleted_records = {"sessions": 2, "agent_runs": 4}

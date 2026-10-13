@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
 
 PROJECT_DIR = Path(__file__).resolve().parents[2]
@@ -262,6 +263,25 @@ class FakeExpansionGraph:
         return {"result": self.result}
 
 
+class FakeAnswerLLM:
+    def __init__(self):
+        self.calls = []
+
+    def invoke(self, messages):
+        payload = json.loads(messages[-1].content)
+        self.calls.append(payload)
+        evidence = payload["evidence"]
+        return AIMessage(
+            content=json.dumps(
+                {
+                    "answer": "Đây là câu trả lời được tổng hợp từ báo cáo.",
+                    "cited_evidence_ids": [item["chunk_id"] for item in evidence[:1]],
+                },
+                ensure_ascii=False,
+            )
+        )
+
+
 def expansion_result():
     other_plan = {"entity_index": 1, "intent": "other", "retrieval_plan": {}, "formula_plan": None}
     plan1 = {**SEARCH_PLAN, "entity_index": 2}
@@ -289,7 +309,9 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
             fetch_chunks=fetch or fake_fetch(rows or {"table": TABLE_ROWS, "text": TEXT_ROWS}),
         )
         return build_expansion_retrieval_graph(
-            expansion_graph=FakeExpansionGraph(expansion), retrieval_graph=retrieval
+            expansion_graph=FakeExpansionGraph(expansion),
+            retrieval_graph=retrieval,
+            answer_llm=FakeAnswerLLM(),
         )
 
     def test_work_queue_skips_other_plans_and_keeps_indexes(self):
@@ -304,6 +326,11 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self.assertEqual([r["intent"] for r in result["retrievals"]], ["calculate", "search"])
         self.assertEqual(result["retrievals"][0]["evidence_groups"][0]["operand_name"], "net_income")
         self.assertEqual(result["expansion"]["intent"], "calculate")
+        self.assertEqual(len(result["generated_answers"]), 1)
+        self.assertEqual(result["generated_answers"][0]["entity_index"], 2)
+        self.assertEqual(result["answers"], ["Đây là câu trả lời được tổng hợp từ báo cáo."])
+        self.assertEqual(result["answer"], "Đây là câu trả lời được tổng hợp từ báo cáo.")
+        self.assertTrue(result["generated_answers"][0]["citations"])
 
     def test_other_intent_skips_retrieval(self):
         expansion = {"intent": "other", "direct_response": "Xin chào", "entities": [], "entity_plans": []}
@@ -332,6 +359,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         graph = build_expansion_retrieval_graph(
             expansion_graph=expansion,
             retrieval_graph=build_retrieval_graph(embed=fake_embed(), fetch_chunks=fake_fetch({"table": TABLE_ROWS, "text": TEXT_ROWS})),
+            answer_llm=FakeAnswerLLM(),
         )
         graph.invoke({"question": "q", "missing_fields": ["report_year"]})
         self.assertEqual(expansion.inputs[0]["missing_fields"], ["report_year"])
@@ -350,6 +378,8 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         logged_steps = {(event["agent"], event["step"], event["phase"]) for event in log_data["events"]}
         self.assertIn(("expansion_retrieval", "expand", "input"), logged_steps)
         self.assertIn(("expansion_retrieval", "retrieve_entity", "output"), logged_steps)
+        self.assertIn(("answer_generation", "generate_answer", "input"), logged_steps)
+        self.assertIn(("answer_generation", "generate_answer", "output"), logged_steps)
         self.assertIn(("retrieval", "retrieve_task", "output"), logged_steps)
 
 
