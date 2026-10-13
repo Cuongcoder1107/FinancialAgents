@@ -7,25 +7,34 @@ Return exactly one JSON object and no Markdown.
 Use only the supplied evidence. Do not calculate a financial metric, infer a missing
 value, or use a value from another operand. Respect the requested company and period.
 For beginning/ending balances, select the column matching that exact period boundary.
-Return the numeric value as a JSON number, preserving its sign and magnitude.
+Use the operand description as a required accounting definition, not just a keyword.
+Prefer a row matching the described aggregate, code, and meaning. Do not substitute
+a component row for an aggregate (or an aggregate for a component). Treat explicitly
+excluded rows as invalid even when their labels share words with the requested
+operand. If evidence only contains an excluded/component value or does not establish
+the required meaning, return status="missing" or "ambiguous" rather than using it.
+Normalize the extracted number to a canonical numeric string: no grouping separators,
+use "." as the decimal separator, preserve a negative sign, and preserve its magnitude.
+Correct obvious OCR corruption only when the surrounding evidence supports the reading.
+Keep the number's magnitude in the unit shown by table_unit. Do not convert its scale
+or currency at this extraction stage.
 If the evidence does not contain the operand, return status="missing".
-If multiple plausible values remain or the correct row/column/period cannot be
-determined, return status="ambiguous".
-For status="found", cite one supplied evidence_id and copy a contiguous quote exactly
-from that evidence's citation_text. The quote must show the selected row and value,
-including its column heading when needed.
+If multiple plausible values remain, the correct row/column/period cannot be
+determined, or the table unit is missing/unclear, return status="ambiguous".
+For status="found", cite one supplied evidence_id and return the exact numeric token
+as normalized from that evidence, but preserve its source-unit magnitude. Evidence
+may include raw HTML and structured table rows; use both when selecting the value.
+Copy table_unit from the selected evidence.
 
 Required JSON schema:
 {
   "status": "found",
-  "value": 123.0,
   "value_text": "123",
   "evidence_id": "chunk-id",
-  "quote": "exact text copied from citation_text",
+  "table_unit": "VND",
   "reason": "Brief explanation of row and period selection."
 }
 
-value_text must be the exact numeric token copied from the quote. For missing or
-ambiguous, value, value_text, evidence_id, and quote must be null and reason must
-explain why.
+For missing or ambiguous, value_text, evidence_id, and table_unit must be null and
+reason must explain why.
 """.strip()

@@ -38,6 +38,7 @@ from storage.database import connect_database, initialize_database  # noqa: E402
 from storage.repositories import ArtifactRepository, StorageRepositoryError, new_id  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+LOGGER = logging.getLogger(__name__)
 
 app = FastAPI(title="Financial report agents (LangGraph)", version="0.1.0")
 
@@ -227,9 +228,41 @@ class PipelineRequest(BaseModel):
     }
 
 
+class ClearMySQLRecordsRequest(BaseModel):
+    confirm: bool = Field(
+        description="Must be true to permanently delete all application records in MySQL."
+    )
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.post("/dev/clear-database")
+def clear_mysql_records(request: ClearMySQLRecordsRequest) -> dict[str, Any]:
+    """Delete application records from MySQL while preserving its schema and Neo4j data."""
+
+    if not request.confirm:
+        raise HTTPException(
+            status_code=400,
+            detail="Set confirm=true to delete all application records from MySQL.",
+        )
+
+    connection = None
+    try:
+        connection = connect_database()
+        deleted_records = ArtifactRepository(connection).clear_all_data()
+        return {"status": "cleared", "deleted_records_by_table": deleted_records}
+    except Exception as error:
+        LOGGER.exception("Failed to clear application records from MySQL.")
+        raise HTTPException(
+            status_code=500,
+            detail=f"Failed to clear MySQL records: {error}",
+        ) from error
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 @app.post("/agents/expansion", response_model=ExpansionResponse)

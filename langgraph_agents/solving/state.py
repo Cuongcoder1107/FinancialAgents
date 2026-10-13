@@ -20,7 +20,10 @@ class SolvingOutput(TypedDict, total=False):
 class SolvingState(SolvingInput, SolvingOutput, total=False):
     operands: list[dict[str, Any]]
     operand_index: int
-    operand_values: dict[str, float]
+    operand_values: dict[str, str]
+    operand_units: dict[str, str]
+    normalized_values: dict[str, float]
+    calculated_inputs: dict[str, float]
     citations: list[dict[str, Any]]
     missing_operands: list[str]
     ambiguous_operands: list[dict[str, Any]]

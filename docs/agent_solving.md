@@ -72,20 +72,42 @@ Orchestrator đọc evidence từ `ArtifactRepository.get_evidence_by_ids()`, g�
 ## LangGraph Solving agent
 
 Solving xử lý một entity mỗi lần. Đầu vào gồm câu hỏi, entity và formula plan từ
-Expansion, cùng retrieval result của chính entity đó. Graph xử lý operands tuần tự
-theo thứ tự trong formula plan:
+Expansion, cùng retrieval result của chính entity đó. Graph chạy các bước:
 
-1. Với mỗi operand có evidence, gọi LLM riêng đúng một lần để trích xuất một giá
-   trị JSON số, token số nguyên văn, evidence ID và trích dẫn nguyên văn.
-2. Operand không có evidence được đánh dấu thiếu mà không gọi LLM. Các operand còn
-   lại vẫn được xử lý để trả đầy đủ danh sách thiếu.
-3. Kiểm tra citation thuộc đúng evidence group, quote và token số xuất hiện nguyên
-   văn trong evidence, giá trị số khớp token đó, và formula operands khớp chính xác
-   tham số của calculator allowlist.
-4. Chỉ khi mọi operand có giá trị và citation hợp lệ, gọi calculator Python bằng
-   `tool_name` từ formula plan.
-5. Trả câu trả lời cụ thể, giá trị đầu vào và citations; nếu thiếu hoặc mơ hồ thì
-   không tính kết quả.
+1. Kiểm tra formula plan, calculator, phạm vi entity và Retrieval; khởi tạo state
+   tạm để tích lũy các giá trị trích xuất.
+2. Với từng operand theo thứ tự formula plan, tìm đúng evidence group. Nếu có
+   evidence, gọi LLM riêng chỉ với định nghĩa operand, phạm vi báo cáo và danh
+   sách evidence của operand đó; không gửi calculator spec ở bước trích xuất.
+   LLM trả chuỗi số giữ nguyên độ lớn nguồn, `table_unit`, evidence ID và lý do.
+   Ví dụ ROE cần tổng dòng “Vốn chủ sở hữu” (thường mã 410), không dùng “Vốn góp
+   của chủ sở hữu” (thường mã 411) hoặc cấu phần riêng lẻ. Operand không có
+   evidence được ghi nhận thiếu; các operand còn lại vẫn được xử lý.
+3. Kiểm tra schema, định dạng số, evidence ID thuộc đúng group, và đơn vị phản hồi
+   khớp chunk nguồn. Nếu operand thiếu/mơ hồ, graph dừng trước bước chuẩn hóa và
+   trả lỗi trạng thái, không gọi calculator.
+4. Chỉ khi đã có đủ operands, gọi LLM chuẩn hóa một lần. Lần gọi này nhận toàn bộ
+   giá trị đã trích cùng evidence ID/đơn vị nguồn, công thức và mô tả/schema chi
+   tiết của calculator. LLM chỉ được đề xuất chuyển scale (ví dụ `Triệu VND` sang
+   `VND` cơ sở), không được thay đổi hay trích lại giá trị.
+5. Python xác minh kết quả chuẩn hóa khớp chính xác với chuyển đổi scale được hỗ
+   trợ, kiểm tra các tham số và currency; không tự quy đổi VND sang USD nếu thiếu
+   tỷ giá. Nếu table unit không được hỗ trợ, trả `ambiguous` tại bước chuẩn hóa;
+   không dừng như lỗi trích xuất và không gọi calculator. Sau đó mới gọi
+   calculator Python.
+6. Trả kết quả, inputs đã dùng và citations. Nếu dữ liệu thiếu hoặc mơ hồ thì không
+   tính kết quả.
+
+Graph state chỉ giữ dữ liệu tạm trong invocation; không cần MySQL hay checkpointer
+cho luồng này.
+
+### Logging Solving
+
+Solving ghi log chi tiết ở mức `INFO` cho input/output của validation, từng lần
+trích operand, bước chuẩn hóa, lời gọi calculator, routing và finalize. Log LLM
+gồm prompt, payload, raw response, parsed response và lỗi validation nếu có. Vì
+payload evidence có thể chứa nội dung báo cáo, chỉ bật/chuyển tiếp các log này tới
+nơi phù hợp với chính sách dữ liệu của môi trường chạy.
 
 Graph được expose qua `build_solving_graph()` và `solve_entity()` trong
 `langgraph_agents/solving/graph.py`. API độc lập nhận một entity tại

@@ -39,7 +39,16 @@ def _percentage(numerator: float, denominator: float, *, metric: str) -> float:
 
 @tool
 def calculate_current_ratio(current_assets: float, current_liabilities: float) -> float:
-    """Calculate current assets divided by current liabilities, in times."""
+    """Calculate current ratio as current_assets / current_liabilities, returned in times.
+
+    Inputs:
+    - current_assets: current assets expressed in the same currency and base unit as
+      current_liabilities.
+    - current_liabilities: current liabilities expressed in the same currency and
+      base unit as current_assets.
+    Normalize VND evidence to VND, million VND to VND, or billion VND to VND.
+    Normalize USD evidence to USD. Never mix currencies or amount scales.
+    """
     return _divide(
         _number("current_assets", current_assets),
         _number("current_liabilities", current_liabilities),
@@ -51,7 +60,12 @@ def calculate_current_ratio(current_assets: float, current_liabilities: float) -
 def calculate_quick_ratio(
     current_assets: float, inventory: float, current_liabilities: float
 ) -> float:
-    """Calculate (current assets minus inventory) divided by current liabilities, in times."""
+    """Calculate quick ratio as (current_assets - inventory) / current_liabilities.
+
+    Inputs current_assets, inventory, and current_liabilities must all use the same
+    currency and base unit. Normalize VND denominations to VND or USD denominations
+    to USD before calling. The result is returned in times.
+    """
     numerator = _number("current_assets", current_assets) - _number("inventory", inventory)
     return _divide(
         numerator,
@@ -62,7 +76,11 @@ def calculate_quick_ratio(
 
 @tool
 def calculate_cash_ratio(cash_and_equivalents: float, current_liabilities: float) -> float:
-    """Calculate cash and cash equivalents divided by current liabilities, in times."""
+    """Calculate cash ratio as cash_and_equivalents / current_liabilities.
+
+    Both inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling. The result is returned in times.
+    """
     return _divide(
         _number("cash_and_equivalents", cash_and_equivalents),
         _number("current_liabilities", current_liabilities),
@@ -72,7 +90,11 @@ def calculate_cash_ratio(cash_and_equivalents: float, current_liabilities: float
 
 @tool
 def calculate_debt_to_asset_ratio(total_liabilities: float, total_assets: float) -> float:
-    """Calculate total liabilities as a percentage of total assets."""
+    """Calculate total_liabilities / total_assets * 100, returned as a percentage.
+
+    Both inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling.
+    """
     return _percentage(
         _number("total_liabilities", total_liabilities),
         _number("total_assets", total_assets),
@@ -82,7 +104,11 @@ def calculate_debt_to_asset_ratio(total_liabilities: float, total_assets: float)
 
 @tool
 def calculate_debt_to_equity_ratio(total_liabilities: float, total_equity: float) -> float:
-    """Calculate total liabilities divided by total equity, in times."""
+    """Calculate total_liabilities / total_equity, returned in times.
+
+    Both inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling.
+    """
     return _divide(
         _number("total_liabilities", total_liabilities),
         _number("total_equity", total_equity),
@@ -92,7 +118,11 @@ def calculate_debt_to_equity_ratio(total_liabilities: float, total_equity: float
 
 @tool
 def calculate_interest_coverage(ebit: float, interest_expense: float) -> float:
-    """Calculate EBIT divided by interest expense, in times."""
+    """Calculate ebit / interest_expense, returned in times.
+
+    EBIT and interest expense must use the same currency and base unit. Normalize VND
+    denominations to VND or USD denominations to USD before calling.
+    """
     return _divide(
         _number("ebit", ebit),
         _number("interest_expense", interest_expense),
@@ -104,7 +134,11 @@ def calculate_interest_coverage(ebit: float, interest_expense: float) -> float:
 def calculate_inventory_turnover(
     cost_of_goods_sold: float, beginning_inventory: float, ending_inventory: float
 ) -> float:
-    """Calculate cost of goods sold divided by average inventory, in times."""
+    """Calculate cost_of_goods_sold / average(beginning_inventory, ending_inventory).
+
+    All three inputs must use the same currency and base unit. Normalize VND
+    denominations to VND or USD denominations to USD before calling. Result is in times.
+    """
     average_inventory = _average(beginning_inventory, ending_inventory, metric="inventory")
     return _divide(
         _number("cost_of_goods_sold", cost_of_goods_sold),
@@ -119,7 +153,12 @@ def calculate_days_sales_outstanding(
     ending_receivables: float,
     net_revenue: float,
 ) -> float:
-    """Calculate average receivables divided by net revenue, multiplied by 365 days."""
+    """Calculate average receivables / net_revenue * 365, returned in days.
+
+    Beginning receivables, ending receivables, and net revenue must use the same
+    currency and base unit. Normalize VND denominations to VND or USD denominations
+    to USD before calling.
+    """
     average_receivables = _average(beginning_receivables, ending_receivables, metric="receivables")
     ratio = _divide(
         average_receivables,
@@ -133,7 +172,11 @@ def calculate_days_sales_outstanding(
 def calculate_receivables_turnover(
     net_revenue: float, beginning_receivables: float, ending_receivables: float
 ) -> float:
-    """Calculate net revenue divided by average receivables, in times."""
+    """Calculate net_revenue / average(beginning_receivables, ending_receivables).
+
+    All inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling. Result is in times.
+    """
     average_receivables = _average(beginning_receivables, ending_receivables, metric="receivables")
     return _divide(
         _number("net_revenue", net_revenue),
@@ -146,7 +189,11 @@ def calculate_receivables_turnover(
 def calculate_total_asset_turnover(
     net_revenue: float, beginning_total_assets: float, ending_total_assets: float
 ) -> float:
-    """Calculate net revenue divided by average total assets, in times."""
+    """Calculate net_revenue / average(beginning_total_assets, ending_total_assets).
+
+    All inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling. Result is in times.
+    """
     average_assets = _average(beginning_total_assets, ending_total_assets, metric="total_assets")
     return _divide(
         _number("net_revenue", net_revenue),
@@ -157,7 +204,11 @@ def calculate_total_asset_turnover(
 
 @tool
 def calculate_gross_margin(gross_profit: float, net_revenue: float) -> float:
-    """Calculate gross profit as a percentage of net revenue."""
+    """Calculate gross_profit / net_revenue * 100, returned as a percentage.
+
+    Both inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling.
+    """
     return _percentage(
         _number("gross_profit", gross_profit),
         _number("net_revenue", net_revenue),
@@ -167,7 +218,11 @@ def calculate_gross_margin(gross_profit: float, net_revenue: float) -> float:
 
 @tool
 def calculate_net_margin(net_income: float, net_revenue: float) -> float:
-    """Calculate net income as a percentage of net revenue (ROS)."""
+    """Calculate net_income / net_revenue * 100 (ROS), returned as a percentage.
+
+    Both inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling.
+    """
     return _percentage(
         _number("net_income", net_income),
         _number("net_revenue", net_revenue),
@@ -179,7 +234,11 @@ def calculate_net_margin(net_income: float, net_revenue: float) -> float:
 def calculate_roa(
     net_income: float, beginning_total_assets: float, ending_total_assets: float
 ) -> float:
-    """Calculate net income as a percentage of average total assets."""
+    """Calculate net_income / average(beginning_total_assets, ending_total_assets) * 100.
+
+    All inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling. Result is a percentage.
+    """
     average_assets = _average(beginning_total_assets, ending_total_assets, metric="total_assets")
     return _percentage(
         _number("net_income", net_income),
@@ -190,7 +249,11 @@ def calculate_roa(
 
 @tool
 def calculate_roe(net_income: float, beginning_equity: float, ending_equity: float) -> float:
-    """Calculate net income as a percentage of average shareholders' equity."""
+    """Calculate net_income / average(beginning_equity, ending_equity) * 100.
+
+    All inputs must use the same currency and base unit. Normalize VND denominations
+    to VND or USD denominations to USD before calling. Result is a percentage.
+    """
     average_equity = _average(beginning_equity, ending_equity, metric="equity")
     return _percentage(
         _number("net_income", net_income),

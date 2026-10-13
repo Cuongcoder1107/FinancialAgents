@@ -20,6 +20,12 @@ def _operand(
     return {
         "name": name,
         "description": description,
+        "expected_unit": (
+            "Monetary amount. Preserve the value in the source table's table_unit "
+            "during extraction; normalize scale to the calculator's base currency "
+            "unit (VND or USD) only immediately before calculation. All inputs to "
+            "the same calculator must use the same currency."
+        ),
         "search_terms": search_terms,
         "required": required,
     }
@@ -215,13 +221,37 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
             _operand("net_income", "lợi nhuận sau thuế", ["lợi nhuận sau thuế", "lãi sau thuế"]),
             _operand(
                 "beginning_equity",
-                "vốn chủ sở hữu đầu kỳ",
-                ["vốn chủ sở hữu đầu năm", "vốn chủ sở hữu đầu kỳ"],
+                (
+                    "Tổng vốn chủ sở hữu tại đầu kỳ (đầu năm), là tổng nguồn vốn "
+                    "thuộc chủ sở hữu trên bảng cân đối kế toán. Ưu tiên dòng tổng "
+                    "'Vốn chủ sở hữu' (thường mã 410) hoặc nhãn tương đương; không "
+                    "dùng 'Vốn góp của chủ sở hữu' (thường mã 411), vốn cổ phần, "
+                    "hay một cấu phần riêng lẻ của vốn chủ sở hữu."
+                ),
+                [
+                    "tổng vốn chủ sở hữu đầu năm",
+                    "tổng vốn chủ sở hữu đầu kỳ",
+                    "vốn chủ sở hữu đầu năm",
+                    "vốn chủ sở hữu đầu kỳ",
+                    "mã 410 đầu năm",
+                ],
             ),
             _operand(
                 "ending_equity",
-                "vốn chủ sở hữu cuối kỳ",
-                ["vốn chủ sở hữu cuối năm", "vốn chủ sở hữu cuối kỳ"],
+                (
+                    "Tổng vốn chủ sở hữu tại cuối kỳ (cuối năm), là tổng nguồn vốn "
+                    "thuộc chủ sở hữu trên bảng cân đối kế toán. Ưu tiên dòng tổng "
+                    "'Vốn chủ sở hữu' (thường mã 410) hoặc nhãn tương đương; không "
+                    "dùng 'Vốn góp của chủ sở hữu' (thường mã 411), vốn cổ phần, "
+                    "hay một cấu phần riêng lẻ của vốn chủ sở hữu."
+                ),
+                [
+                    "tổng vốn chủ sở hữu cuối năm",
+                    "tổng vốn chủ sở hữu cuối kỳ",
+                    "vốn chủ sở hữu cuối năm",
+                    "vốn chủ sở hữu cuối kỳ",
+                    "mã 410 cuối năm",
+                ],
             ),
         ],
     },

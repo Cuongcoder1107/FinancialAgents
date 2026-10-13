@@ -143,7 +143,9 @@ Body:
 }
 ```
 
-API này chỉ xóa dữ liệu, không drop bảng.
+API này yêu cầu `confirm: true`, xóa các bản ghi runtime trong 11 bảng ứng dụng
+MySQL và trả số bản ghi đã xóa theo từng bảng. API không drop bảng, không xóa
+database/schema và không tác động tới dữ liệu Neo4j.
 
 ## Checkpoint LangGraph
 

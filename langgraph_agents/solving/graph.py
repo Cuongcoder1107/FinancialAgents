@@ -13,12 +13,13 @@ from langgraph_agents.solving.state import SolvingInput, SolvingOutput, SolvingS
 
 
 def build_solving_graph(*, llm: BaseChatModel | None = None):
-    """Compile the graph which extracts each operand in order and then calculates."""
+    """Compile the graph which extracts operands, normalizes inputs, then calculates."""
 
     deps = nodes.make_deps(llm)
     builder = StateGraph(SolvingState, input_schema=SolvingInput, output_schema=SolvingOutput)
     builder.add_node("validate_input", nodes.validate_and_initialize)
     builder.add_node("extract_operand", partial(nodes.extract_operand, deps=deps))
+    builder.add_node("normalize_inputs", partial(nodes.normalize_inputs, deps=deps))
     builder.add_node("calculate", nodes.calculate)
     builder.add_node("finalize", nodes.finalize)
 
@@ -27,7 +28,12 @@ def build_solving_graph(*, llm: BaseChatModel | None = None):
         "validate_input", nodes.route_after_validation, ["extract_operand", "finalize"]
     )
     builder.add_conditional_edges(
-        "extract_operand", nodes.route_after_operand, ["extract_operand", "calculate", "finalize"]
+        "extract_operand",
+        nodes.route_after_operand,
+        ["extract_operand", "normalize_inputs", "finalize"],
+    )
+    builder.add_conditional_edges(
+        "normalize_inputs", nodes.route_after_normalization, ["calculate", "finalize"]
     )
     builder.add_edge("calculate", "finalize")
     builder.add_edge("finalize", END)
