@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import sys
+import json
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from langchain_core.runnables import RunnableLambda
 
@@ -17,6 +20,7 @@ from langgraph_agents.integration.expansion_retrieval import (  # noqa: E402
 )
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph, retrieve_entity  # noqa: E402
+from langgraph_agents.solving import run_log  # noqa: E402
 
 QUERY_VECTOR = [1.0, 0.0]
 
@@ -97,6 +101,40 @@ def request(entity=ENTITY, plan=CALC_PLAN, index=0):
 
 
 class RetrievalGraphTests(unittest.TestCase):
+    def setUp(self):
+        self._log_temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._log_temp_dir.cleanup)
+        self._log_path_patch = patch.object(
+            run_log, "LOG_FILE", Path(self._log_temp_dir.name) / "log.json"
+        )
+        self._log_path_patch.start()
+        self.addCleanup(self._log_path_patch.stop)
+
+    def test_direct_graph_invoke_logs_task_inputs_outputs(self):
+        graph = build_retrieval_graph(
+            embed=fake_embed(),
+            fetch_chunks=fake_fetch({"table": TABLE_ROWS}),
+        )
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            with patch.object(run_log, "LOG_FILE", log_path):
+                result = graph.invoke(request())
+            log_data = json.loads(log_path.read_text(encoding="utf-8"))
+            log_text = log_path.read_text(encoding="utf-8")
+
+        self.assertEqual(result["result"]["status"], "retrieved")
+        events = log_data["events"]
+        self.assertIn("retrieval", {event["agent"] for event in events})
+        logged_steps = {(event["step"], event["phase"]) for event in events}
+        self.assertIn(("build_tasks", "input"), logged_steps)
+        self.assertIn(("build_tasks", "output"), logged_steps)
+        self.assertIn(("retrieve_task", "input"), logged_steps)
+        self.assertIn(("retrieve_task", "output"), logged_steps)
+        self.assertIn(("collect", "output"), logged_steps)
+        self.assertNotIn('"embedding"', log_text)
+        self.assertNotIn('"embeddings"', log_text)
+        self.assertTrue(all(event["phase"] in {"input", "output"} for event in events))
+
     def test_calculate_builds_one_group_per_operand(self):
         fetch_calls = []
         result = retrieve_entity(
@@ -236,6 +274,15 @@ def expansion_result():
 
 
 class ExpansionRetrievalGraphTests(unittest.TestCase):
+    def setUp(self):
+        self._log_temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._log_temp_dir.cleanup)
+        self._log_path_patch = patch.object(
+            run_log, "LOG_FILE", Path(self._log_temp_dir.name) / "log.json"
+        )
+        self._log_path_patch.start()
+        self.addCleanup(self._log_path_patch.stop)
+
     def _graph(self, expansion, rows=None, fetch=None):
         retrieval = build_retrieval_graph(
             embed=fake_embed(),
@@ -288,6 +335,22 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         )
         graph.invoke({"question": "q", "missing_fields": ["report_year"]})
         self.assertEqual(expansion.inputs[0]["missing_fields"], ["report_year"])
+
+    def test_expansion_retrieval_pipeline_keeps_nested_retrieval_events(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            with patch.object(run_log, "LOG_FILE", log_path):
+                result = self._graph(expansion_result()).invoke({"question": "q"})
+            log_data = json.loads(log_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(len(result["result"]["retrievals"]), 2)
+        agents = {event["agent"] for event in log_data["events"]}
+        self.assertIn("expansion_retrieval", agents)
+        self.assertIn("retrieval", agents)
+        logged_steps = {(event["agent"], event["step"], event["phase"]) for event in log_data["events"]}
+        self.assertIn(("expansion_retrieval", "expand", "input"), logged_steps)
+        self.assertIn(("expansion_retrieval", "retrieve_entity", "output"), logged_steps)
+        self.assertIn(("retrieval", "retrieve_task", "output"), logged_steps)
 
 
 if __name__ == "__main__":

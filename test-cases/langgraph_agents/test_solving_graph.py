@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 from langchain_core.messages import AIMessage
 
@@ -14,6 +16,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_DIR))
 
 from langgraph_agents.solving.graph import build_solving_graph, solve_entity  # noqa: E402
+from langgraph_agents.solving import run_log  # noqa: E402
 from langgraph_agents.solving.validators import SolvingError  # noqa: E402
 from langgraph_agents.expansion.formula_registry import get_formula_plan  # noqa: E402
 
@@ -145,6 +148,15 @@ def roe_inputs(*, missing=()):
 
 
 class SolvingGraphTests(unittest.TestCase):
+    def setUp(self):
+        self._log_temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._log_temp_dir.cleanup)
+        self._log_path_patch = patch.object(
+            run_log, "LOG_FILE", Path(self._log_temp_dir.name) / "log.json"
+        )
+        self._log_path_patch.start()
+        self.addCleanup(self._log_path_patch.stop)
+
     def test_extracts_operands_sequentially_then_calculates(self):
         payload, values = roe_inputs()
         llm = FakeLLM(values)
@@ -349,15 +361,55 @@ class SolvingGraphTests(unittest.TestCase):
 
     def test_logs_input_and_output_for_each_solving_step(self):
         payload, values = roe_inputs()
-        with self.assertLogs("langgraph_agents.solving.nodes", level="INFO") as captured:
-            solve_entity(**payload, llm=FakeLLM(values))
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            with patch.object(run_log, "LOG_FILE", log_path):
+                with self.assertNoLogs("langgraph_agents.solving.nodes", level="INFO"):
+                    solve_entity(**payload, llm=FakeLLM(values))
+                    first_run_id = json.loads(log_path.read_text(encoding="utf-8"))["run_id"]
+                    solve_entity(**payload, llm=FakeLLM(values))
 
-        logs = "\n".join(captured.output)
-        self.assertIn("step=validate_input phase=input", logs)
-        self.assertIn("step=extract_operand:net_income phase=llm_input", logs)
-        self.assertIn("step=normalize_inputs phase=llm_input", logs)
-        self.assertIn("step=calculate phase=output", logs)
-        self.assertIn("step=finalize phase=output", logs)
+            log_text = log_path.read_text(encoding="utf-8")
+            log_data = json.loads(log_text)
+
+        self.assertEqual(log_data["format_version"], 2)
+        self.assertEqual(log_data["status"], "completed")
+        self.assertNotEqual(log_data["run_id"], first_run_id)
+        logged_steps = {(event["step"], event["phase"]) for event in log_data["events"]}
+        self.assertIn(("validate_input", "input"), logged_steps)
+        self.assertIn(("extract_operand:net_income", "input"), logged_steps)
+        self.assertIn(("extract_operand:net_income", "output"), logged_steps)
+        self.assertIn(("normalize_inputs", "input"), logged_steps)
+        self.assertIn(("calculate", "output"), logged_steps)
+        self.assertIn(("finalize", "output"), logged_steps)
+        self.assertTrue(all(event["phase"] in {"input", "output"} for event in log_data["events"]))
+        self.assertTrue(log_text.startswith("{\n  "))
+
+    def test_direct_graph_invoke_writes_solving_log(self):
+        payload, values = roe_inputs()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            with patch.object(run_log, "LOG_FILE", log_path):
+                result = build_solving_graph(llm=FakeLLM(values)).invoke(payload)
+
+            log_data = json.loads(log_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(result["result"]["status"], "calculated")
+        self.assertEqual(log_data["status"], "completed")
+        self.assertIn(
+            ("calculate", "output"),
+            {(event["step"], event["phase"]) for event in log_data["events"]},
+        )
+
+    def test_empty_solving_session_does_not_overwrite_latest_log(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            log_path.write_text('{"run_id":"previous"}\n', encoding="utf-8")
+            with patch.object(run_log, "LOG_FILE", log_path):
+                with run_log.solving_log_session():
+                    pass
+
+            self.assertEqual(log_path.read_text(encoding="utf-8"), '{"run_id":"previous"}\n')
 
 
 if __name__ == "__main__":

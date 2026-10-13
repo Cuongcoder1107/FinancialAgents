@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from langchain_core.messages import AIMessage
 from langchain_core.runnables import RunnableLambda
@@ -16,6 +18,7 @@ sys.path.insert(0, str(PROJECT_DIR))
 from langgraph_agents.expansion.graph import build_expansion_graph, expand_query  # noqa: E402
 from langgraph_agents.expansion.tools import get_formula_plan_for_metric  # noqa: E402
 from langgraph_agents.expansion.validators import QueryExpansionError  # noqa: E402
+from langgraph_agents.solving import run_log  # noqa: E402
 
 
 class FakeLLM:
@@ -77,6 +80,43 @@ tools = {
 
 
 class ExpansionGraphTests(unittest.TestCase):
+    def setUp(self):
+        self._log_temp_dir = tempfile.TemporaryDirectory()
+        self.addCleanup(self._log_temp_dir.cleanup)
+        self._log_path_patch = patch.object(
+            run_log, "LOG_FILE", Path(self._log_temp_dir.name) / "log.json"
+        )
+        self._log_path_patch.start()
+        self.addCleanup(self._log_path_patch.stop)
+
+    def test_direct_graph_invoke_logs_each_expansion_step(self):
+        llm = FakeLLM(
+            {"entities": [scope("VNM")], "direct_response": None},
+            plans={"VNM": ROE_PLAN},
+        )
+        graph = build_expansion_graph(llm=llm, **tools)
+        payload = {
+            "question": "ROE VNM 2023",
+            "review_findings": [],
+            "missing_fields": [],
+        }
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            log_path = Path(temp_dir) / "log.json"
+            with patch.object(run_log, "LOG_FILE", log_path):
+                result = graph.invoke(payload)
+            log_data = json.loads(log_path.read_text(encoding="utf-8"))
+
+        self.assertEqual(result["result"]["intent"], "calculate")
+        events = log_data["events"]
+        self.assertIn("expansion", {event["agent"] for event in events})
+        logged_steps = {(event["step"], event["phase"]) for event in events}
+        self.assertIn(("extract_entities", "input"), logged_steps)
+        self.assertIn(("extract_entities", "output"), logged_steps)
+        self.assertIn(("resolve_companies", "input"), logged_steps)
+        self.assertIn(("plan_entity", "output"), logged_steps)
+        self.assertIn(("finalize", "output"), logged_steps)
+
     def test_other_intent_returns_direct_response(self):
         llm = FakeLLM({"entities": [], "direct_response": "Xin chào"})
         result = expand_query("Xin chào", llm=llm, **tools)

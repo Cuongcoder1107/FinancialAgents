@@ -9,6 +9,7 @@ from langchain_core.language_models.chat_models import BaseChatModel
 from langgraph.graph import END, START, StateGraph
 
 from langgraph_agents.solving import nodes
+from langgraph_agents.solving.run_log import LoggedGraph, solving_log_session
 from langgraph_agents.solving.state import SolvingInput, SolvingOutput, SolvingState
 
 
@@ -37,7 +38,7 @@ def build_solving_graph(*, llm: BaseChatModel | None = None):
     )
     builder.add_edge("calculate", "finalize")
     builder.add_edge("finalize", END)
-    return builder.compile(name="solving_agent")
+    return LoggedGraph(builder.compile(name="solving_agent"), agent="solving")
 
 
 def solve_entity(
@@ -52,12 +53,13 @@ def solve_entity(
     """Run Solving for one Expansion entity and its Retrieval result."""
 
     graph = build_solving_graph(**graph_kwargs)
-    return graph.invoke(
-        {
-            "question": question,
-            "entity_index": entity_index,
-            "entity": entity,
-            "entity_plan": entity_plan,
-            "retrieval_result": retrieval_result,
-        }
-    )["result"]
+    with solving_log_session():
+        return graph.invoke(
+            {
+                "question": question,
+                "entity_index": entity_index,
+                "entity": entity,
+                "entity_plan": entity_plan,
+                "retrieval_result": retrieval_result,
+            }
+        )["result"]

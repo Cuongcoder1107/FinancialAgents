@@ -33,6 +33,7 @@ from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
 from langgraph_agents.solving.graph import build_solving_graph  # noqa: E402
+from langgraph_agents.solving.run_log import solving_log_session  # noqa: E402
 from langgraph_agents.solving.validators import SolvingError  # noqa: E402
 from storage.database import connect_database, initialize_database  # noqa: E402
 from storage.repositories import ArtifactRepository, StorageRepositoryError, new_id  # noqa: E402
@@ -349,7 +350,8 @@ def run_solving(request: SolvingRequest) -> ExpansionResponse:
         "retrieval_result": request.retrieval_result,
     }
     try:
-        result, trace = _run_graph(_solving_graph(), payload, request.include_trace)
+        with solving_log_session():
+            result, trace = _run_graph(_solving_graph(), payload, request.include_trace)
     except (ChatModelConfigError, SolvingError) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
@@ -373,11 +375,12 @@ def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionRespon
     """Run Expansion, Retrieval, and Solving to produce financial calculation answers."""
 
     try:
-        result, trace = _run_graph(
-            _expansion_retrieval_solving_graph(),
-            {"question": request.question.strip()},
-            request.include_trace,
-        )
+        with solving_log_session():
+            result, trace = _run_graph(
+                _expansion_retrieval_solving_graph(),
+                {"question": request.question.strip()},
+                request.include_trace,
+            )
     except (ChatModelConfigError, QueryExpansionError, RetrievalError, SolvingError) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)

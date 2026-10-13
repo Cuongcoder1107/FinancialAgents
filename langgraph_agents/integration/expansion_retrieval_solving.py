@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import logging
 from operator import add
 from typing import Annotated, Any, TypedDict
 
@@ -23,9 +22,8 @@ from langgraph_agents.integration.expansion_retrieval import (
 from langgraph_agents.retrieval.graph import build_retrieval_graph
 from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.graph import build_solving_graph
+from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
 from langgraph_agents.solving.validators import SolvingError
-
-LOGGER = logging.getLogger(__name__)
 
 
 class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
@@ -35,35 +33,56 @@ class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
 def route_after_retrieval(state: ExpansionRetrievalSolvingState) -> str:
     retrieval = (state.get("retrievals") or [])[-1]
     if retrieval.get("intent") == "calculate" and retrieval.get("status") != "failed":
-        return "solve_entity"
-    return route_after_retrieve(state)
+        route = "solve_entity"
+    else:
+        route = route_after_retrieve(state)
+    record_agent_event(
+        "expansion_retrieval_solving",
+        "route_after_retrieval",
+        "input",
+        {"intent": retrieval.get("intent"), "status": retrieval.get("status")},
+    )
+    record_agent_event(
+        "expansion_retrieval_solving", "route_after_retrieval", "output", {"next_node": route}
+    )
+    return route
 
 
 def solve_entity(state: ExpansionRetrievalSolvingState, *, solving_graph: Any) -> dict[str, Any]:
     item = state["queue"][state["cursor"] - 1]
     retrieval_result = (state.get("retrievals") or [])[-1]
+    payload = {
+        "question": state["question"],
+        "entity_index": item["entity_index"],
+        "entity": item["entity"],
+        "entity_plan": item["entity_plan"],
+        "retrieval_result": retrieval_result,
+    }
+    record_agent_event("expansion_retrieval_solving", "solve_entity", "input", payload)
     try:
         result = solving_graph.invoke(
-            {
-                "question": state["question"],
-                "entity_index": item["entity_index"],
-                "entity": item["entity"],
-                "entity_plan": item["entity_plan"],
-                "retrieval_result": retrieval_result,
-            }
+            payload
         )["result"]
     except SolvingError as error:
-        LOGGER.error("[expansion_retrieval_solving] entity %s failed: %s", item["entity_index"], error)
+        record_agent_event(
+            "solving",
+            "solve_entity",
+            "error",
+            {"entity_index": item["entity_index"], "error": str(error)},
+        )
         result = {
             "entity_index": item["entity_index"],
             "status": "failed",
             "answer": None,
             "error": str(error),
         }
-    return {"solvings": [result]}
+    output = {"solvings": [result]}
+    record_agent_event("expansion_retrieval_solving", "solve_entity", "output", output)
+    return output
 
 
 def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
+    record_agent_event("expansion_retrieval_solving", "finalize", "input", dict(state))
     base_result = finalize_expansion_retrieval(state)["result"]
     solvings = sorted(state.get("solvings") or [], key=lambda item: item["entity_index"])
     answers = [
@@ -78,7 +97,9 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
             "answer": "\n".join(answers) if answers else base_result["direct_response"],
         }
     )
-    return {"result": base_result}
+    result = {"result": base_result}
+    record_agent_event("expansion_retrieval_solving", "finalize", "output", result)
+    return result
 
 
 def build_expansion_retrieval_solving_graph(
@@ -115,5 +136,7 @@ def build_expansion_retrieval_solving_graph(
     )
     builder.add_conditional_edges("solve_entity", route_after_retrieve, ["retrieve_entity", "finalize"])
     builder.add_edge("finalize", END)
-    return builder.compile(name="expansion_retrieval_solving")
-
+    return LoggedGraph(
+        builder.compile(name="expansion_retrieval_solving"),
+        agent="expansion_retrieval_solving",
+    )

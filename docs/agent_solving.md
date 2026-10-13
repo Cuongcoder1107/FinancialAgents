@@ -101,13 +101,24 @@ Expansion, cùng retrieval result của chính entity đó. Graph chạy các b�
 Graph state chỉ giữ dữ liệu tạm trong invocation; không cần MySQL hay checkpointer
 cho luồng này.
 
-### Logging Solving
+### Structured agent logs
 
-Solving ghi log chi tiết ở mức `INFO` cho input/output của validation, từng lần
-trích operand, bước chuẩn hóa, lời gọi calculator, routing và finalize. Log LLM
-gồm prompt, payload, raw response, parsed response và lỗi validation nếu có. Vì
-payload evidence có thể chứa nội dung báo cáo, chỉ bật/chuyển tiếp các log này tới
-nơi phù hợp với chính sách dữ liệu của môi trường chạy.
+Các graph Expansion, Retrieval, Solving và hai pipeline tích hợp ghi log có cấu
+trúc vào `Test/log.json`, thay vì ghi chi tiết từng bước ra terminal. Mỗi lần chạy
+graph độc lập sẽ ghi đè file; khi graph agent được gọi bên trong một pipeline, các
+event được gom vào cùng một lần chạy pipeline. JSON phiên bản 2 gồm `run_id`,
+entrypoint, thời điểm, trạng thái và danh sách event có `agent`, timestamp,
+`step`, `phase`, `details`.
+Mỗi event chỉ ghi `input` hoặc `output` của các bước xử lý chính; log không ghi
+prompt/raw response nội bộ của LLM, các lần gọi tool riêng lẻ, hay embedding
+vectors. Expansion ghi các bước extract, resolve, plan và finalize. Retrieval ghi
+build task, retrieve task, collect và broaden. Solving ghi validation, trích
+operand, chuẩn hóa, calculator và finalize. File được ghi atomically; pipeline
+không chạy bước nào thì không ghi đè log gần nhất. Khi invocation thất bại, loại
+lỗi và thông báo được lưu ở trường gốc `error`.
+
+Log có thể chứa câu hỏi và nội dung/evidence từ báo cáo tài chính; cần bảo vệ file
+theo chính sách dữ liệu của môi trường chạy.
 
 Graph được expose qua `build_solving_graph()` và `solve_entity()` trong
 `langgraph_agents/solving/graph.py`. API độc lập nhận một entity tại

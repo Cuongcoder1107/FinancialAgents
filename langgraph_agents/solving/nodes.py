@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import logging
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -19,6 +18,7 @@ from langgraph_agents.solving.skills.input_normalization import (
     INPUT_NORMALIZATION_SYSTEM_PROMPT,
 )
 from langgraph_agents.solving.skills.operand_extraction import OPERAND_EXTRACTION_SYSTEM_PROMPT
+from langgraph_agents.solving.run_log import record_solving_event
 from langgraph_agents.solving.state import SolvingState
 from langgraph_agents.solving.validators import (
     SolvingError,
@@ -28,21 +28,13 @@ from langgraph_agents.solving.validators import (
     unsupported_financial_units,
 )
 
-LOGGER = logging.getLogger(__name__)
-
-
 @dataclass(frozen=True)
 class SolvingDeps:
     llm: BaseChatModel
 
 
 def _log_step(step: str, phase: str, details: Any) -> None:
-    LOGGER.info(
-        "[solving] step=%s phase=%s details=%s",
-        step,
-        phase,
-        json.dumps(details, ensure_ascii=False, default=str, sort_keys=True),
-    )
+    record_solving_event(step, phase, details)
 
 
 def _invoke_json(
@@ -62,7 +54,6 @@ def _invoke_json(
         )
     except Exception as error:
         _log_step(step, "llm_error", {"error": str(error)})
-        LOGGER.error("[solving] LLM call failed: %s", error)
         raise SolvingError(f"LLM call failed: {error}") from error
     content = message.content if isinstance(message.content, str) else json.dumps(message.content)
     _log_step(step, "llm_raw_output", content)
@@ -356,7 +347,6 @@ def calculate(state: SolvingState) -> dict[str, Any]:
         value = calculator.invoke(parsed_inputs)
     except Exception as error:
         _log_step("calculate", "error", {"tool": calculator.name, "error": str(error)})
-        LOGGER.error("[solving] Calculator %s failed: %s", calculator.name, error)
         raise SolvingError(f"Calculator {calculator.name!r} failed: {error}") from error
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         error = f"Calculator {calculator.name!r} returned a non-numeric result."

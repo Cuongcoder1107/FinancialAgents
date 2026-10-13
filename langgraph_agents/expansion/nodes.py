@@ -24,6 +24,7 @@ from langgraph_agents.expansion.skills.entity_extraction import ENTITY_EXTRACTIO
 from langgraph_agents.expansion.skills.entity_planning import ENTITY_PLANNING_SYSTEM_PROMPT
 from langgraph_agents.expansion.state import ExpansionState, PlanEntityInput
 from langgraph_agents.expansion.validators import QueryExpansionError
+from langgraph_agents.solving.run_log import record_agent_event
 
 LOGGER = logging.getLogger(__name__)
 
@@ -40,20 +41,30 @@ class ExpansionDeps:
     max_retries: int = 2
 
 
-def invoke_json(llm: BaseChatModel, system_prompt: str, user_content: str) -> Any:
+def invoke_json(
+    llm: BaseChatModel, system_prompt: str, user_content: str, *, step: str
+) -> Any:
     """Call the chat model and parse its JSON reply."""
 
+    record_agent_event(
+        "expansion", step, "llm_input", {"system_prompt": system_prompt, "user_content": user_content}
+    )
     try:
         message = llm.invoke([SystemMessage(content=system_prompt), HumanMessage(content=user_content)])
     except Exception as error:
+        record_agent_event("expansion", step, "llm_error", {"error": str(error)})
         raise QueryExpansionError(f"LLM call failed: {error}") from error
 
     content = message.content if isinstance(message.content, str) else json.dumps(message.content)
+    record_agent_event("expansion", step, "llm_raw_output", content)
     content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
     try:
-        return json.loads(content)
+        parsed = json.loads(content)
     except json.JSONDecodeError as error:
+        record_agent_event("expansion", step, "json_error", {"error": str(error), "content": content})
         raise QueryExpansionError(f"LLM returned invalid JSON: {error}") from error
+    record_agent_event("expansion", step, "llm_parsed_output", parsed)
+    return parsed
 
 
 def _feedback(state: ExpansionState) -> dict[str, Any] | None:
@@ -64,15 +75,23 @@ def _feedback(state: ExpansionState) -> dict[str, Any] | None:
     return {"review_findings": findings, "missing_fields": missing}
 
 
-def _run_tool(tool: Runnable, payload: Any) -> Any:
+def _run_tool(tool: Runnable, payload: Any, *, step: str) -> Any:
+    tool_name = getattr(tool, "name", type(tool).__name__)
+    record_agent_event("expansion", step, "tool_input", {"tool": tool_name, "payload": payload})
     try:
-        return tool.invoke(payload)
+        result = tool.invoke(payload)
     except Exception as error:
+        record_agent_event(
+            "expansion", step, "tool_error", {"tool": tool_name, "error": str(error)}
+        )
         LOGGER.error("[expansion] Tool %s failed: %s", getattr(tool, "name", tool), error)
         raise QueryExpansionError(str(error)) from error
+    record_agent_event("expansion", step, "tool_output", {"tool": tool_name, "result": result})
+    return result
 
 
 def extract_entities(state: ExpansionState, deps: ExpansionDeps) -> dict[str, Any]:
+    record_agent_event("expansion", "extract_entities", "input", dict(state))
     question = state["question"]
     attempts = state.get("attempts", 0)
     payload: Any = question
@@ -84,29 +103,40 @@ def extract_entities(state: ExpansionState, deps: ExpansionDeps) -> dict[str, An
         )
 
     try:
-        raw = invoke_json(deps.llm, ENTITY_EXTRACTION_SYSTEM_PROMPT, payload)
+        raw = invoke_json(deps.llm, ENTITY_EXTRACTION_SYSTEM_PROMPT, payload, step="extract_entities")
         scoped = rules.validate_extraction_result(raw, question=question)
     except QueryExpansionError as error:
+        record_agent_event("expansion", "extract_entities", "error", {"error": str(error)})
         if attempts >= deps.max_retries:
             raise
         LOGGER.warning("[expansion] Extraction attempt %d failed: %s", attempts + 1, error)
-        return {"attempts": attempts + 1, "error": str(error)}
+        result = {"attempts": attempts + 1, "error": str(error)}
+        record_agent_event("expansion", "extract_entities", "output", result)
+        return result
 
-    return {
+    result = {
         "attempts": attempts + 1,
         "error": None,
         "intent": scoped["intent"],
         "entities": scoped["entities"],
         "direct_response": scoped["direct_response"],
     }
+    record_agent_event("expansion", "extract_entities", "output", result)
+    return result
 
 
 def route_after_extraction(state: ExpansionState) -> str:
     if state.get("error"):
-        return "extract_entities"
-    if state.get("intent") == "other":
-        return "finalize"
-    return "resolve_companies"
+        route = "extract_entities"
+    elif state.get("intent") == "other":
+        route = "finalize"
+    else:
+        route = "resolve_companies"
+    record_agent_event(
+        "expansion", "route_after_extraction", "input", {"error": state.get("error"), "intent": state.get("intent")}
+    )
+    record_agent_event("expansion", "route_after_extraction", "output", {"next_node": route})
+    return route
 
 
 def _select_company(
@@ -117,7 +147,9 @@ def _select_company(
         ensure_ascii=False,
         indent=2,
     )
-    result = invoke_json(deps.llm, COMPANY_RESOLUTION_SYSTEM_PROMPT, user_prompt)
+    result = invoke_json(
+        deps.llm, COMPANY_RESOLUTION_SYSTEM_PROMPT, user_prompt, step="resolve_company"
+    )
     if not isinstance(result, dict) or set(result) != {"company_code", "company_name"}:
         raise QueryExpansionError("Company resolution response has an invalid schema.")
     for field in ("company_code", "company_name"):
@@ -130,12 +162,15 @@ def _select_company(
 
 
 def resolve_companies(state: ExpansionState, deps: ExpansionDeps) -> dict[str, Any]:
+    record_agent_event("expansion", "resolve_companies", "input", dict(state))
     question = state["question"]
     entities = [dict(entity) for entity in state["entities"]]
     rules.reject_inferred_entity_codes(question, entities)
 
     def by_symbol(code: str) -> Any:
-        return _run_tool(deps.lookup_by_symbol, {"stock_symbol": code})
+        return _run_tool(
+            deps.lookup_by_symbol, {"stock_symbol": code}, step="lookup_company_by_symbol"
+        )
 
     for entity in entities:
         rules.enrich_entity_from_code(entity, by_symbol)
@@ -144,7 +179,9 @@ def resolve_companies(state: ExpansionState, deps: ExpansionDeps) -> dict[str, A
         name = entity["company_name"]
         if entity.get("_company_code_explicit") or not name:
             continue
-        candidates = _run_tool(deps.search_candidates, {"company_name": name})
+        candidates = _run_tool(
+            deps.search_candidates, {"company_name": name}, step="search_company_candidates"
+        )
         if not candidates:
             continue
         resolved = _select_company(deps, question, name, candidates)
@@ -155,15 +192,24 @@ def resolve_companies(state: ExpansionState, deps: ExpansionDeps) -> dict[str, A
 
     for entity in entities:
         entity.pop("_company_code_explicit", None)
-    return {"entities": rules.dedupe_scope_entities(entities)}
+    result = {"entities": rules.dedupe_scope_entities(entities)}
+    record_agent_event("expansion", "resolve_companies", "output", result)
+    return result
 
 
 def fan_out_plans(state: ExpansionState) -> list[Send] | str:
+    record_agent_event(
+        "expansion",
+        "fan_out_plans",
+        "input",
+        {"entity_count": len(state.get("entities") or []), "intent": state.get("intent")},
+    )
     entities = state.get("entities") or []
     if not entities:
+        record_agent_event("expansion", "fan_out_plans", "output", {"next_node": "finalize"})
         return "finalize"
     feedback = _feedback(state)
-    return [
+    sends = [
         Send(
             "plan_entity",
             PlanEntityInput(
@@ -172,15 +218,24 @@ def fan_out_plans(state: ExpansionState) -> list[Send] | str:
         )
         for index, entity in enumerate(entities)
     ]
+    record_agent_event(
+        "expansion",
+        "fan_out_plans",
+        "output",
+        {"next_node": "plan_entity", "entity_indexes": list(range(len(entities)))},
+    )
+    return sends
 
 
 def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]:
     entity_index = payload["entity_index"]
+    record_agent_event("expansion", "plan_entity", "input", dict(payload))
+    supported_metrics = _run_tool(deps.list_metrics, {}, step="list_supported_metrics")
     user_prompt = json.dumps(
         {
             "question": payload["question"],
             "entity": payload["entity"],
-            "supported_metrics": _run_tool(deps.list_metrics, {}),
+            "supported_metrics": supported_metrics,
             "review_feedback": payload.get("feedback"),
         },
         ensure_ascii=False,
@@ -191,17 +246,29 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     raw_plan: dict[str, Any] | None = None
     for _ in range(deps.max_retries + 1):
         try:
-            raw = invoke_json(deps.llm, ENTITY_PLANNING_SYSTEM_PROMPT, user_prompt)
+            raw = invoke_json(
+                deps.llm, ENTITY_PLANNING_SYSTEM_PROMPT, user_prompt, step="plan_entity"
+            )
             raw_plan = rules.validate_entity_plan_response(raw, entity_index=entity_index)
             break
         except QueryExpansionError as error:
             last_error = error
     if raw_plan is None:
+        record_agent_event(
+            "expansion",
+            "plan_entity",
+            "error",
+            {"entity_index": entity_index, "error": str(last_error)},
+        )
         raise last_error  # type: ignore[misc]
 
     formula_plan = None
     if raw_plan["intent"] == "calculate":
-        formula_plan = _run_tool(deps.get_formula_plan, {"metric_key": raw_plan["metric_key"] or ""})
+        formula_plan = _run_tool(
+            deps.get_formula_plan,
+            {"metric_key": raw_plan["metric_key"] or ""},
+            step="get_formula_plan",
+        )
         retrieval_plan = rules.retrieval_plan_from_formula(formula_plan)
         if raw_plan["search_focus"]:
             retrieval_plan["semantic_query"] = raw_plan["search_focus"]
@@ -218,7 +285,7 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     else:
         retrieval_plan = {"semantic_query": "", "keywords": [], "required_chunk_type": None}
 
-    return {
+    result = {
         "entity_plans": [
             {
                 "entity_index": entity_index,
@@ -230,9 +297,12 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
             }
         ]
     }
+    record_agent_event("expansion", "plan_entity", "output", result)
+    return result
 
 
 def finalize(state: ExpansionState) -> dict[str, Any]:
+    record_agent_event("expansion", "finalize", "input", dict(state))
     question = state["question"]
     if state.get("intent") == "other":
         result = {
@@ -241,7 +311,9 @@ def finalize(state: ExpansionState) -> dict[str, Any]:
             "direct_response": state["direct_response"],
             "entity_plans": [],
         }
-        return {"result": rules.validate_result(result, question=question)}
+        output = {"result": rules.validate_result(result, question=question)}
+        record_agent_event("expansion", "finalize", "output", output)
+        return output
 
     plans = sorted(state.get("entity_plans") or [], key=lambda plan: plan["entity_index"])
     entities = [
@@ -259,4 +331,6 @@ def finalize(state: ExpansionState) -> dict[str, Any]:
         }
     else:
         result = {"intent": intent, "entities": entities, "direct_response": None, "entity_plans": plans}
-    return {"result": rules.validate_result(result, question=question)}
+    output = {"result": rules.validate_result(result, question=question)}
+    record_agent_event("expansion", "finalize", "output", output)
+    return output

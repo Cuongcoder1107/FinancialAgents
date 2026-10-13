@@ -23,6 +23,7 @@ from langgraph_agents.expansion.tools import (
 )
 from langgraph_agents.expansion.validators import QueryExpansionError
 from langgraph_agents.shared.chat_model import build_chat_model
+from langgraph_agents.solving.run_log import LoggedGraph
 
 
 def build_expansion_graph(
@@ -64,7 +65,7 @@ def build_expansion_graph(
     builder.add_conditional_edges("resolve_companies", nodes.fan_out_plans, ["plan_entity", "finalize"])
     builder.add_edge("plan_entity", "finalize")
     builder.add_edge("finalize", END)
-    return builder.compile(name="expansion_agent")
+    return LoggedGraph(builder.compile(name="expansion_agent"), agent="expansion")
 
 
 def expand_query(

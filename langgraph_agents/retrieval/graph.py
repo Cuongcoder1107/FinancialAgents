@@ -23,6 +23,7 @@ from langgraph_agents.retrieval.state import (
     RetrievalState,
 )
 from langgraph_agents.retrieval.tools import embed_queries, fetch_entity_chunks
+from langgraph_agents.solving.run_log import LoggedGraph
 
 
 def _validate_settings(top_k: int, rrf_k: int, vector_weight: float, keyword_weight: float) -> None:
@@ -78,7 +79,7 @@ def build_retrieval_graph(
         "collect", partial(nodes.route_after_collect, deps=deps), ["broaden", END]
     )
     builder.add_conditional_edges("broaden", nodes.fan_out_tasks, ["retrieve_task", "collect"])
-    return builder.compile(name="retrieval_agent")
+    return LoggedGraph(builder.compile(name="retrieval_agent"), agent="retrieval")
 
 
 def retrieve_entity(request: dict[str, Any], **graph_kwargs: Any) -> dict[str, Any]:

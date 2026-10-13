@@ -20,6 +20,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph_agents.expansion.graph import build_expansion_graph
 from langgraph_agents.retrieval.errors import RetrievalError
 from langgraph_agents.retrieval.graph import build_retrieval_graph
+from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
 
 LOGGER = logging.getLogger(__name__)
 
@@ -53,27 +54,49 @@ def build_work_queue(expansion: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def expand(state: ExpansionRetrievalState, *, expansion_graph: Any) -> dict[str, Any]:
-    output = expansion_graph.invoke(
-        {
-            "question": state["question"],
-            "review_findings": state.get("review_findings") or [],
-            "missing_fields": state.get("missing_fields") or [],
-        }
-    )
+    payload = {
+        "question": state["question"],
+        "review_findings": state.get("review_findings") or [],
+        "missing_fields": state.get("missing_fields") or [],
+    }
+    record_agent_event("expansion_retrieval", "expand", "input", payload)
+    try:
+        output = expansion_graph.invoke(payload)
+    except Exception as error:
+        record_agent_event("expansion_retrieval", "expand", "error", {"error": str(error)})
+        raise
     expansion = output["result"]
-    return {"expansion": expansion, "queue": build_work_queue(expansion), "cursor": 0}
+    result = {"expansion": expansion, "queue": build_work_queue(expansion), "cursor": 0}
+    record_agent_event("expansion_retrieval", "expand", "output", result)
+    return result
 
 
 def route_after_expand(state: ExpansionRetrievalState) -> str:
-    return "retrieve_entity" if state.get("queue") else "finalize"
+    route = "retrieve_entity" if state.get("queue") else "finalize"
+    record_agent_event(
+        "expansion_retrieval",
+        "route_after_expand",
+        "input",
+        {"queue_length": len(state.get("queue") or [])},
+    )
+    record_agent_event("expansion_retrieval", "route_after_expand", "output", {"next_node": route})
+    return route
 
 
 def retrieve_entity(state: ExpansionRetrievalState, *, retrieval_graph: Any) -> dict[str, Any]:
     cursor = state["cursor"]
     item = state["queue"][cursor]
+    payload = {"question": state["question"], **item}
+    record_agent_event("expansion_retrieval", "retrieve_entity", "input", payload)
     try:
-        result = retrieval_graph.invoke({"question": state["question"], **item})["result"]
+        result = retrieval_graph.invoke(payload)["result"]
     except RetrievalError as error:
+        record_agent_event(
+            "expansion_retrieval",
+            "retrieve_entity",
+            "error",
+            {"entity_index": item["entity_index"], "error": str(error)},
+        )
         LOGGER.error("[expansion_retrieval] entity %s failed: %s", item["entity_index"], error)
         result = {
             "entity_index": item["entity_index"],
@@ -84,16 +107,27 @@ def retrieve_entity(state: ExpansionRetrievalState, *, retrieval_graph: Any) -> 
             "missing_operands": [],
             "error": str(error),
         }
-    return {"retrievals": [result], "cursor": cursor + 1}
+    output = {"retrievals": [result], "cursor": cursor + 1}
+    record_agent_event("expansion_retrieval", "retrieve_entity", "output", output)
+    return output
 
 
 def route_after_retrieve(state: ExpansionRetrievalState) -> str:
-    return "retrieve_entity" if state["cursor"] < len(state["queue"]) else "finalize"
+    route = "retrieve_entity" if state["cursor"] < len(state["queue"]) else "finalize"
+    record_agent_event(
+        "expansion_retrieval",
+        "route_after_retrieve",
+        "input",
+        {"cursor": state["cursor"], "queue_length": len(state["queue"])},
+    )
+    record_agent_event("expansion_retrieval", "route_after_retrieve", "output", {"next_node": route})
+    return route
 
 
 def finalize(state: ExpansionRetrievalState) -> dict[str, Any]:
+    record_agent_event("expansion_retrieval", "finalize", "input", dict(state))
     expansion = state["expansion"]
-    return {
+    result = {
         "result": {
             "question": state["question"],
             "intent": expansion["intent"],
@@ -102,6 +136,8 @@ def finalize(state: ExpansionRetrievalState) -> dict[str, Any]:
             "retrievals": sorted(state.get("retrievals") or [], key=lambda item: item["entity_index"]),
         }
     }
+    record_agent_event("expansion_retrieval", "finalize", "output", result)
+    return result
 
 
 def build_expansion_retrieval_graph(*, expansion_graph: Any = None, retrieval_graph: Any = None):
@@ -125,4 +161,4 @@ def build_expansion_retrieval_graph(*, expansion_graph: Any = None, retrieval_gr
         "retrieve_entity", route_after_retrieve, ["retrieve_entity", "finalize"]
     )
     builder.add_edge("finalize", END)
-    return builder.compile(name="expansion_retrieval")
+    return LoggedGraph(builder.compile(name="expansion_retrieval"), agent="expansion_retrieval")
