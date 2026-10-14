@@ -51,6 +51,20 @@ class FakeAnswerLLM:
         )
 
 
+class FakeReviewerGraph:
+    def invoke(self, payload):
+        return {
+            "result": {
+                "entity_index": payload["entity_index"],
+                "decision": "approved",
+                "findings": [],
+                "review_round": payload["review_round"],
+                "answer": payload["generated_answer"]["answer"],
+                "citations": payload["generated_answer"]["citations"],
+            }
+        }
+
+
 class FailIfCalledAnswerLLM:
     def invoke(self, _messages):
         raise AssertionError("LLM must not generate an answer without sufficient data")
@@ -208,6 +222,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             retrieval_graph=retrieval_graph,
             solving_graph=solving_graph,
             answer_llm=answer_llm,
+            reviewer_graph=FakeReviewerGraph(),
         )
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -258,6 +273,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             retrieval_graph=retrieval_graph,
             solving_graph=solving_graph,
             answer_llm=answer_llm,
+            reviewer_graph=FakeReviewerGraph(),
         ).invoke({"question": "Xin chào"})["result"]
 
         self.assertEqual(result["answer"], "Xin chào")

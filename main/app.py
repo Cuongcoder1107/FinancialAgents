@@ -33,6 +33,8 @@ from langgraph_agents.integration.answer_generation import (
     AnswerGenerationModelError,
 )
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
+from langgraph_agents.reviewer.nodes import ReviewerModelError  # noqa: E402
+from langgraph_agents.reviewer.validators import ReviewerError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
@@ -140,9 +142,18 @@ def _run_graph(graph: Any, payload: dict[str, Any], include_trace: bool) -> tupl
 
 
 def _raise_http(error: Exception) -> None:
-    if isinstance(error, (ChatModelConfigError, AnswerGenerationModelError)):
+    if isinstance(error, (ChatModelConfigError, AnswerGenerationModelError, ReviewerModelError)):
         raise HTTPException(status_code=503, detail=str(error)) from error
-    if isinstance(error, (QueryExpansionError, RetrievalError, SolvingError, AnswerGenerationError)):
+    if isinstance(
+        error,
+        (
+            QueryExpansionError,
+            RetrievalError,
+            SolvingError,
+            AnswerGenerationError,
+            ReviewerError,
+        ),
+    ):
         raise HTTPException(status_code=422, detail=str(error)) from error
     if isinstance(error, StorageRepositoryError):
         raise HTTPException(status_code=500, detail=str(error)) from error
@@ -374,6 +385,7 @@ def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
         QueryExpansionError,
         RetrievalError,
         AnswerGenerationError,
+        ReviewerError,
     ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
@@ -396,6 +408,7 @@ def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionRespon
         RetrievalError,
         SolvingError,
         AnswerGenerationError,
+        ReviewerError,
     ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)

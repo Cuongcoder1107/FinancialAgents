@@ -101,10 +101,28 @@ Expansion, cùng retrieval result của chính entity đó. Graph chạy các b�
 Graph state chỉ giữ dữ liệu tạm trong invocation; không cần MySQL hay checkpointer
 cho luồng này.
 
+### Reviewer agent
+
+Graph độc lập `build_reviewer_graph()` kiểm định câu trả lời đã tạo. Trước khi
+gọi LLM, Reviewer kiểm tra evidence citations thuộc retrieval result, phạm vi
+công ty/kỳ báo cáo của nguồn trích dẫn, status của Solving, độ bao phủ citation
+cho các operand và tính lại bằng calculator deterministic. Sai lệch số học hoặc
+sai phạm vi bị từ chối trực tiếp. Chỉ khi các kiểm tra cứng đạt, LLM mới đánh giá
+ngữ nghĩa và mức độ hỗ trợ của câu trả lời; LLM không được viết lại đáp án hay
+thay số đã tính.
+
+Hai pipeline `expansion-retrieval` và `expansion-retrieval-solving` chạy Reviewer
+sau `generate_answer`. Khi Reviewer yêu cầu bằng chứng bổ sung kèm search terms,
+pipeline truy xuất lại tối đa hai lần theo findings, rồi chạy lại Solving (nếu
+là câu hỏi tính toán), Generate Answer và Reviewer. Kết quả không được Reviewer
+`approved` không được đưa vào `answers`/`answer`; trạng thái và findings vẫn có
+trong `reviewer_results`. Có thể inject `reviewer_graph` vào builder để test hoặc
+thay thế graph.
+
 ### Structured agent logs
 
-Các graph Expansion, Retrieval, Solving và hai pipeline tích hợp ghi log có cấu
-trúc vào `Test/log.json`, thay vì ghi chi tiết từng bước ra terminal. Mỗi lần chạy
+Các graph Expansion, Retrieval, Solving, Reviewer và hai pipeline tích hợp ghi
+log có cấu trúc vào `Test/log.json`, thay vì ghi chi tiết từng bước ra terminal. Mỗi lần chạy
 graph độc lập sẽ ghi đè file; khi graph agent được gọi bên trong một pipeline, các
 event được gom vào cùng một lần chạy pipeline. JSON phiên bản 2 gồm `run_id`,
 entrypoint, thời điểm, trạng thái và danh sách event có `agent`, timestamp,
@@ -113,7 +131,8 @@ Mỗi event chỉ ghi `input` hoặc `output` của các bước xử lý chính
 prompt/raw response nội bộ của LLM, các lần gọi tool riêng lẻ, hay embedding
 vectors. Expansion ghi các bước extract, resolve, plan và finalize. Retrieval ghi
 build task, retrieve task, collect và broaden. Solving ghi validation, trích
-operand, chuẩn hóa, calculator và finalize. File được ghi atomically; pipeline
+operand, chuẩn hóa, calculator và finalize. Reviewer ghi kiểm tra deterministic,
+semantic review và kết quả cuối. File được ghi atomically; pipeline
 không chạy bước nào thì không ghi đè log gần nhất. Khi invocation thất bại, loại
 lỗi và thông báo được lưu ở trường gốc `error`.
 
@@ -137,7 +156,9 @@ trích operand, chuẩn hóa đơn vị, tính bằng calculator và trả giá 
 citations; không viết câu trả lời cho người dùng. Node `generate_answer` tổng hợp
 câu trả lời chỉ từ evidence và kết quả tính toán, kiểm tra mọi evidence ID được
 LLM trích dẫn thuộc tập dữ liệu đã cung cấp, đồng thời giữ citations của Solving.
-Kết quả gồm `retrievals`, `solvings`, `generated_answers`, `answers` và chuỗi
+Reviewer kiểm định câu trả lời và có thể yêu cầu tối đa hai lần truy xuất bổ sung.
+Kết quả gồm `retrievals`, `solvings`, `generated_answers`, `reviewer_results`,
+`answers` và chuỗi
 tổng hợp `answer`. Câu hỏi ngoài phạm vi financial QA vẫn dùng `direct_response`
 từ Expansion vì không có evidence để tổng hợp. API đầy đủ là
 `POST /pipelines/expansion-retrieval-solving` với body chỉ cần `question` và tùy
