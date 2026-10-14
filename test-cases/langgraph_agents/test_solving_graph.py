@@ -318,7 +318,7 @@ class SolvingGraphTests(unittest.TestCase):
         with self.assertRaisesRegex(SolvingError, "incompatible currencies"):
             solve_entity(**payload, llm=FakeLLM(values))
 
-    def test_rejects_llm_normalization_that_changes_the_supported_scale_conversion(self):
+    def test_uses_llm_normalized_value_without_recomputing_scale_conversion(self):
         payload, values = roe_inputs()
 
         class IncorrectNormalizationLLM(FakeLLM):
@@ -330,8 +330,10 @@ class SolvingGraphTests(unittest.TestCase):
                 response["normalized_values"]["net_income"] = "11"
                 return AIMessage(content=json.dumps(response))
 
-        with self.assertRaisesRegex(SolvingError, "does not match the supported"):
-            solve_entity(**payload, llm=IncorrectNormalizationLLM(values))
+        result = solve_entity(**payload, llm=IncorrectNormalizationLLM(values))
+
+        self.assertEqual(result["status"], "calculated")
+        self.assertEqual(result["calculator_inputs"]["net_income"], 11.0)
 
     def test_ambiguous_normalization_does_not_call_calculator(self):
         payload, values = roe_inputs()

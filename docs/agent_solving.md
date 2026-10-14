@@ -88,13 +88,13 @@ Expansion, cùng retrieval result của chính entity đó. Graph chạy các b�
    trả lỗi trạng thái, không gọi calculator.
 4. Chỉ khi đã có đủ operands, gọi LLM chuẩn hóa một lần. Lần gọi này nhận toàn bộ
    giá trị đã trích cùng evidence ID/đơn vị nguồn, công thức và mô tả/schema chi
-   tiết của calculator. LLM chỉ được đề xuất chuyển scale (ví dụ `Triệu VND` sang
-   `VND` cơ sở), không được thay đổi hay trích lại giá trị.
-5. Python xác minh kết quả chuẩn hóa khớp chính xác với chuyển đổi scale được hỗ
-   trợ, kiểm tra các tham số và currency; không tự quy đổi VND sang USD nếu thiếu
-   tỷ giá. Nếu table unit không được hỗ trợ, trả `ambiguous` tại bước chuẩn hóa;
-   không dừng như lỗi trích xuất và không gọi calculator. Sau đó mới gọi
-   calculator Python.
+   tiết của calculator. LLM chịu trách nhiệm chuyển scale (ví dụ `Triệu VND` sang
+   `VND` cơ sở), không được trích lại giá trị hoặc chuyển đổi giữa các currency.
+5. Python kiểm tra schema, định dạng số, tính hữu hạn, currency và khả năng biểu
+   diễn số trước khi gọi calculator, nhưng không tự tính lại hay đối chiếu giá trị
+   chuẩn hóa với phép chuyển scale. Nếu table unit không được hỗ trợ, trả
+   `ambiguous` tại bước chuẩn hóa; không dừng như lỗi trích xuất và không gọi
+   calculator. Sau đó mới gọi calculator Python.
 6. Trả kết quả, inputs đã dùng và citations. Nếu dữ liệu thiếu hoặc mơ hồ thì không
    tính kết quả.
 

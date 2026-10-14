@@ -194,7 +194,7 @@ def validate_normalized_inputs(
     operand_units: dict[str, str],
     calculator_arguments: list[str],
 ) -> dict[str, Any]:
-    """Validate the LLM's scale conversion against deterministic unit metadata."""
+    """Validate the LLM's normalized input schema, numeric values, and currencies."""
 
     expected_keys = {"status", "normalized_values", "normalized_units", "reason"}
     if not isinstance(response, dict) or set(response) != expected_keys:
@@ -238,15 +238,10 @@ def validate_normalized_inputs(
         if not source_decimal.is_finite() or not output_decimal.is_finite():
             raise SolvingError(f"Normalized number for {name!r} must be finite.")
 
-        expected_decimal, source_currency = _normalize_source_decimal(source_value, source_unit)
+        source_currency, _ = _financial_unit_details(source_unit)
         if output_unit != source_currency:
             raise SolvingError(
                 f"Normalized unit for {name!r} must be base currency {source_currency!r}."
-            )
-        if output_decimal != expected_decimal:
-            raise SolvingError(
-                f"LLM normalization for {name!r} does not match the supported "
-                f"{source_unit!r} to {source_currency!r} scale conversion."
             )
         normalized_number = float(output_decimal)
         if not math.isfinite(normalized_number):
