@@ -31,6 +31,8 @@ def chunk(chunk_id, text, vector, chunk_type="table"):
         "document_id": "AAA_2024",
         "company_code": "AAA",
         "report_year": 2024,
+        "reporting_period": "cả năm",
+        "report_type": "hợp nhất",
         "chunk_id": chunk_id,
         "chunk_type": chunk_type,
         "text": text,
@@ -331,6 +333,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self.assertEqual(result["answers"], ["Đây là câu trả lời được tổng hợp từ báo cáo."])
         self.assertEqual(result["answer"], "Đây là câu trả lời được tổng hợp từ báo cáo.")
         self.assertTrue(result["generated_answers"][0]["citations"])
+        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_1")
 
     def test_other_intent_skips_retrieval(self):
         expansion = {"intent": "other", "direct_response": "Xin chào", "entities": [], "entity_plans": []}
@@ -343,7 +346,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self.assertEqual(result["retrievals"], [])
         self.assertEqual(result["direct_response"], "Xin chào")
 
-    def test_generated_answer_is_returned_without_reviewer_or_supplemental_retrieval(self):
+    def test_step_1_reviews_generated_answer_without_supplemental_retrieval(self):
         expansion = {
             "intent": "search",
             "direct_response": None,
@@ -379,13 +382,50 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         result = graph.invoke({"question": "Chiến lược AAA là gì?"})["result"]
 
         self.assertEqual(len(retrieval.calls), 1)
-        self.assertEqual(result["reviewer_results"], [])
         self.assertEqual(len(result["generated_answers"]), 1)
+        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_1")
         self.assertEqual(
             result["answers"],
             ["Đây là câu trả lời được tổng hợp từ báo cáo."],
         )
         self.assertEqual(len(result["answers"]), 1)
+
+    def test_scope_mismatch_rejects_answer_from_pipeline(self):
+        expansion = {
+            "intent": "search",
+            "direct_response": None,
+            "entities": [SEARCH_ENTITY],
+            "entity_plans": [SEARCH_PLAN],
+        }
+
+        def retrieve(payload):
+            wrong_scope_chunk = chunk(
+                "wrong-year",
+                "Evidence from a different year",
+                [1.0, 0.0],
+                "text",
+            )
+            wrong_scope_chunk["report_year"] = 2023
+            return {
+                "result": {
+                    "entity_index": payload["entity_index"],
+                    "intent": "search",
+                    "status": "retrieved",
+                    "entity": payload["entity"],
+                    "evidence_groups": [{"chunks": [wrong_scope_chunk]}],
+                }
+            }
+
+        result = build_expansion_retrieval_graph(
+            expansion_graph=FakeExpansionGraph(expansion),
+            retrieval_graph=type("RecordingRetrieval", (), {"invoke": staticmethod(retrieve)})(),
+            answer_llm=FakeAnswerLLM(),
+        ).invoke({"question": "Chiến lược AAA là gì?"})["result"]
+
+        self.assertEqual(result["reviewer_results"][0]["status"], "rejected")
+        self.assertEqual(result["reviewer_results"][0]["findings"][0]["category"], "scope_mismatch")
+        self.assertEqual(result["answers"], [])
+        self.assertIsNone(result["answer"])
 
     def test_failed_entity_does_not_stop_others(self):
         def flaky(payload):

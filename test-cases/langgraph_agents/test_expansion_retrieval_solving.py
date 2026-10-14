@@ -179,8 +179,10 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
                         "chunks": [
                             {
                                 "chunk_id": f"evidence-{payload['entity_index']}",
+                                "company_code": payload["entity"]["company_code"],
                                 "source": f"{payload['entity']['company_code']}.txt",
                                 "report_year": 2024,
+                                "reporting_period": "annual",
                                 "report_type": "consolidated",
                                 "text": "Evidence text.",
                             }
@@ -228,7 +230,10 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             ],
         )
         self.assertEqual(result["answer"], "ROE của Company AAA năm 2024 là 10.00%.\nChiến lược của Company BBB được mô tả trong tài liệu.")
-        self.assertEqual(result["reviewer_results"], [])
+        self.assertEqual(
+            [item["status"] for item in result["reviewer_results"]],
+            ["passed_step_1", "passed_step_1"],
+        )
         self.assertNotIn("answer", result["solvings"][0])
         self.assertEqual(result["generated_answers"][0]["citations"][0]["evidence_id"], "evidence-0")
         self.assertEqual(result["generated_answers"][1]["citations"][0]["evidence_id"], "evidence-1")

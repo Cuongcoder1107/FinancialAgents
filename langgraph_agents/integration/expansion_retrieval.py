@@ -18,12 +18,11 @@ from typing import Annotated, Any, TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from langgraph_agents.expansion.graph import build_expansion_graph
-from langgraph_agents.integration.answer_generation import (
-    AnswerGenerationError,
-    generate_answer,
-)
+from langgraph_agents.integration.answer_generation import generate_answer
 from langgraph_agents.retrieval.errors import RetrievalError
 from langgraph_agents.retrieval.graph import build_retrieval_graph
+from langgraph_agents.reviewer.graph import build_reviewer_graph
+from langgraph_agents.reviewer.nodes import review_entity
 from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
 
@@ -46,6 +45,7 @@ class ExpansionRetrievalState(ExpansionRetrievalInput, ExpansionRetrievalOutput,
     cursor: int
     retrievals: Annotated[list[dict[str, Any]], add]
     generated_answers: Annotated[list[dict[str, Any]], add]
+    reviewer_results: Annotated[list[dict[str, Any]], add]
 
 
 def build_work_queue(expansion: dict[str, Any]) -> list[dict[str, Any]]:
@@ -178,14 +178,18 @@ def finalize(state: ExpansionRetrievalState) -> dict[str, Any]:
     result["result"]["generated_answers"] = [
         latest_by_entity[index] for index in sorted(latest_by_entity)
     ]
-    generated_answers = [
-        latest_by_entity[index]
-        for index in sorted(latest_by_entity)
+    latest_reviews = {
+        item["entity_index"]: item
+        for item in state.get("reviewer_results") or []
+    }
+    result["result"]["reviewer_results"] = [
+        latest_reviews[index] for index in sorted(latest_reviews)
     ]
     answers = [
-        item["answer"]
-        for item in generated_answers
-        if isinstance(item.get("answer"), str)
+        latest_reviews[index]["answer"]
+        for index in sorted(latest_reviews)
+        if latest_reviews[index].get("status") == "passed_step_1"
+        and isinstance(latest_reviews[index].get("answer"), str)
     ]
     result["result"]["answers"] = answers
     result["result"]["answer"] = (
@@ -202,12 +206,14 @@ def build_expansion_retrieval_graph(
     expansion_graph: Any = None,
     retrieval_graph: Any = None,
     answer_llm: Any = None,
+    reviewer_graph: Any = None,
 ):
     """Compile the integration graph; pass pre-built (or fake-backed) subgraphs to override defaults."""
 
     expansion_graph = expansion_graph or build_expansion_graph()
     retrieval_graph = retrieval_graph or build_retrieval_graph()
     answer_llm = answer_llm or build_chat_model("answer_generation", max_tokens=600)
+    reviewer_graph = reviewer_graph or build_reviewer_graph()
 
     builder = StateGraph(
         ExpansionRetrievalState,
@@ -220,6 +226,10 @@ def build_expansion_retrieval_graph(
         "generate_answer",
         partial(generate_entity_answer, answer_llm=answer_llm),
     )
+    builder.add_node(
+        "review_entity",
+        partial(review_entity, reviewer_graph=reviewer_graph),
+    )
     builder.add_node("finalize", finalize)
 
     builder.add_edge(START, "expand")
@@ -231,6 +241,11 @@ def build_expansion_retrieval_graph(
     )
     builder.add_conditional_edges(
         "generate_answer",
+        lambda _state: "review_entity",
+        ["review_entity"],
+    )
+    builder.add_conditional_edges(
+        "review_entity",
         route_after_retrieve,
         ["retrieve_entity", "finalize"],
     )

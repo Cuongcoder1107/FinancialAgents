@@ -15,10 +15,18 @@ from langgraph_agents.integration.answer_generation import (  # noqa: E402
     AnswerGenerationError,
     AnswerGenerationModelError,
 )
+from langgraph_agents.reviewer.validators import ReviewerError  # noqa: E402
 from main import app as app_module  # noqa: E402
 
 
 class ClearMySQLRecordsApiTests(unittest.TestCase):
+    def test_maps_reviewer_input_failures_to_unprocessable_entity(self):
+        with self.assertRaises(HTTPException) as raised:
+            app_module._raise_http(ReviewerError("invalid reviewer input"))
+
+        self.assertEqual(raised.exception.status_code, 422)
+        self.assertEqual(raised.exception.detail, "invalid reviewer input")
+
     def test_maps_answer_generation_model_failures_to_service_unavailable(self):
         with self.assertRaises(HTTPException) as raised:
             app_module._raise_http(AnswerGenerationModelError("provider timeout"))

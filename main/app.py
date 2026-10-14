@@ -35,6 +35,7 @@ from langgraph_agents.integration.answer_generation import (
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
+from langgraph_agents.reviewer.validators import ReviewerError  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
 from langgraph_agents.solving.graph import build_solving_graph  # noqa: E402
 from langgraph_agents.solving.run_log import solving_log_session  # noqa: E402
@@ -149,6 +150,7 @@ def _raise_http(error: Exception) -> None:
             RetrievalError,
             SolvingError,
             AnswerGenerationError,
+            ReviewerError,
         ),
     ):
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -382,6 +384,7 @@ def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
         QueryExpansionError,
         RetrievalError,
         AnswerGenerationError,
+        ReviewerError,
     ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
@@ -404,6 +407,7 @@ def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionRespon
         RetrievalError,
         SolvingError,
         AnswerGenerationError,
+        ReviewerError,
     ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)
