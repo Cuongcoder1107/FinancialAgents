@@ -15,10 +15,7 @@ from langgraph_agents.integration.expansion_retrieval import (
     build_work_queue,
     expand,
     finalize as finalize_expansion_retrieval,
-    retrieve_review_evidence,
     retrieve_entity,
-    review_entity,
-    route_after_review,
     route_after_expand,
     route_after_retrieve,
 )
@@ -26,7 +23,6 @@ from langgraph_agents.integration.answer_generation import (
     generate_answer,
 )
 from langgraph_agents.retrieval.graph import build_retrieval_graph
-from langgraph_agents.reviewer.graph import build_reviewer_graph
 from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.graph import build_solving_graph
 from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
@@ -35,8 +31,6 @@ from langgraph_agents.solving.validators import SolvingError
 
 class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
     solvings: Annotated[list[dict[str, Any]], add]
-    generated_answers: Annotated[list[dict[str, Any]], add]
-    reviewer_results: Annotated[list[dict[str, Any]], add]
 
 
 def route_after_retrieval(state: ExpansionRetrievalSolvingState) -> str:
@@ -97,34 +91,8 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
     latest_solvings = {
         item["entity_index"]: item for item in state.get("solvings") or []
     }
-    latest_generated = {
-        item["entity_index"]: item for item in state.get("generated_answers") or []
-    }
-    latest_reviews = {
-        item["entity_index"]: item for item in state.get("reviewer_results") or []
-    }
     solvings = [latest_solvings[index] for index in sorted(latest_solvings)]
-    generated_answers = [latest_generated[index] for index in sorted(latest_generated)]
-    reviews = [latest_reviews[index] for index in sorted(latest_reviews)]
-    answers = [
-        latest_generated[index]["answer"]
-        for index in sorted(latest_generated)
-        if latest_reviews.get(index, {}).get("decision") == "approved"
-        and isinstance(latest_generated[index].get("answer"), str)
-    ]
-    base_result.update(
-        {
-            "solvings": solvings,
-            "generated_answers": generated_answers,
-            "reviewer_results": reviews,
-            "answers": answers,
-            "answer": (
-                "\n".join(answers)
-                if answers
-                else base_result["direct_response"] if not state.get("queue") else None
-            ),
-        }
-    )
+    base_result["solvings"] = solvings
     result = {"result": base_result}
     record_agent_event("expansion_retrieval_solving", "finalize", "output", result)
     return result
@@ -136,7 +104,6 @@ def build_expansion_retrieval_solving_graph(
     retrieval_graph: Any = None,
     solving_graph: Any = None,
     answer_llm: Any = None,
-    reviewer_graph: Any = None,
 ):
     """Compile the full financial-question pipeline with injectable subgraphs."""
 
@@ -146,7 +113,6 @@ def build_expansion_retrieval_solving_graph(
         llm=build_chat_model("solving", max_tokens=600)
     )
     answer_llm = answer_llm or build_chat_model("answer_generation", max_tokens=600)
-    reviewer_graph = reviewer_graph or build_reviewer_graph()
 
     builder = StateGraph(
         ExpansionRetrievalSolvingState,
@@ -163,14 +129,6 @@ def build_expansion_retrieval_solving_graph(
         "generate_answer",
         lambda state: generate_answer(state, llm=answer_llm),
     )
-    builder.add_node(
-        "review_entity",
-        lambda state: review_entity(state, reviewer_graph=reviewer_graph),
-    )
-    builder.add_node(
-        "retrieve_review_evidence",
-        lambda state: retrieve_review_evidence(state, retrieval_graph=retrieval_graph),
-    )
     builder.add_node("finalize", finalize)
 
     builder.add_edge(START, "expand")
@@ -179,16 +137,10 @@ def build_expansion_retrieval_solving_graph(
         "retrieve_entity", route_after_retrieval, ["retrieve_entity", "solve_entity", "generate_answer", "finalize"]
     )
     builder.add_edge("solve_entity", "generate_answer")
-    builder.add_edge("generate_answer", "review_entity")
     builder.add_conditional_edges(
-        "review_entity",
-        route_after_review,
-        ["retrieve_review_evidence", "retrieve_entity", "finalize"],
-    )
-    builder.add_conditional_edges(
-        "retrieve_review_evidence",
-        route_after_retrieval,
-        ["retrieve_entity", "solve_entity", "generate_answer", "finalize"],
+        "generate_answer",
+        route_after_retrieve,
+        ["retrieve_entity", "finalize"],
     )
     builder.add_edge("finalize", END)
     return LoggedGraph(

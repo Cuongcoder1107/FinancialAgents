@@ -1,70 +1,31 @@
-﻿# Agent Reviewer hiện tại
+# Reviewer LangGraph
 
-## Vai trò
+## Trạng thái hiện tại
 
-Reviewer kiểm tra độc lập answer/calculation trước khi finalize. Agent nhận question, answer/calculation, evidence và tool trace do caller cung cấp. Agent không đọc MySQL, không ghi DB và không gọi agent khác.
+Implementation Reviewer cũ đã được gỡ để bắt đầu refactor theo từng bước. Hiện
+tại không có Reviewer graph, validator hay node nào được gọi từ các pipeline
+LangGraph trong thư mục `langgraph_agents`.
 
-## File chính
+Hai pipeline tích hợp vẫn chạy Expansion, Retrieval, Solving (nếu phù hợp) và
+Generate Answer. Sau khi Generate Answer hoàn tất, pipeline trả câu trả lời mà
+không kiểm định hoặc lọc theo quyết định Reviewer. Trường `reviewer_results`
+trong response hiện là list rỗng để thể hiện chưa có kết quả review. Pipeline
+cũng không tự chạy retrieval bổ sung.
 
-- `Test/agents/reviewer/agent.py`
-- `Test/skills/reviewer_prompt.py`
-- `Test/agents/reviewer/__init__.py`
+## Phạm vi sẽ xây lại
 
-## API hiện có
+Reviewer sẽ được triển khai lại tuần tự theo từng bước đã thống nhất. Sau mỗi
+bước, chỉ chức năng đã hoàn thành mới được nối vào pipeline; bước tiếp theo chỉ
+bắt đầu sau khi bước hiện tại đã được kiểm thử. Cho đến khi bước đầu tiên được
+triển khai, câu trả lời pipeline cần được xem là **chưa qua Reviewer**.
 
-```python
-review_financial_answer(
-    question: str,
-    answer: dict,
-    evidence: list[dict],
-    *,
-    tool_trace: dict | None = None,
-    prior_findings: list[dict] | None = None,
-) -> dict
-```
+Tài liệu này sẽ được cập nhật cùng từng bước triển khai để mô tả chính xác input,
+output, các kiểm tra và cách điều phối đang hoạt động; hiện không mô tả lại
+implementation cũ như chức năng khả dụng.
 
-Nếu không có evidence, agent trả review `blocked` base mà không gọi LLM.
+## Tài liệu lịch sử
 
-## Output contract
-
-```json
-{
-  "verdict": "accept | revise | blocked",
-  "findings": [
-    {
-      "category": "missing_evidence | wrong_scope | conflicting_source | wrong_formula | wrong_tool | wrong_argument | unit_mismatch | arithmetic_mismatch | unsupported_claim",
-      "severity": "blocking | warning",
-      "description": "...",
-      "evidence_ids": ["ev-..."],
-      "action": "query_more | rerun_solving | clarify_user | accept"
-    }
-  ],
-  "approved_result_ids": ["calc-..."],
-  "summary": "..."
-}
-```
-
-## Validation hiện có
-
-- Kiểm tra keys thiếu/thừa.
-- Kiểm tra enum verdict/category/severity/action.
-- Finding không được reference evidence id ngoài danh sách caller cung cấp.
-- `accept` không được có blocking finding.
-- `revise`/`blocked` phải có ít nhất một blocking finding.
-- `accept` findings nếu có phải dùng `action=accept`.
-
-## Tương tác orchestrator
-
-Orchestrator gọi Reviewer sau Retrieval hoặc Solving, lưu output qua `save_review()` và route:
-
-- `accept` -> finalize.
-- `blocked` -> finalize.
-- `query_more` -> Expansion/Retrieval nếu còn budget.
-- `rerun_solving` -> Solving nếu còn budget.
-
-## Giới hạn hiện tại
-
-- Reviewer base chủ yếu dựa vào LLM, chưa có checker code độc lập cho arithmetic/tool arguments.
-- Chưa có read tools nâng cao để Reviewer tự yêu cầu thêm evidence trong cùng session.
-- Chưa có feedback memory promotion workflow.
-
+[reviewer_comparison_vietfindocagent.md](./reviewer_comparison_vietfindocagent.md)
+là bảng đối chiếu implementation trước khi bắt đầu refactor với paper
+VietFinDocAgent. Nội dung đó chỉ là baseline lịch sử, không phản ánh trạng thái
+Reviewer đang chạy hiện tại.
