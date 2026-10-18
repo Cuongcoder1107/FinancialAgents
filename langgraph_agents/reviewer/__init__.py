@@ -1,4 +1,4 @@
-"""Step 1 reviewer for input, evidence, and report-scope validation."""
+"""Deterministic reviewer for input, evidence, scope, and citation provenance."""
 
 from .graph import build_reviewer_graph
 from .validators import ReviewerError

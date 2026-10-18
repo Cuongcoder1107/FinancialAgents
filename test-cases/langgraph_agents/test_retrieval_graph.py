@@ -333,7 +333,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self.assertEqual(result["answers"], ["Đây là câu trả lời được tổng hợp từ báo cáo."])
         self.assertEqual(result["answer"], "Đây là câu trả lời được tổng hợp từ báo cáo.")
         self.assertTrue(result["generated_answers"][0]["citations"])
-        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_1")
+        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_2")
 
     def test_other_intent_skips_retrieval(self):
         expansion = {"intent": "other", "direct_response": "Xin chào", "entities": [], "entity_plans": []}
@@ -383,7 +383,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
 
         self.assertEqual(len(retrieval.calls), 1)
         self.assertEqual(len(result["generated_answers"]), 1)
-        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_1")
+        self.assertEqual(result["reviewer_results"][0]["status"], "passed_step_2")
         self.assertEqual(
             result["answers"],
             ["Đây là câu trả lời được tổng hợp từ báo cáo."],

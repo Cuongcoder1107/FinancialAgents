@@ -201,7 +201,9 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
                 "value": 10.0,
                 "unit": "%",
                 "metric": "ROE",
-                "citations": [{"evidence_id": "evidence-0"}],
+                "citations": [
+                    {"operand_name": "net_income", "evidence_id": "evidence-0"}
+                ],
             }
         )
         answer_llm = FakeAnswerLLM()
@@ -232,7 +234,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(result["answer"], "ROE của Company AAA năm 2024 là 10.00%.\nChiến lược của Company BBB được mô tả trong tài liệu.")
         self.assertEqual(
             [item["status"] for item in result["reviewer_results"]],
-            ["passed_step_1", "passed_step_1"],
+            ["passed_step_2", "passed_step_2"],
         )
         self.assertNotIn("answer", result["solvings"][0])
         self.assertEqual(result["generated_answers"][0]["citations"][0]["evidence_id"], "evidence-0")

@@ -1,4 +1,4 @@
-"""Input, evidence, citation, and report-scope validation for Reviewer Step 1."""
+"""Input, evidence, citation, and report-scope validation for Reviewer."""
 
 from __future__ import annotations
 
@@ -7,6 +7,15 @@ from typing import Any
 from langgraph_agents.shared.schema import normalize_report_type, normalize_reporting_period
 
 SCOPE_FIELDS = ("report_year", "reporting_period", "report_type")
+CITATION_METADATA_FIELDS = (
+    "source",
+    "page_start",
+    "page_end",
+    "report_year",
+    "reporting_period",
+    "report_type",
+    "table_unit",
+)
 
 
 class ReviewerError(RuntimeError):
@@ -57,6 +66,14 @@ def validate_input(payload: Any) -> dict[str, Any]:
         raise ReviewerError("generated_answer must be an object.")
     if solving is not None and not isinstance(solving, dict):
         raise ReviewerError("solving_result must be an object or null.")
+    if solving is not None:
+        solving_index = solving.get("entity_index")
+        if (
+            isinstance(solving_index, bool)
+            or not isinstance(solving_index, int)
+            or solving_index != entity_index
+        ):
+            raise ReviewerError("solving_result.entity_index does not match entity_index.")
     for field in ("company_code", "company_name", "reporting_period", "report_type"):
         if field in entity and entity[field] is not None and not isinstance(entity[field], str):
             raise ReviewerError(f"entity.{field} must be a string or null.")
@@ -113,7 +130,9 @@ def validate_input(payload: Any) -> dict[str, Any]:
     conflicting_evidence_ids: set[str] = set()
     for group_index, group in enumerate(evidence_groups):
         if not isinstance(group, dict):
-            raise ReviewerError(f"retrieval_result.evidence_groups[{group_index}] must be an object.")
+            raise ReviewerError(
+                f"retrieval_result.evidence_groups[{group_index}] must be an object."
+            )
         chunks = group.get("chunks")
         if not isinstance(chunks, list):
             raise ReviewerError(
@@ -135,9 +154,13 @@ def validate_input(payload: Any) -> dict[str, Any]:
             if existing is None:
                 evidence_by_id[evidence_id] = chunk
             elif any(
-                _normalize_scope_value(field, existing.get(field))
-                != _normalize_scope_value(field, chunk.get(field))
-                for field in ("company_code", "company_name", *SCOPE_FIELDS)
+                _normalize_evidence_metadata(field, existing.get(field))
+                != _normalize_evidence_metadata(field, chunk.get(field))
+                for field in (
+                    "company_code",
+                    "company_name",
+                    *CITATION_METADATA_FIELDS,
+                )
             ):
                 conflicting_evidence_ids.add(evidence_id)
 
@@ -228,12 +251,7 @@ def validate_step_1(payload: dict[str, Any]) -> list[dict[str, Any]]:
             "Retrieval chưa hoàn tất thành công (status="
             f"{retrieval['status']!r}) hoặc không trả về evidence chunk hợp lệ."
         )
-        return [
-            {
-                "category": "insufficient_evidence",
-                "reason": reason,
-            }
-        ]
+        return [{"category": "insufficient_evidence", "reason": reason}]
 
     findings = _scope_findings(
         expected_entity=payload["entity"],
@@ -288,4 +306,276 @@ def validate_step_1(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 source_label=f"evidence {evidence_id!r}",
             )
         )
+    return findings
+
+
+def _normalize_citation_metadata(field: str, value: Any) -> Any:
+    if field in {"reporting_period", "report_type"}:
+        return _normalize_scope_value(field, value)
+    if field in {"source", "table_unit"} and isinstance(value, str):
+        return value.strip().casefold()
+    return value
+
+
+def _normalize_evidence_metadata(field: str, value: Any) -> Any:
+    if field in {"company_code", "company_name", "reporting_period", "report_type"}:
+        return _normalize_scope_value(field, value)
+    return _normalize_citation_metadata(field, value)
+
+
+def _citation_metadata_findings(
+    citation: dict[str, Any],
+    *,
+    evidence_id: str,
+    chunk: dict[str, Any],
+    citation_source: str,
+) -> list[dict[str, Any]]:
+    findings: list[dict[str, Any]] = []
+    for field in CITATION_METADATA_FIELDS:
+        cited_value = citation.get(field)
+        if cited_value is None:
+            continue
+        actual_value = chunk.get(field)
+        if actual_value is None:
+            findings.append(
+                {
+                    "category": "citation_metadata_unverifiable",
+                    "evidence_id": evidence_id,
+                    "field": field,
+                    "citation_source": citation_source,
+                    "expected": cited_value,
+                    "actual": None,
+                    "reason": (
+                        f"Không có metadata {field} trong evidence {evidence_id!r} "
+                        f"để đối chiếu với {citation_source}."
+                    ),
+                }
+            )
+        elif _normalize_citation_metadata(field, cited_value) != _normalize_citation_metadata(
+            field, actual_value
+        ):
+            findings.append(
+                {
+                    "category": "citation_metadata_mismatch",
+                    "evidence_id": evidence_id,
+                    "field": field,
+                    "citation_source": citation_source,
+                    "expected": actual_value,
+                    "actual": cited_value,
+                    "reason": (
+                        f"Metadata {field} trong {citation_source} không khớp "
+                        f"evidence {evidence_id!r}."
+                    ),
+                }
+            )
+    return findings
+
+
+def validate_step_2(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Check that answer and calculation citations share valid retrieved sources."""
+
+    findings: list[dict[str, Any]] = []
+    evidence_by_id = payload["evidence_by_id"]
+    conflicting_ids = payload["conflicting_evidence_ids"]
+    answer_citations = payload["generated_answer"]["citations"]
+    answer_ids = {citation["evidence_id"] for citation in answer_citations}
+
+    for citation in answer_citations:
+        evidence_id = citation["evidence_id"]
+        chunk = evidence_by_id.get(evidence_id)
+        if chunk is not None and evidence_id not in conflicting_ids:
+            findings.extend(
+                _citation_metadata_findings(
+                    citation,
+                    evidence_id=evidence_id,
+                    chunk=chunk,
+                    citation_source="generated_answer.citations",
+                )
+            )
+
+    if payload["entity_plan"]["intent"] != "calculate":
+        return findings
+
+    solving = payload.get("solving_result")
+    if solving is None:
+        findings.append(
+            {
+                "category": "missing_solving_result",
+                "reason": (
+                    "Entity có intent calculate nhưng không có kết quả Solving "
+                    "để kiểm tra citation operands."
+                ),
+            }
+        )
+        return findings
+
+    solving_citations = solving.get("citations", [])
+    if not isinstance(solving_citations, list):
+        findings.append(
+            {
+                "category": "invalid_operand_citations",
+                "reason": "solving_result.citations phải là một danh sách.",
+            }
+        )
+        return findings
+
+    evidence_ids_by_operand: dict[str, set[str]] = {}
+    for group in payload["retrieval_result"]["evidence_groups"]:
+        if not isinstance(group, dict) or group.get("purpose") != "operand":
+            continue
+        operand_name = group.get("operand_name")
+        chunks = group.get("chunks")
+        if not isinstance(operand_name, str) or not isinstance(chunks, list):
+            continue
+        evidence_ids_by_operand.setdefault(operand_name, set()).update(
+            chunk["chunk_id"]
+            for chunk in chunks
+            if isinstance(chunk, dict)
+            and isinstance(chunk.get("chunk_id"), str)
+        )
+
+    formula_plan = payload["entity_plan"].get("formula_plan")
+    operands = formula_plan.get("operands") if isinstance(formula_plan, dict) else None
+    operand_names: set[str] = set()
+    if not isinstance(operands, list):
+        findings.append(
+            {
+                "category": "invalid_calculation_plan",
+                "reason": "entity_plan.formula_plan.operands phải là một danh sách.",
+            }
+        )
+    else:
+        for index, operand in enumerate(operands):
+            name = operand.get("name") if isinstance(operand, dict) else None
+            if not isinstance(name, str) or not name.strip():
+                findings.append(
+                    {
+                        "category": "invalid_calculation_plan",
+                        "operand_index": index,
+                        "reason": "Mỗi operand trong formula_plan phải có name hợp lệ.",
+                    }
+                )
+                continue
+            operand_names.add(name)
+
+    cited_operand_names: set[str] = set()
+    for index, citation in enumerate(solving_citations):
+        if not isinstance(citation, dict):
+            findings.append(
+                {
+                    "category": "invalid_operand_citation",
+                    "citation_index": index,
+                    "reason": "Citation của operand phải là một object.",
+                }
+            )
+            continue
+
+        operand_name = citation.get("operand_name")
+        evidence_id = citation.get("evidence_id")
+        if not isinstance(operand_name, str) or not operand_name.strip():
+            findings.append(
+                {
+                    "category": "invalid_operand_citation",
+                    "citation_index": index,
+                    "reason": "Citation của operand phải có operand_name hợp lệ.",
+                }
+            )
+            continue
+        if operand_name not in operand_names:
+            findings.append(
+                {
+                    "category": "unexpected_operand_citation",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "reason": f"Operand {operand_name!r} không có trong formula_plan.",
+                }
+            )
+        cited_operand_names.add(operand_name)
+
+        if (
+            not isinstance(evidence_id, str)
+            or not evidence_id
+            or evidence_id != evidence_id.strip()
+        ):
+            findings.append(
+                {
+                    "category": "invalid_operand_citation",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "reason": "Citation của operand phải có evidence_id hợp lệ.",
+                }
+            )
+            continue
+
+        chunk = evidence_by_id.get(evidence_id)
+        if chunk is None:
+            findings.append(
+                {
+                    "category": "invalid_operand_citation",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "evidence_id": evidence_id,
+                    "reason": "Citation của operand không trỏ tới chunk trong retrieval result.",
+                }
+            )
+            continue
+        if evidence_id in conflicting_ids:
+            findings.append(
+                {
+                    "category": "ambiguous_operand_evidence",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "evidence_id": evidence_id,
+                    "reason": "Các chunk trùng evidence_id có metadata mâu thuẫn.",
+                }
+            )
+            continue
+        if evidence_id not in evidence_ids_by_operand.get(operand_name, set()):
+            findings.append(
+                {
+                    "category": "operand_evidence_mismatch",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "evidence_id": evidence_id,
+                    "reason": (
+                        f"Evidence {evidence_id!r} không thuộc retrieval group "
+                        f"của operand {operand_name!r}."
+                    ),
+                }
+            )
+        if evidence_id not in answer_ids:
+            findings.append(
+                {
+                    "category": "operand_citation_not_in_answer",
+                    "citation_index": index,
+                    "operand_name": operand_name,
+                    "evidence_id": evidence_id,
+                    "reason": (
+                        f"Evidence của operand {operand_name!r} không có trong citations "
+                        "của generated answer."
+                    ),
+                }
+            )
+        findings.extend(
+            _citation_metadata_findings(
+                citation,
+                evidence_id=evidence_id,
+                chunk=chunk,
+                citation_source=f"solving_result.citations[{index}]",
+            )
+        )
+
+    if solving.get("status") == "calculated":
+        for operand_name in sorted(operand_names - cited_operand_names):
+            findings.append(
+                {
+                    "category": "missing_operand_citation",
+                    "operand_name": operand_name,
+                    "reason": (
+                        f"Solving báo calculated nhưng operand {operand_name!r} "
+                        "không có citation."
+                    ),
+                }
+            )
+
     return findings

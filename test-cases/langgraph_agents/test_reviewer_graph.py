@@ -1,4 +1,4 @@
-"""Tests for deterministic Reviewer Step 1."""
+"""Tests for deterministic Reviewer validation steps."""
 
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class ReviewerGraphTests(unittest.TestCase):
     def test_passes_when_citation_exists_and_scope_matches(self):
         result = build_reviewer_graph().invoke(reviewer_input())["result"]
 
-        self.assertEqual(result["status"], "passed_step_1")
+        self.assertEqual(result["status"], "passed_step_2")
         self.assertEqual(result["answer"], "Doanh thu là 100 VND.")
         self.assertEqual(result["findings"], [])
 
@@ -194,7 +194,7 @@ class ReviewerGraphTests(unittest.TestCase):
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_1")
+        self.assertEqual(result["status"], "passed_step_2")
 
     def test_rejects_citation_when_duplicate_chunk_ids_have_conflicting_scope(self):
         payload = reviewer_input()
@@ -231,7 +231,7 @@ class ReviewerGraphTests(unittest.TestCase):
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_1")
+        self.assertEqual(result["status"], "passed_step_2")
 
     def test_rejects_company_name_mismatch_when_entity_has_no_company_code(self):
         payload = reviewer_input()
@@ -275,6 +275,246 @@ class ReviewerGraphTests(unittest.TestCase):
         ]
         self.assertTrue(findings)
         self.assertIsNone(findings[0]["actual"])
+
+    def test_calculated_result_passes_when_operand_citation_matches_answer_and_evidence(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {"operands": [{"name": "net_income"}]},
+        }
+        payload["retrieval_result"]["evidence_groups"][0].update(
+            {"purpose": "operand", "operand_name": "net_income"}
+        )
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [
+                {
+                    "operand_name": "net_income",
+                    "evidence_id": "chunk-1",
+                    "report_year": 2024,
+                    "reporting_period": "annual",
+                    "report_type": "consolidated",
+                }
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["findings"], [])
+
+    def test_rejects_operand_citation_not_present_in_retrieved_evidence(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {"operands": [{"name": "net_income"}]},
+        }
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "not-retrieved"}
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "invalid_operand_citation"
+        )
+        self.assertEqual(finding["evidence_id"], "not-retrieved")
+
+    def test_rejects_operand_evidence_not_in_generated_answer_citations(self):
+        payload = reviewer_input()
+        operand_chunk = dict(
+            payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        )
+        operand_chunk["chunk_id"] = "operand-chunk"
+        payload["retrieval_result"]["evidence_groups"].append({"chunks": [operand_chunk]})
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {"operands": [{"name": "net_income"}]},
+        }
+        payload["retrieval_result"]["evidence_groups"][0].update(
+            {"purpose": "operand", "operand_name": "net_income"}
+        )
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "operand-chunk"}
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "operand_citation_not_in_answer"
+        )
+        self.assertEqual(finding["evidence_id"], "operand-chunk")
+
+    def test_rejects_operand_citation_from_another_operand_group(self):
+        payload = reviewer_input(
+            citations=[
+                {"evidence_id": "net-income-chunk"},
+                {"evidence_id": "equity-chunk"},
+            ]
+        )
+        net_income_chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        net_income_chunk["chunk_id"] = "net-income-chunk"
+        equity_chunk = dict(net_income_chunk)
+        equity_chunk["chunk_id"] = "equity-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {
+                "purpose": "operand",
+                "operand_name": "net_income",
+                "chunks": [net_income_chunk],
+            },
+            {
+                "purpose": "operand",
+                "operand_name": "equity",
+                "chunks": [equity_chunk],
+            },
+        ]
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "operands": [{"name": "net_income"}, {"name": "equity"}]
+            },
+        }
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "equity-chunk"},
+                {"operand_name": "equity", "evidence_id": "net-income-chunk"},
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        self.assertEqual(
+            [finding["category"] for finding in result["findings"]].count(
+                "operand_evidence_mismatch"
+            ),
+            2,
+        )
+
+    def test_rejects_missing_operand_citation_for_calculated_result(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {"operands": [{"name": "net_income"}]},
+        }
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        self.assertIn(
+            "missing_operand_citation",
+            [item["category"] for item in result["findings"]],
+        )
+
+    def test_rejects_operand_citation_metadata_mismatch(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {"operands": [{"name": "net_income"}]},
+        }
+        payload["retrieval_result"]["evidence_groups"][0].update(
+            {"purpose": "operand", "operand_name": "net_income"}
+        )
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "citations": [
+                {
+                    "operand_name": "net_income",
+                    "evidence_id": "chunk-1",
+                    "report_year": 2023,
+                }
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "citation_metadata_mismatch"
+        )
+        self.assertEqual(finding["field"], "report_year")
+        self.assertEqual(finding["expected"], 2024)
+        self.assertEqual(finding["actual"], 2023)
+
+    def test_rejects_generated_answer_citation_metadata_mismatch(self):
+        payload = reviewer_input(
+            citations=[{"evidence_id": "chunk-1", "report_year": 2023}]
+        )
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "citation_metadata_mismatch"
+        )
+        self.assertEqual(finding["citation_source"], "generated_answer.citations")
+        self.assertEqual(finding["field"], "report_year")
+        self.assertEqual(finding["expected"], 2024)
+        self.assertEqual(finding["actual"], 2023)
+
+    def test_does_not_require_all_operand_citations_when_calculation_needs_data(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "operands": [{"name": "net_income"}, {"name": "ending_equity"}]
+            },
+        }
+        payload["retrieval_result"]["evidence_groups"][0].update(
+            {"purpose": "operand", "operand_name": "net_income"}
+        )
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "needs_data",
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "chunk-1"}
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["findings"], [])
+
+    def test_rejects_solving_result_for_another_entity(self):
+        payload = reviewer_input()
+        payload["solving_result"] = {
+            "entity_index": 1,
+            "status": "calculated",
+            "citations": [],
+        }
+
+        with self.assertRaisesRegex(
+            ReviewerError, "solving_result.entity_index does not match"
+        ):
+            build_reviewer_graph().invoke(payload)
 
     def test_raises_for_malformed_input(self):
         payload = reviewer_input()

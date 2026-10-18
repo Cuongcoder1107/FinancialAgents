@@ -1,4 +1,4 @@
-"""LangGraph nodes for deterministic Reviewer Step 1."""
+"""LangGraph nodes for deterministic Reviewer validation."""
 
 from __future__ import annotations
 
@@ -43,12 +43,44 @@ def check_step_1(state: ReviewerState) -> dict[str, Any]:
     return output
 
 
+def route_after_step_1(state: ReviewerState) -> str:
+    route = "finalize" if state.get("findings") else "check_step_2"
+    record_agent_event(
+        "reviewer",
+        "route_after_step_1",
+        "output",
+        {"next_node": route},
+    )
+    return route
+
+
+def check_step_2(state: ReviewerState) -> dict[str, Any]:
+    record_agent_event(
+        "reviewer",
+        "check_citation_provenance",
+        "input",
+        {
+            "entity_index": state["entity_index"],
+            "intent": state["entity_plan"]["intent"],
+            "solving_result": state.get("solving_result"),
+            "answer_citations": state["generated_answer"]["citations"],
+        },
+    )
+    findings = [
+        *(state.get("findings") or []),
+        *validators.validate_step_2(dict(state)),
+    ]
+    output = {"findings": findings}
+    record_agent_event("reviewer", "check_citation_provenance", "output", output)
+    return output
+
+
 def finalize(state: ReviewerState) -> dict[str, Any]:
     findings = state.get("findings") or []
     accepted = not findings
     result = {
         "entity_index": state["entity_index"],
-        "status": "passed_step_1" if accepted else "rejected",
+        "status": "passed_step_2" if accepted else "rejected",
         "findings": findings,
         "answer": state["generated_answer"]["answer"] if accepted else None,
         "citations": state["generated_answer"]["citations"] if accepted else [],
@@ -59,7 +91,7 @@ def finalize(state: ReviewerState) -> dict[str, Any]:
 
 
 def review_entity(state: dict[str, Any], *, reviewer_graph: Any) -> dict[str, Any]:
-    """Build Step 1 input from the current pipeline entity and append its review."""
+    """Build Reviewer input from the current pipeline entity and append its review."""
 
     item = state["queue"][state["cursor"] - 1]
     entity_index = item["entity_index"]

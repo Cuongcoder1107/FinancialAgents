@@ -1,4 +1,4 @@
-"""State types for deterministic Reviewer Step 1."""
+"""State types for deterministic Reviewer validation."""
 
 from __future__ import annotations
 
