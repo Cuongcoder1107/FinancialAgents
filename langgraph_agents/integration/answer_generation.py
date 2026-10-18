@@ -3,13 +3,13 @@
 from __future__ import annotations
 
 import json
-import math
 import re
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
 
+from langgraph_agents.shared.calculation_format import format_calculation_result
 from langgraph_agents.solving.run_log import record_agent_event
 
 
@@ -24,17 +24,10 @@ class AnswerGenerationModelError(AnswerGenerationError):
 def _formatted_calculation_result(calculation: dict[str, Any] | None) -> str | None:
     if not calculation or calculation.get("status") != "calculated":
         return None
-    value = calculation.get("value")
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
-        raise AnswerGenerationError("Solving returned an invalid numeric result.")
-    unit = calculation.get("unit") or ""
-    if unit == "%":
-        return f"{value:.2f}%"
-    if unit == "ngày":
-        return f"{value:.2f} ngày"
-    if unit == "lần":
-        return f"{value:.4f} lần"
-    return f"{value:.4f} {unit}".strip()
+    try:
+        return format_calculation_result(calculation.get("value"), calculation.get("unit"))
+    except ValueError as error:
+        raise AnswerGenerationError("Solving returned an invalid numeric result.") from error
 
 
 ANSWER_GENERATION_PROMPT = """

@@ -76,7 +76,7 @@ class ReviewerGraphTests(unittest.TestCase):
     def test_passes_when_citation_exists_and_scope_matches(self):
         result = build_reviewer_graph().invoke(reviewer_input())["result"]
 
-        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["status"], "passed_step_3")
         self.assertEqual(result["answer"], "Doanh thu là 100 VND.")
         self.assertEqual(result["findings"], [])
 
@@ -194,7 +194,7 @@ class ReviewerGraphTests(unittest.TestCase):
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["status"], "passed_step_3")
 
     def test_rejects_citation_when_duplicate_chunk_ids_have_conflicting_scope(self):
         payload = reviewer_input()
@@ -231,7 +231,7 @@ class ReviewerGraphTests(unittest.TestCase):
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["status"], "passed_step_3")
 
     def test_rejects_company_name_mismatch_when_entity_has_no_company_code(self):
         payload = reviewer_input()
@@ -280,29 +280,226 @@ class ReviewerGraphTests(unittest.TestCase):
         payload = reviewer_input()
         payload["entity_plan"] = {
             "intent": "calculate",
-            "formula_plan": {"operands": [{"name": "net_income"}]},
+            "formula_plan": {
+                "tool_name": "calculate_net_margin",
+                "result_unit": "%",
+                "operands": [{"name": "net_income"}, {"name": "net_revenue"}],
+            },
         }
-        payload["retrieval_result"]["evidence_groups"][0].update(
-            {"purpose": "operand", "operand_name": "net_income"}
-        )
+        net_income_chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        net_income_chunk["chunk_id"] = "net-income-chunk"
+        net_revenue_chunk = dict(net_income_chunk)
+        net_revenue_chunk["chunk_id"] = "net-revenue-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {"purpose": "operand", "operand_name": "net_income", "chunks": [net_income_chunk]},
+            {"purpose": "operand", "operand_name": "net_revenue", "chunks": [net_revenue_chunk]},
+        ]
+        payload["generated_answer"]["answer"] = "Biên lợi nhuận ròng đạt 10.00%."
+        payload["generated_answer"]["citations"] = [
+            {"evidence_id": "net-income-chunk"},
+            {"evidence_id": "net-revenue-chunk"},
+        ]
         payload["solving_result"] = {
             "entity_index": 0,
             "status": "calculated",
+            "value": 10.0,
+            "unit": "%",
+            "calculator_inputs": {"net_income": 10, "net_revenue": 100},
             "citations": [
-                {
-                    "operand_name": "net_income",
-                    "evidence_id": "chunk-1",
-                    "report_year": 2024,
-                    "reporting_period": "annual",
-                    "report_type": "consolidated",
-                }
+                {"operand_name": "net_income", "evidence_id": "net-income-chunk"},
+                {"operand_name": "net_revenue", "evidence_id": "net-revenue-chunk"},
             ],
         }
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["status"], "passed_step_3")
         self.assertEqual(result["findings"], [])
+
+    def test_rejects_when_recorded_result_differs_from_recalculation(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "tool_name": "calculate_net_margin",
+                "result_unit": "%",
+                "operands": [{"name": "net_income"}, {"name": "net_revenue"}],
+            },
+        }
+        chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        chunk["chunk_id"] = "net-income-chunk"
+        other_chunk = dict(chunk)
+        other_chunk["chunk_id"] = "net-revenue-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {"purpose": "operand", "operand_name": "net_income", "chunks": [chunk]},
+            {"purpose": "operand", "operand_name": "net_revenue", "chunks": [other_chunk]},
+        ]
+        payload["generated_answer"]["answer"] = "Kết quả là 9.00%."
+        payload["generated_answer"]["citations"] = [
+            {"evidence_id": "net-income-chunk"},
+            {"evidence_id": "net-revenue-chunk"},
+        ]
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "value": 9.0,
+            "unit": "%",
+            "calculator_inputs": {"net_income": 10, "net_revenue": 100},
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "net-income-chunk"},
+                {"operand_name": "net_revenue", "evidence_id": "net-revenue-chunk"},
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        mismatch = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "calculation_result_mismatch"
+        )
+        self.assertEqual(mismatch["expected"], 10.0)
+        self.assertEqual(mismatch["actual"], 9.0)
+
+    def test_rejects_answer_that_does_not_state_recalculated_result(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "tool_name": "calculate_net_margin",
+                "result_unit": "%",
+                "operands": [{"name": "net_income"}, {"name": "net_revenue"}],
+            },
+        }
+        chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        chunk["chunk_id"] = "net-income-chunk"
+        other_chunk = dict(chunk)
+        other_chunk["chunk_id"] = "net-revenue-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {"purpose": "operand", "operand_name": "net_income", "chunks": [chunk]},
+            {"purpose": "operand", "operand_name": "net_revenue", "chunks": [other_chunk]},
+        ]
+        payload["generated_answer"]["answer"] = "Biên lợi nhuận ròng đạt 9.00%."
+        payload["generated_answer"]["citations"] = [
+            {"evidence_id": "net-income-chunk"},
+            {"evidence_id": "net-revenue-chunk"},
+        ]
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "value": 10.0,
+            "unit": "%",
+            "calculator_inputs": {"net_income": 10, "net_revenue": 100},
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "net-income-chunk"},
+                {"operand_name": "net_revenue", "evidence_id": "net-revenue-chunk"},
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "answer_calculation_mismatch"
+        )
+        self.assertEqual(finding["expected"], "10.00%")
+
+    def test_rejects_calculation_unit_mismatch(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "tool_name": "calculate_net_margin",
+                "result_unit": "%",
+                "operands": [{"name": "net_income"}, {"name": "net_revenue"}],
+            },
+        }
+        chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        chunk["chunk_id"] = "net-income-chunk"
+        other_chunk = dict(chunk)
+        other_chunk["chunk_id"] = "net-revenue-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {"purpose": "operand", "operand_name": "net_income", "chunks": [chunk]},
+            {"purpose": "operand", "operand_name": "net_revenue", "chunks": [other_chunk]},
+        ]
+        payload["generated_answer"]["answer"] = "Kết quả là 10.0000 lần."
+        payload["generated_answer"]["citations"] = [
+            {"evidence_id": "net-income-chunk"},
+            {"evidence_id": "net-revenue-chunk"},
+        ]
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "value": 10.0,
+            "unit": "lần",
+            "calculator_inputs": {"net_income": 10, "net_revenue": 100},
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "net-income-chunk"},
+                {"operand_name": "net_revenue", "evidence_id": "net-revenue-chunk"},
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "calculation_unit_mismatch"
+        )
+        self.assertEqual(finding["expected"], "%")
+        self.assertEqual(finding["actual"], "lần")
+
+    def test_rejects_answer_that_also_states_a_contradictory_result(self):
+        payload = reviewer_input()
+        payload["entity_plan"] = {
+            "intent": "calculate",
+            "formula_plan": {
+                "tool_name": "calculate_net_margin",
+                "result_unit": "%",
+                "operands": [{"name": "net_income"}, {"name": "net_revenue"}],
+            },
+        }
+        chunk = payload["retrieval_result"]["evidence_groups"][0]["chunks"][0]
+        chunk["chunk_id"] = "net-income-chunk"
+        other_chunk = dict(chunk)
+        other_chunk["chunk_id"] = "net-revenue-chunk"
+        payload["retrieval_result"]["evidence_groups"] = [
+            {"purpose": "operand", "operand_name": "net_income", "chunks": [chunk]},
+            {"purpose": "operand", "operand_name": "net_revenue", "chunks": [other_chunk]},
+        ]
+        payload["generated_answer"]["answer"] = (
+            "Kết quả là 10.00%, nhưng thực tế bằng 9.00%."
+        )
+        payload["generated_answer"]["citations"] = [
+            {"evidence_id": "net-income-chunk"},
+            {"evidence_id": "net-revenue-chunk"},
+        ]
+        payload["solving_result"] = {
+            "entity_index": 0,
+            "status": "calculated",
+            "value": 10.0,
+            "unit": "%",
+            "calculator_inputs": {"net_income": 10, "net_revenue": 100},
+            "citations": [
+                {"operand_name": "net_income", "evidence_id": "net-income-chunk"},
+                {"operand_name": "net_revenue", "evidence_id": "net-revenue-chunk"},
+            ],
+        }
+
+        result = build_reviewer_graph().invoke(payload)["result"]
+
+        self.assertEqual(result["status"], "rejected")
+        finding = next(
+            item
+            for item in result["findings"]
+            if item["category"] == "contradictory_calculation_result"
+        )
+        self.assertEqual(finding["expected"], "10.00%")
+        self.assertEqual(finding["actual"], "9.00%")
 
     def test_rejects_operand_citation_not_present_in_retrieved_evidence(self):
         payload = reviewer_input()
@@ -500,7 +697,7 @@ class ReviewerGraphTests(unittest.TestCase):
 
         result = build_reviewer_graph().invoke(payload)["result"]
 
-        self.assertEqual(result["status"], "passed_step_2")
+        self.assertEqual(result["status"], "passed_step_3")
         self.assertEqual(result["findings"], [])
 
     def test_rejects_solving_result_for_another_entity(self):

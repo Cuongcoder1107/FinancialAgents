@@ -102,7 +102,7 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
     answers = [
         latest_reviews[index]["answer"]
         for index in sorted(latest_reviews)
-        if latest_reviews[index].get("status") == "passed_step_2"
+        if latest_reviews[index].get("status") == "passed_step_3"
         and isinstance(latest_reviews[index].get("answer"), str)
     ]
     base_result.update(

@@ -1,4 +1,4 @@
-"""Deterministic reviewer for input, evidence, scope, and citation provenance."""
+"""Deterministic reviewer for input, evidence, citations, and calculation results."""
 
 from .graph import build_reviewer_graph
 from .validators import ReviewerError

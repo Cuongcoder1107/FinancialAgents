@@ -140,11 +140,14 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         calc_entity = entity("AAA", calculate=True)
         search_entity = entity("BBB", calculate=False)
         formula_plan = {
-            "metric": "roe",
-            "display_name": "ROE",
-            "tool_name": "calculate_roe",
+            "metric": "net_margin",
+            "display_name": "Net margin",
+            "tool_name": "calculate_net_margin",
             "result_unit": "%",
-            "operands": [{"name": "net_income", "description": "lợi nhuận sau thuế", "search_terms": ["lợi nhuận sau thuế"]}],
+            "operands": [
+                {"name": "net_income", "description": "lợi nhuận sau thuế"},
+                {"name": "net_revenue", "description": "doanh thu thuần"},
+            ],
         }
         expansion = {
             "intent": "calculate",
@@ -172,23 +175,48 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
                 "intent": payload["entity_plan"]["intent"],
                 "status": "retrieved",
                 "entity": payload["entity"],
-                "evidence_groups": [
-                    {
-                        "purpose": "operand" if payload["entity_plan"]["intent"] == "calculate" else "search",
-                        "operand_name": "net_income" if payload["entity_plan"]["intent"] == "calculate" else None,
-                        "chunks": [
-                            {
-                                "chunk_id": f"evidence-{payload['entity_index']}",
-                                "company_code": payload["entity"]["company_code"],
-                                "source": f"{payload['entity']['company_code']}.txt",
-                                "report_year": 2024,
-                                "reporting_period": "annual",
-                                "report_type": "consolidated",
-                                "text": "Evidence text.",
-                            }
-                        ],
-                    }
-                ],
+                "evidence_groups": (
+                    [
+                        {
+                            "purpose": "operand",
+                            "operand_name": operand["name"],
+                            "chunks": [
+                                {
+                                    "chunk_id": (
+                                        f"evidence-{payload['entity_index']}"
+                                        if operand["name"] == "net_income"
+                                        else f"evidence-{payload['entity_index']}-net-revenue"
+                                    ),
+                                    "company_code": payload["entity"]["company_code"],
+                                    "source": f"{payload['entity']['company_code']}.txt",
+                                    "report_year": 2024,
+                                    "reporting_period": "annual",
+                                    "report_type": "consolidated",
+                                    "text": "Evidence text.",
+                                }
+                            ],
+                        }
+                        for operand in payload["entity_plan"]["formula_plan"]["operands"]
+                    ]
+                    if payload["entity_plan"]["intent"] == "calculate"
+                    else [
+                        {
+                            "purpose": "search",
+                            "operand_name": None,
+                            "chunks": [
+                                {
+                                    "chunk_id": f"evidence-{payload['entity_index']}",
+                                    "company_code": payload["entity"]["company_code"],
+                                    "source": f"{payload['entity']['company_code']}.txt",
+                                    "report_year": 2024,
+                                    "reporting_period": "annual",
+                                    "report_type": "consolidated",
+                                    "text": "Evidence text.",
+                                }
+                            ],
+                        }
+                    ]
+                ),
                 "missing_operands": [],
             }
 
@@ -200,9 +228,14 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
                 "status": "calculated",
                 "value": 10.0,
                 "unit": "%",
-                "metric": "ROE",
+                "metric": "ROS",
+                "calculator_inputs": {"net_income": 10, "net_revenue": 100},
                 "citations": [
-                    {"operand_name": "net_income", "evidence_id": "evidence-0"}
+                    {"operand_name": "net_income", "evidence_id": "evidence-0"},
+                    {
+                        "operand_name": "net_revenue",
+                        "evidence_id": "evidence-0-net-revenue",
+                    },
                 ],
             }
         )
@@ -234,7 +267,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(result["answer"], "ROE của Company AAA năm 2024 là 10.00%.\nChiến lược của Company BBB được mô tả trong tài liệu.")
         self.assertEqual(
             [item["status"] for item in result["reviewer_results"]],
-            ["passed_step_2", "passed_step_2"],
+            ["passed_step_3", "passed_step_3"],
         )
         self.assertNotIn("answer", result["solvings"][0])
         self.assertEqual(result["generated_answers"][0]["citations"][0]["evidence_id"], "evidence-0")

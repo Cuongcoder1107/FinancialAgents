@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import math
+import re
 from typing import Any
 
+from langgraph_agents.shared.calculation_format import format_calculation_result
 from langgraph_agents.shared.schema import normalize_report_type, normalize_reporting_period
+from langgraph_agents.solving.calculators import get_calculation_tool
 
 SCOPE_FIELDS = ("report_year", "reporting_period", "report_type")
 CITATION_METADATA_FIELDS = (
@@ -395,7 +399,6 @@ def validate_step_2(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
     if payload["entity_plan"]["intent"] != "calculate":
         return findings
-
     solving = payload.get("solving_result")
     if solving is None:
         findings.append(
@@ -578,4 +581,172 @@ def validate_step_2(payload: dict[str, Any]) -> list[dict[str, Any]]:
                 }
             )
 
+    return findings
+
+
+def validate_step_3(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    """Recalculate successful results and ensure the answer states that result."""
+
+    if payload["entity_plan"]["intent"] != "calculate":
+        return []
+
+    solving = payload.get("solving_result")
+    if solving is None or solving.get("status") != "calculated":
+        return []
+
+    formula_plan = payload["entity_plan"].get("formula_plan")
+    tool_name = formula_plan.get("tool_name") if isinstance(formula_plan, dict) else None
+    if not isinstance(tool_name, str) or not tool_name:
+        return [
+            {
+                "category": "invalid_calculation_plan",
+                "reason": "Không có calculator hợp lệ trong formula_plan để tính lại.",
+            }
+        ]
+    expected_unit = formula_plan.get("result_unit")
+    if not isinstance(expected_unit, str) or not expected_unit.strip():
+        return [
+            {
+                "category": "invalid_calculation_plan",
+                "reason": "formula_plan.result_unit phải là đơn vị kết quả hợp lệ.",
+            }
+        ]
+    expected_unit = expected_unit.strip()
+    try:
+        calculator = get_calculation_tool(tool_name)
+    except ValueError as error:
+        return [
+            {
+                "category": "invalid_calculator",
+                "tool_name": tool_name,
+                "reason": str(error),
+            }
+        ]
+
+    calculator_inputs = solving.get("calculator_inputs")
+    if (
+        not isinstance(calculator_inputs, dict)
+        or set(calculator_inputs) != set(calculator.args)
+    ):
+        return [
+            {
+                "category": "invalid_calculator_inputs",
+                "expected_inputs": sorted(calculator.args),
+                "actual_inputs": (
+                    sorted(calculator_inputs)
+                    if isinstance(calculator_inputs, dict)
+                    else None
+                ),
+                "reason": "calculator_inputs phải khớp chính xác với đầu vào calculator.",
+            }
+        ]
+    if any(
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        for value in calculator_inputs.values()
+    ):
+        return [
+            {
+                "category": "invalid_calculator_inputs",
+                "reason": "Mọi calculator input phải là số hữu hạn.",
+            }
+        ]
+
+    try:
+        recalculated_value = calculator.invoke(calculator_inputs)
+    except (TypeError, ValueError) as error:
+        return [
+            {
+                "category": "calculation_recompute_failed",
+                "tool_name": tool_name,
+                "reason": str(error),
+            }
+        ]
+    if (
+        isinstance(recalculated_value, bool)
+        or not isinstance(recalculated_value, (int, float))
+        or not math.isfinite(recalculated_value)
+    ):
+        return [
+            {
+                "category": "calculation_recompute_failed",
+                "tool_name": tool_name,
+                "reason": "Calculator trả về kết quả không phải số hữu hạn.",
+            }
+        ]
+
+    recorded_value = solving.get("value")
+    if (
+        isinstance(recorded_value, bool)
+        or not isinstance(recorded_value, (int, float))
+        or not math.isfinite(recorded_value)
+    ):
+        return [
+            {
+                "category": "invalid_calculation_result",
+                "reason": "solving_result.value phải là số hữu hạn.",
+            }
+        ]
+
+    findings: list[dict[str, Any]] = []
+    recorded_unit = solving.get("unit")
+    if not isinstance(recorded_unit, str) or recorded_unit.strip() != expected_unit:
+        findings.append(
+            {
+                "category": "calculation_unit_mismatch",
+                "expected": expected_unit,
+                "actual": recorded_unit,
+                "reason": "Đơn vị kết quả Solving không khớp đơn vị khai báo trong formula_plan.",
+            }
+        )
+    if not math.isclose(recalculated_value, recorded_value, rel_tol=1e-9, abs_tol=1e-9):
+        findings.append(
+            {
+                "category": "calculation_result_mismatch",
+                "expected": recalculated_value,
+                "actual": recorded_value,
+                "reason": "Kết quả Solving không khớp khi chạy lại calculator trên calculator_inputs.",
+            }
+        )
+
+    try:
+        expected_text = format_calculation_result(recalculated_value, expected_unit)
+    except ValueError:
+        findings.append(
+            {
+                "category": "invalid_calculation_result",
+                "reason": "Không thể định dạng kết quả calculator.",
+            }
+        )
+        return findings
+    answer = payload["generated_answer"]["answer"]
+    if expected_text not in answer:
+        findings.append(
+            {
+                "category": "answer_calculation_mismatch",
+                "expected": expected_text,
+                "reason": "Câu trả lời không nêu chính xác kết quả tính đã được xác minh lại.",
+            }
+        )
+    numeric_pattern = re.compile(
+        rf"(?<![\w.])(-?\d+(?:[.,]\d+)?)\s*{re.escape(expected_unit)}(?!\w)"
+    )
+    expected_number = re.search(r"-?\d+(?:\.\d+)?", expected_text)
+    if expected_number is not None:
+        expected_decimal = float(expected_number.group())
+        for match in numeric_pattern.finditer(answer):
+            answer_number = float(match.group(1).replace(",", "."))
+            if not math.isclose(answer_number, expected_decimal, rel_tol=0, abs_tol=1e-9):
+                findings.append(
+                    {
+                        "category": "contradictory_calculation_result",
+                        "expected": expected_text,
+                        "actual": match.group(0).strip(),
+                        "reason": (
+                            "Câu trả lời có một giá trị khác với kết quả tính "
+                            "được xác minh cho cùng đơn vị."
+                        ),
+                    }
+                )
     return findings

@@ -75,12 +75,44 @@ def check_step_2(state: ReviewerState) -> dict[str, Any]:
     return output
 
 
+def route_after_step_2(state: ReviewerState) -> str:
+    route = "finalize" if state.get("findings") else "check_step_3"
+    record_agent_event(
+        "reviewer",
+        "route_after_step_2",
+        "output",
+        {"next_node": route},
+    )
+    return route
+
+
+def check_step_3(state: ReviewerState) -> dict[str, Any]:
+    record_agent_event(
+        "reviewer",
+        "check_calculation_result",
+        "input",
+        {
+            "entity_index": state["entity_index"],
+            "intent": state["entity_plan"]["intent"],
+            "solving_result": state.get("solving_result"),
+            "answer": state["generated_answer"]["answer"],
+        },
+    )
+    findings = [
+        *(state.get("findings") or []),
+        *validators.validate_step_3(dict(state)),
+    ]
+    output = {"findings": findings}
+    record_agent_event("reviewer", "check_calculation_result", "output", output)
+    return output
+
+
 def finalize(state: ReviewerState) -> dict[str, Any]:
     findings = state.get("findings") or []
     accepted = not findings
     result = {
         "entity_index": state["entity_index"],
-        "status": "passed_step_2" if accepted else "rejected",
+        "status": "passed_step_3" if accepted else "rejected",
         "findings": findings,
         "answer": state["generated_answer"]["answer"] if accepted else None,
         "citations": state["generated_answer"]["citations"] if accepted else [],
