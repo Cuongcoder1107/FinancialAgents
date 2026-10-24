@@ -29,23 +29,21 @@ mục III-A, III-E và Algorithm 1.
 
 ## Phạm vi bắt đầu lại
 
-Implementation Reviewer hiện có các node `check_step_1`, `check_step_2`,
-`check_step_3`, `decompose_claims` và `finalize` trong
-[`reviewer/graph.py`](../langgraph_agents/reviewer/graph.py). Các integration
-graph gọi Reviewer sau khi tạo answer, nhưng chưa dùng findings để chạy lại
-Expansion/Retrieval cho cùng entity.
+Implementation Reviewer cũ đã được xóa khỏi `langgraph_agents/reviewer/` cùng
+với các integration hook và tests tương ứng. Hai pipeline hiện dừng sau
+`generate_answer`, vì vậy answer trả về là bản nháp chưa được review. Kế hoạch
+này là đích để triển khai Reviewer mới từ đầu và tích hợp lại sau.
 
 Khi bắt đầu triển khai kế hoạch này:
 
-- Bỏ `decompose_claims` / Step 4 khỏi Reviewer graph và khỏi điều kiện quyết
+- Không đưa `decompose_claims` / Step 4 vào Reviewer graph hoặc điều kiện quyết
   định có được trả answer hay không. Claim decomposition không thuộc luồng
   Reviewer cốt lõi được mô tả trong paper.
 - Thay contract tuần tự `passed_step_4` / `rejected` bằng quyết định review
   phục vụ điều phối: `approved`, `retry`, hoặc `unresolved` (tên cuối cùng có
   thể chuẩn hóa khi implement).
-- Không xóa hàng loạt code Step 1–3 trước khi xác định helper/test nào còn
-  được dùng. Chuyển những kiểm tra đúng mục tiêu thành validator/helper dùng
-  chung; bỏ những node cũ không còn phù hợp sau khi graph mới đã được kiểm thử.
+- Chỉ tái sử dụng validator/helper cũ nếu được xác nhận phù hợp với contract
+  mới; không phụ thuộc vào implementation đã bị xóa.
 - Không xóa Solving, Retrieval, Expansion hay answer generation. Đây là các
   vai trò mà Reviewer cần điều phối trong vòng lặp.
 
@@ -198,11 +196,9 @@ hỏi gốc.
 - Bao gồm issue trước đó và các evidence ID đã thử để Expansion tránh lặp lại
   truy vấn/nguồn không hiệu quả.
 
-Expansion hiện nhận `review_findings` và `missing_fields`; xem
-[`expansion/state.py`](../langgraph_agents/expansion/state.py) và
-[`expansion/nodes.py`](../langgraph_agents/expansion/nodes.py). Integration cần
-truyền feedback thật từ Reviewer, không chỉ dựa vào khả năng có sẵn của
-Expansion.
+Expansion không còn nhận Reviewer feedback sau khi implementation cũ được gỡ.
+Bước này cần định nghĩa và tích hợp lại contract feedback có kiểu rõ ràng;
+không thể giả định giao diện cũ vẫn tồn tại.
 
 **Tiêu chí nghiệm thu:**
 

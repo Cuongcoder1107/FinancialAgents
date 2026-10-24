@@ -63,7 +63,6 @@ get_evidence_by_ids(...)
 
 save_tool_call(...)
 save_calculation(...)
-save_review(...)
 ```
 
 ## Quy Tắc Lưu Hiện Tại
@@ -81,7 +80,8 @@ save_review(...)
   - `skipped`
 - Retrieval result được lưu thành `evidence` và `retrieval_hits`.
 - Solving output được lưu thành `calculations` và `calculation_evidence`.
-- Reviewer output được lưu thành `reviews` và `review_findings`.
+- Các bảng `reviews`, `review_findings` và `feedback_memories` được giữ lại để
+  bảo toàn dữ liệu lịch sử, nhưng hiện không có Reviewer ghi vào các bảng này.
 - Không expose SQL tự do cho agent.
 
 ## Expansion Outputs

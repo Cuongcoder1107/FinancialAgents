@@ -56,16 +56,16 @@ START -> initialize -> expand -> retrieve -> solve -> finalize -> END
 
 Hai graph này vẫn dùng node chuẩn của orchestrator, vẫn tạo `session`, `agent_runs`, lưu output Expansion, lưu evidence và lưu calculation khi có. FastAPI không tự nối agent tuần tự ở tầng API, mà gọi các hàm `run_expansion_retrieval_pipeline()` và `run_expansion_retrieval_solving_pipeline()`.
 
-Routing hiện tại:
+Luồng trong hai integration graph hiện tại:
 
 - `Expansion.intent == other` hoặc không có entity -> `finalize`.
-- `search` -> `retrieve` -> `review` -> `finalize`.
-- `calculate` -> `retrieve` -> `solve` -> `review` -> `finalize`.
-- `Solving.status == needs_data` -> quay lại `expand` nếu còn retrieval budget, nếu hết thì `finalize`.
-- `Reviewer.verdict == accept` -> `finalize`.
-- `Reviewer.verdict == blocked` -> `finalize`.
-- Review finding có `action=rerun_solving` -> quay lại `solve` nếu còn review budget.
-- Review finding có `action=query_more` -> quay lại `expand` nếu còn retrieval budget.
+- Expansion + Retrieval: xử lý entity theo thứ tự, tạo answer cho entity có intent
+  `search`, rồi finalize.
+- Expansion + Retrieval + Solving: entity `calculate` đi qua Solving trước khi
+  tạo answer; entity `search` đi thẳng từ Retrieval sang answer generation.
+- Reviewer hiện đã được gỡ; không có review loop, routing theo verdict hay
+  supplemental retrieval. Kết quả pipeline có `review_status=not_reviewed` để
+  API client nhận biết answer chưa được kiểm định.
 
 ## Persistence hiện tại
 
@@ -77,8 +77,9 @@ Orchestrator dùng `ArtifactRepository` trong `Test/storage/repositories.py` đ�
 - `retrieval_hits`
 - `calculations`
 - `calculation_evidence`
-- `reviews`
-- `review_findings`
+
+Schema review/feedback cũ vẫn tồn tại để bảo toàn dữ liệu lịch sử; pipeline hiện
+tại không ghi review mới.
 
 LangGraph checkpoint hiện dùng `MemorySaver`. Checkpoint chỉ nằm trong RAM, còn artifact nghiệp vụ vẫn lưu MySQL. Với workflow request-response hiện tại, cách này đủ cho base runtime. Nếu sau này cần resume chính xác sau khi process chết, có thể bổ sung MySQL checkpointer hoặc cơ chế resume riêng.
 
@@ -89,7 +90,7 @@ LangGraph checkpoint hiện dùng `MemorySaver`. Checkpoint chỉ nằm trong RA
 - build/start/finish workflow
 - enter/exit từng node
 - tạo `agent_run`
-- số evidence/calculation/review đã lưu
+- số evidence/calculation đã lưu
 - routing sau mỗi node
 - exception khi node fail
 
@@ -100,7 +101,7 @@ Logger không ghi raw evidence, prompt hoặc payload lớn.
 - Chưa có persistent checkpointer cho LangGraph.
 - Chưa có resume/idempotency sâu theo từng run nếu process chết giữa node.
 - Chưa nối entity-by-entity loop trong LangGraph dù Retrieval agent đã hỗ trợ `retrieve_entity_plan()`.
-- Luồng `expand` bổ sung hiện vẫn gọi cùng `expand_query(question)`, chưa truyền contract riêng cho missing fields/finding.
+- Reviewer-driven re-expansion/retrieval chưa được tích hợp lại.
 - Câu trả lời cuối trong `finalize` còn base, chưa có agent tổng hợp answer riêng.
-- Search flow review hiện dùng retrieval result làm answer tạm, chưa có answer-generation agent.
-
+- Answer Generation hiện có trong integration pipeline nhưng kết quả chưa qua
+  Reviewer.

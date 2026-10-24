@@ -1,6 +1,6 @@
 # Database Tables
 
-Tài liệu này mô tả các bảng lưu artifact runtime của workflow. Agent không truy cập trực tiếp database; orchestrator, API wrapper và storage repository chịu trách nhiệm tạo session, lưu input/output agent, evidence, kết quả tính toán và review.
+Tài liệu này mô tả schema artifact của workflow. Agent không truy cập trực tiếp database; orchestrator, API wrapper và storage repository chịu trách nhiệm tạo session, lưu input/output agent, evidence và kết quả tính toán. Các bảng review/feedback cũ vẫn được giữ để bảo toàn dữ liệu nhưng hiện không có Reviewer ghi dữ liệu mới.
 
 ## Tổng Quan
 

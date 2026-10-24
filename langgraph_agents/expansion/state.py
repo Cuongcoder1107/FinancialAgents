@@ -8,8 +8,6 @@ from typing import Annotated, Any, TypedDict
 
 class ExpansionInput(TypedDict, total=False):
     question: str
-    review_findings: list[dict[str, Any]]
-    missing_fields: list[str]
 
 
 class ExpansionOutput(TypedDict, total=False):
@@ -30,4 +28,3 @@ class PlanEntityInput(TypedDict):
     question: str
     entity: dict[str, Any]
     entity_index: int
-    feedback: dict[str, Any] | None

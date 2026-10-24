@@ -138,5 +138,7 @@ Response chính:
 - Hai endpoint này vẫn lưu dữ liệu vào MySQL như full workflow.
 - Nếu `Expansion.intent = other`, Retrieval và Solving sẽ bị bỏ qua.
 - Nếu `Expansion.intent = search`, endpoint thứ hai chỉ chạy Expansion + Retrieval rồi `finalize`, không gọi Solving.
-- Full workflow có Reviewer vẫn dùng endpoint `POST /workflow/query`.
+- Reviewer hiện đang được triển khai lại; các pipeline rút gọn trả answer nháp
+  chưa qua bước review. Trường `result.review_status` có giá trị
+  `not_reviewed` trong thời gian này.
 - LangGraph checkpoint hiện dùng `MemorySaver`; MySQL lưu artifact nghiệp vụ, không lưu checkpoint nội bộ của LangGraph.

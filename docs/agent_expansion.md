@@ -55,7 +55,6 @@ END
 - Trích các entity nguyên tử: 1 công ty + 1 năm + 1 kỳ + 1 loại báo cáo. Nếu câu hỏi có nhiều công ty/năm thì tách thành nhiều entity.
 - Câu hỏi không liên quan tài chính: `entities = []` kèm `direct_response`.
 - `validators.validate_extraction_result` bắt buộc output đúng `{entities, direct_response}`. Nếu sai, `error` được ghi vào state và node tự lặp lại, tối đa `max_retries` (mặc định 2).
-- `review_findings` và `missing_fields` (nếu Reviewer gửi) được đưa vào prompt.
 - Cạnh điều kiện `route_after_extraction`: lặp lại, sang `resolve_companies`, hoặc sang `finalize` khi intent là `other`.
 
 ### 2. `resolve_companies`
@@ -84,7 +83,7 @@ END
 
 | Trường | Ý nghĩa |
 |---|---|
-| `question`, `review_findings`, `missing_fields` | Input |
+| `question` | Input |
 | `attempts`, `error` | Điều khiển retry |
 | `intent`, `direct_response`, `entities` | Kết quả trích xuất |
 | `entity_plans` | Do các worker song song ghi, gộp bằng reducer `add` |
@@ -140,7 +139,7 @@ build_expansion_graph(
     get_formula_plan=None, list_metrics=None, max_retries=2,
 ) -> CompiledStateGraph
 
-expand_query(question, *, review_findings=None, missing_fields=None, **graph_kwargs) -> dict
+expand_query(question, **graph_kwargs) -> dict
 ```
 
 Mọi dependency (LLM, tool) đều inject được, nên test bằng fake mà không cần mạng, Neo4j hay API key.
@@ -155,7 +154,7 @@ Chạy API với LLM thật, trong thư mục `Test/`:
 
 Mở `http://127.0.0.1:8000/docs`. Endpoint: `GET /health`, `POST /agents/expansion`.
 
-Request tối thiểu chỉ cần `question`. `review_findings` và `missing_fields` chỉ dùng khi Reviewer phản hồi ngược. `include_trace: true` trả thêm danh sách node đã chạy. Lỗi cấu hình LLM trả 503, output không hợp lệ trả 422.
+Request chỉ cần `question`. `include_trace: true` trả thêm danh sách node đã chạy. Lỗi cấu hình LLM trả 503, output không hợp lệ trả 422.
 
 Test đơn vị với fake LLM:
 

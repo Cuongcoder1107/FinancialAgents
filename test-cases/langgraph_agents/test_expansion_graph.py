@@ -97,8 +97,6 @@ class ExpansionGraphTests(unittest.TestCase):
         graph = build_expansion_graph(llm=llm, **tools)
         payload = {
             "question": "ROE VNM 2023",
-            "review_findings": [],
-            "missing_fields": [],
         }
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -163,11 +161,6 @@ class ExpansionGraphTests(unittest.TestCase):
             search_candidates=search,
         )
         self.assertEqual(result["entities"][0]["company_code"], "VNM")
-
-    def test_review_feedback_reaches_extraction_prompt(self):
-        llm = FakeLLM({"entities": [scope("VNM")], "direct_response": None}, plans={"VNM": SEARCH_PLAN})
-        expand_query("VNM 2023", llm=llm, missing_fields=["report_year"], **tools)
-        self.assertIn("report_year", llm.calls[0][1])
 
     def test_graph_is_a_compiled_langgraph_with_expected_nodes(self):
         graph = build_expansion_graph(llm=FakeLLM({"entities": [], "direct_response": "x"}), **tools)

@@ -282,47 +282,6 @@ class FakeAnswerLLM:
         )
 
 
-class FakeReviewerGraph:
-    def invoke(self, payload):
-        return {
-            "result": {
-                "entity_index": payload["entity_index"],
-                "decision": "approved",
-                "findings": [],
-                "review_round": payload["review_round"],
-                "answer": payload["generated_answer"]["answer"],
-                "citations": payload["generated_answer"]["citations"],
-            }
-        }
-
-
-class RetryReviewerGraph:
-    def __init__(self, *, always_needs_retrieval=False):
-        self.always_needs_retrieval = always_needs_retrieval
-        self.calls = []
-
-    def invoke(self, payload):
-        self.calls.append(payload)
-        if self.always_needs_retrieval or len(self.calls) == 1:
-            return {
-                "result": {
-                    "entity_index": payload["entity_index"],
-                    "decision": "needs_retrieval",
-                    "findings": [
-                        {
-                            "category": "missing_detail",
-                            "reason": "Cần truy vấn lại theo thuật ngữ cụ thể.",
-                            "required_search_terms": ["chiến lược tăng trưởng"],
-                        }
-                    ],
-                    "review_round": payload["review_round"],
-                    "answer": None,
-                    "citations": [],
-                }
-            }
-        return FakeReviewerGraph().invoke(payload)
-
-
 def expansion_result():
     other_plan = {"entity_index": 1, "intent": "other", "retrieval_plan": {}, "formula_plan": None}
     plan1 = {**SEARCH_PLAN, "entity_index": 2}
@@ -344,7 +303,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self._log_path_patch.start()
         self.addCleanup(self._log_path_patch.stop)
 
-    def _graph(self, expansion, rows=None, fetch=None, reviewer=None):
+    def _graph(self, expansion, rows=None, fetch=None):
         retrieval = build_retrieval_graph(
             embed=fake_embed(),
             fetch_chunks=fetch or fake_fetch(rows or {"table": TABLE_ROWS, "text": TEXT_ROWS}),
@@ -353,7 +312,6 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
             expansion_graph=FakeExpansionGraph(expansion),
             retrieval_graph=retrieval,
             answer_llm=FakeAnswerLLM(),
-            reviewer_graph=reviewer or FakeReviewerGraph(),
         )
 
     def test_work_queue_skips_other_plans_and_keeps_indexes(self):
@@ -385,7 +343,7 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         self.assertEqual(result["retrievals"], [])
         self.assertEqual(result["direct_response"], "Xin chào")
 
-    def test_review_requests_bounded_supplemental_retrieval(self):
+    def test_pipeline_returns_generated_answer_without_reviewer(self):
         expansion = {
             "intent": "search",
             "direct_response": None,
@@ -412,37 +370,21 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
                 }
 
         retrieval = RecordingRetrieval()
-        reviewer = RetryReviewerGraph()
         graph = build_expansion_retrieval_graph(
             expansion_graph=FakeExpansionGraph(expansion),
             retrieval_graph=retrieval,
             answer_llm=FakeAnswerLLM(),
-            reviewer_graph=reviewer,
         )
 
         result = graph.invoke({"question": "Chiến lược AAA là gì?"})["result"]
 
-        self.assertEqual(len(retrieval.calls), 2)
-        self.assertIn(
-            "chiến lược tăng trưởng",
-            retrieval.calls[1]["entity_plan"]["retrieval_plan"]["keywords"],
-        )
-        self.assertEqual([item["decision"] for item in result["reviewer_results"]], ["approved"])
-        self.assertEqual(result["reviewer_results"][0]["review_round"], 1)
+        self.assertEqual(len(retrieval.calls), 1)
         self.assertEqual(len(result["generated_answers"]), 1)
-        self.assertEqual(len(result["answers"]), 1)
-
-    def test_review_stops_after_two_supplemental_retrieval_rounds(self):
-        reviewer = RetryReviewerGraph(always_needs_retrieval=True)
-        graph = self._graph(expansion_result(), reviewer=reviewer)
-
-        result = graph.invoke({"question": "q"})["result"]
-
-        self.assertEqual(len(reviewer.calls), 3)
-        self.assertEqual(result["reviewer_results"][0]["decision"], "needs_retrieval")
-        self.assertEqual(result["reviewer_results"][0]["review_round"], 2)
-        self.assertEqual(result["answers"], [])
-        self.assertIsNone(result["answer"])
+        self.assertEqual(
+            result["answers"], ["Đây là câu trả lời được tổng hợp từ báo cáo."]
+        )
+        self.assertEqual(result["review_status"], "not_reviewed")
+        self.assertNotIn("reviewer_results", result)
 
     def test_failed_entity_does_not_stop_others(self):
         def flaky(payload):
@@ -454,17 +396,6 @@ class ExpansionRetrievalGraphTests(unittest.TestCase):
         statuses = {r["entity_index"]: r["status"] for r in result["retrievals"]}
         self.assertEqual(statuses, {0: "retrieved", 2: "failed"})
         self.assertIn("boom", result["retrievals"][1]["error"])
-
-    def test_forwards_feedback_to_expansion(self):
-        expansion = FakeExpansionGraph(expansion_result())
-        graph = build_expansion_retrieval_graph(
-            expansion_graph=expansion,
-            retrieval_graph=build_retrieval_graph(embed=fake_embed(), fetch_chunks=fake_fetch({"table": TABLE_ROWS, "text": TEXT_ROWS})),
-            answer_llm=FakeAnswerLLM(),
-            reviewer_graph=FakeReviewerGraph(),
-        )
-        graph.invoke({"question": "q", "missing_fields": ["report_year"]})
-        self.assertEqual(expansion.inputs[0]["missing_fields"], ["report_year"])
 
     def test_expansion_retrieval_pipeline_keeps_nested_retrieval_events(self):
         with tempfile.TemporaryDirectory() as temp_dir:

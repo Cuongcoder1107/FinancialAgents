@@ -38,7 +38,7 @@ def _require_non_empty_string(name: str, value: Any) -> str:
 
 
 class ArtifactRepository:
-    """CRUD helpers for sessions, agent runs, evidence, calculations, and reviews."""
+    """CRUD helpers for sessions, agent runs, evidence, and calculations."""
 
     def __init__(self, connection: Any) -> None:
         self.connection = connection
@@ -607,53 +607,3 @@ class ArtifactRepository:
             self.connection.rollback()
             raise
         return calculation_id
-
-    def save_review(
-        self,
-        *,
-        session_id: str,
-        review_run_id: str,
-        review_output: JSONDict,
-        review_id: str | None = None,
-    ) -> str:
-        review_id = review_id or new_id("review")
-        verdict = review_output.get("verdict")
-        summary = review_output.get("summary")
-        if verdict not in {"accept", "revise", "blocked"}:
-            raise StorageRepositoryError(f"Invalid review verdict: {verdict!r}")
-        if not isinstance(summary, str) or not summary.strip():
-            raise StorageRepositoryError("review summary must be non-empty.")
-        try:
-            cursor = self._execute(
-                """
-                INSERT INTO reviews (review_id, session_id, review_run_id, verdict, summary)
-                VALUES (%s, %s, %s, %s, %s)
-                """,
-                (review_id, session_id, review_run_id, verdict, summary),
-            )
-            cursor.close()
-            for finding in review_output.get("findings") or []:
-                cursor = self._execute(
-                    """
-                    INSERT INTO review_findings (
-                        finding_id, review_id, category, severity, description,
-                        action, finding_json
-                    )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """,
-                    (
-                        new_id("finding"),
-                        review_id,
-                        finding.get("category"),
-                        finding.get("severity"),
-                        finding.get("description"),
-                        finding.get("action"),
-                        _json_dumps(finding),
-                    ),
-                )
-                cursor.close()
-            self.connection.commit()
-        except Exception:
-            self.connection.rollback()
-            raise
-        return review_id

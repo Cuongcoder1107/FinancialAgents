@@ -70,9 +70,6 @@ def build_expansion_graph(
 
 def expand_query(
     question: str,
-    *,
-    review_findings: list[dict[str, Any]] | None = None,
-    missing_fields: list[str] | None = None,
     **graph_kwargs: Any,
 ) -> dict[str, Any]:
     """Drop-in replacement for the legacy ``expand_query`` backed by the subgraph."""
@@ -80,11 +77,5 @@ def expand_query(
     if not question or not question.strip():
         raise QueryExpansionError("The user question cannot be empty.")
     graph = build_expansion_graph(**graph_kwargs)
-    output = graph.invoke(
-        {
-            "question": question.strip(),
-            "review_findings": review_findings or [],
-            "missing_fields": missing_fields or [],
-        }
-    )
+    output = graph.invoke({"question": question.strip()})
     return output["result"]

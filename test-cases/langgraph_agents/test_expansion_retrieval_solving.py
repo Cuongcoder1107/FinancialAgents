@@ -51,20 +51,6 @@ class FakeAnswerLLM:
         )
 
 
-class FakeReviewerGraph:
-    def invoke(self, payload):
-        return {
-            "result": {
-                "entity_index": payload["entity_index"],
-                "decision": "approved",
-                "findings": [],
-                "review_round": payload["review_round"],
-                "answer": payload["generated_answer"]["answer"],
-                "citations": payload["generated_answer"]["citations"],
-            }
-        }
-
-
 class FailIfCalledAnswerLLM:
     def invoke(self, _messages):
         raise AssertionError("LLM must not generate an answer without sufficient data")
@@ -222,7 +208,6 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             retrieval_graph=retrieval_graph,
             solving_graph=solving_graph,
             answer_llm=answer_llm,
-            reviewer_graph=FakeReviewerGraph(),
         )
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -248,6 +233,8 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(result["generated_answers"][1]["citations"][0]["evidence_id"], "evidence-1")
         self.assertEqual([call["intent"] for call in answer_llm.calls], ["calculate", "search"])
         self.assertEqual(result["retrievals"][1]["intent"], "search")
+        self.assertEqual(result["review_status"], "not_reviewed")
+        self.assertNotIn("reviewer_results", result)
         self.assertEqual(log_data["status"], "completed")
         logged_steps = {
             (event["agent"], event["step"], event["phase"]) for event in log_data["events"]
@@ -273,7 +260,6 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             retrieval_graph=retrieval_graph,
             solving_graph=solving_graph,
             answer_llm=answer_llm,
-            reviewer_graph=FakeReviewerGraph(),
         ).invoke({"question": "Xin chào"})["result"]
 
         self.assertEqual(result["answer"], "Xin chào")

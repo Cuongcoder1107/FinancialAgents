@@ -67,14 +67,6 @@ def invoke_json(
     return parsed
 
 
-def _feedback(state: ExpansionState) -> dict[str, Any] | None:
-    findings = state.get("review_findings") or []
-    missing = state.get("missing_fields") or []
-    if not findings and not missing:
-        return None
-    return {"review_findings": findings, "missing_fields": missing}
-
-
 def _run_tool(tool: Runnable, payload: Any, *, step: str) -> Any:
     tool_name = getattr(tool, "name", type(tool).__name__)
     record_agent_event("expansion", step, "tool_input", {"tool": tool_name, "payload": payload})
@@ -95,10 +87,9 @@ def extract_entities(state: ExpansionState, deps: ExpansionDeps) -> dict[str, An
     question = state["question"]
     attempts = state.get("attempts", 0)
     payload: Any = question
-    feedback = _feedback(state)
-    if feedback or state.get("error"):
+    if state.get("error"):
         payload = json.dumps(
-            {"question": question, "review_feedback": feedback, "previous_error": state.get("error")},
+            {"question": question, "previous_error": state.get("error")},
             ensure_ascii=False,
         )
 
@@ -208,13 +199,10 @@ def fan_out_plans(state: ExpansionState) -> list[Send] | str:
     if not entities:
         record_agent_event("expansion", "fan_out_plans", "output", {"next_node": "finalize"})
         return "finalize"
-    feedback = _feedback(state)
     sends = [
         Send(
             "plan_entity",
-            PlanEntityInput(
-                question=state["question"], entity=entity, entity_index=index, feedback=feedback
-            ),
+            PlanEntityInput(question=state["question"], entity=entity, entity_index=index),
         )
         for index, entity in enumerate(entities)
     ]
@@ -236,7 +224,6 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
             "question": payload["question"],
             "entity": payload["entity"],
             "supported_metrics": supported_metrics,
-            "review_feedback": payload.get("feedback"),
         },
         ensure_ascii=False,
         indent=2,
