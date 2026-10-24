@@ -35,7 +35,7 @@ class FakeLLM:
         from langgraph_agents.expansion.skills.company_resolution import COMPANY_RESOLUTION_SYSTEM_PROMPT
         from langgraph_agents.expansion.skills.entity_planning import ENTITY_PLANNING_SYSTEM_PROMPT
 
-        if system == ENTITY_PLANNING_SYSTEM_PROMPT:
+        if system.startswith(ENTITY_PLANNING_SYSTEM_PROMPT):
             entity = json.loads(user)["entity"]
             reply = self.plans[entity["company_code"] or entity["company_name"]]
             kind = "plan"
@@ -134,6 +134,67 @@ class ExpansionGraphTests(unittest.TestCase):
         self.assertFalse(result["entities"][1]["need_calculate"])
         self.assertEqual(result["entities"][0]["company_name"], "Cong ty VNM")
         self.assertEqual(result["entity_plans"][0]["formula_plan"]["metric"], "roe")
+
+    def test_retry_replanning_uses_review_feedback_without_changing_entity_scope(self):
+        llm = FakeLLM(
+            {"entities": [], "direct_response": None},
+            plans={"VNM": ROE_PLAN},
+        )
+        graph = build_expansion_graph(llm=llm, **tools)
+        entity = {
+            **scope("VNM"),
+            "key": {"semantic_query": "ROE", "keywords": ["ROE"]},
+            "need_calculate": True,
+        }
+        from langgraph_agents.expansion.tools import get_formula_plan_for_metric
+
+        original_formula = get_formula_plan_for_metric.invoke({"metric_key": "roe"})
+        previous_plan = {
+            "entity_index": 0,
+            "intent": "calculate",
+            "metric_key": "roe",
+            "formula_plan": original_formula,
+            "retrieval_plan": {
+                "semantic_query": "ROE",
+                "keywords": ["ROE"],
+                "required_chunk_type": "table",
+            },
+        }
+        feedback = [
+            {
+                "category": "missing_evidence",
+                "code": "missing_operand",
+                "operand_name": "ending_equity",
+                "search_hints": ["vốn chủ sở hữu số đầu kỳ"],
+            }
+        ]
+
+        output = graph.invoke(
+            {
+                "question": "ROE VNM 2023",
+                "review_feedback": feedback,
+                "review_entity": entity,
+                "review_entity_plan": previous_plan,
+                "review_entity_index": 0,
+            }
+        )["result"]
+
+        planning_payload = json.loads(next(user for kind, user in llm.calls if kind == "plan"))
+        self.assertEqual(planning_payload["review_feedback"], feedback)
+        self.assertEqual(output["entity"], entity)
+        self.assertEqual(output["entity_plan"]["entity_index"], 0)
+        self.assertEqual(output["entity_plan"]["intent"], "calculate")
+        self.assertEqual(output["entity_plan"]["metric_key"], "roe")
+        self.assertEqual(
+            output["entity_plan"]["formula_plan"]["metric"],
+            original_formula["metric"],
+        )
+        ending_equity = next(
+            operand
+            for operand in output["entity_plan"]["formula_plan"]["operands"]
+            if operand["name"] == "ending_equity"
+        )
+        self.assertIn("vốn chủ sở hữu số đầu kỳ", ending_equity["search_terms"])
 
     def test_extraction_retries_after_invalid_output(self):
         llm = FakeLLM(["not json", {"entities": [scope("VNM")], "direct_response": None}], plans={"VNM": ROE_PLAN})

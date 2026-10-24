@@ -14,14 +14,14 @@ from langgraph_agents.integration.expansion_retrieval import (
     ExpansionRetrievalState,
     build_work_queue,
     expand,
-    finalize as finalize_expansion_retrieval,
-    retrieve_entity,
     route_after_expand,
-    route_after_retrieve,
 )
+from langgraph_agents.expansion.validators import QueryExpansionError
 from langgraph_agents.integration.answer_generation import (
     generate_answer,
 )
+from langgraph_agents.reviewer.graph import review_entity as review_one_entity
+from langgraph_agents.reviewer.state import ReviewIssue
 from langgraph_agents.retrieval.graph import build_retrieval_graph
 from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.graph import build_solving_graph
@@ -32,6 +32,108 @@ from langgraph_agents.solving.validators import SolvingError
 class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
     solvings: Annotated[list[dict[str, Any]], add]
     generated_answers: Annotated[list[dict[str, Any]], add]
+    review_round: int
+    max_review_rounds: int
+    review_history: Annotated[list[dict[str, Any]], add]
+
+
+def expand_for_review(
+    state: ExpansionRetrievalSolvingState,
+    *,
+    expansion_graph: Any,
+    max_review_rounds: int,
+) -> dict[str, Any]:
+    result = expand(state, expansion_graph=expansion_graph)
+    return {
+        **result,
+        "review_round": 1,
+        "max_review_rounds": max_review_rounds,
+        "review_history": [],
+    }
+
+
+def _latest_retrieval(state: ExpansionRetrievalSolvingState, entity_index: int) -> dict[str, Any]:
+    return next(
+        item
+        for item in reversed(state.get("retrievals") or [])
+        if item["entity_index"] == entity_index
+    )
+
+
+def _merge_retrieval_evidence(
+    previous: dict[str, Any] | None,
+    current: dict[str, Any],
+) -> dict[str, Any]:
+    if previous is None:
+        return {**current, "latest_retrieval_status": current.get("status")}
+
+    groups_by_key: dict[tuple[Any, Any], dict[str, Any]] = {}
+    ordered_keys: list[tuple[Any, Any]] = []
+    for group in [*(previous.get("evidence_groups") or []), *(current.get("evidence_groups") or [])]:
+        key = (group.get("purpose"), group.get("operand_name"))
+        if key not in groups_by_key:
+            groups_by_key[key] = {**group, "chunks": []}
+            ordered_keys.append(key)
+        merged_group = groups_by_key[key]
+        existing_by_id: dict[str, list[dict[str, Any]]] = {}
+        for chunk in merged_group["chunks"]:
+            existing_by_id.setdefault(chunk["chunk_id"], []).append(chunk)
+        for chunk in group.get("chunks", []):
+            evidence_id = chunk["chunk_id"]
+            same_version = any(existing == chunk for existing in existing_by_id.get(evidence_id, []))
+            if not same_version:
+                merged_group["chunks"].append(chunk)
+                existing_by_id.setdefault(evidence_id, []).append(chunk)
+
+    groups = [groups_by_key[key] for key in ordered_keys]
+    missing_operands = sorted(
+        {
+            group["operand_name"]
+            for group in groups
+            if group.get("purpose") == "operand" and not group.get("chunks")
+        }
+    )
+    has_evidence = any(group.get("chunks") for group in groups)
+    if current.get("status") == "failed":
+        status = "failed"
+    elif not has_evidence or missing_operands:
+        status = "needs_evidence"
+    else:
+        status = "retrieved"
+    return {
+        **current,
+        "status": status,
+        "latest_retrieval_status": current.get("status"),
+        "evidence_groups": groups,
+        "missing_operands": missing_operands,
+        "debug": {
+            **(current.get("debug") or {}),
+            "review_rounds_merged": True,
+        },
+    }
+
+
+def retrieve_current_entity(
+    state: ExpansionRetrievalSolvingState,
+    *,
+    retrieval_graph: Any,
+) -> dict[str, Any]:
+    item = state["queue"][state["cursor"]]
+    payload = {"question": state["question"], **item}
+    record_agent_event("expansion_retrieval_solving", "retrieve_entity", "input", payload)
+    current = retrieval_graph.invoke(payload)["result"]
+    previous = next(
+        (
+            result
+            for result in reversed(state.get("retrievals") or [])
+            if result["entity_index"] == item["entity_index"]
+        ),
+        None,
+    )
+    result = _merge_retrieval_evidence(previous, current)
+    output = {"retrievals": [result]}
+    record_agent_event("expansion_retrieval_solving", "retrieve_entity", "output", output)
+    return output
 
 
 def route_after_retrieval(state: ExpansionRetrievalSolvingState) -> str:
@@ -54,9 +156,11 @@ def route_after_retrieval(state: ExpansionRetrievalSolvingState) -> str:
     return route
 
 
-def solve_entity(state: ExpansionRetrievalSolvingState, *, solving_graph: Any) -> dict[str, Any]:
-    item = state["queue"][state["cursor"] - 1]
-    retrieval_result = (state.get("retrievals") or [])[-1]
+def solve_current_entity(
+    state: ExpansionRetrievalSolvingState, *, solving_graph: Any
+) -> dict[str, Any]:
+    item = state["queue"][state["cursor"]]
+    retrieval_result = _latest_retrieval(state, item["entity_index"])
     payload = {
         "question": state["question"],
         "entity_index": item["entity_index"],
@@ -86,36 +190,162 @@ def solve_entity(state: ExpansionRetrievalSolvingState, *, solving_graph: Any) -
     return output
 
 
+def generate_current_answer(
+    state: ExpansionRetrievalSolvingState, *, answer_llm: Any
+) -> dict[str, Any]:
+    # Answer Generation selects cursor - 1, while this graph keeps the cursor on
+    # the current entity until review finalizes it.
+    return generate_answer({**state, "cursor": state["cursor"] + 1}, llm=answer_llm)
+
+
+def review_current_entity(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
+    item = state["queue"][state["cursor"]]
+    entity_index = item["entity_index"]
+    retrieval_result = _latest_retrieval(state, entity_index)
+    draft_answer = next(
+        answer
+        for answer in reversed(state.get("generated_answers") or [])
+        if answer["entity_index"] == entity_index
+    )
+    solving_result = next(
+        (
+            result
+            for result in reversed(state.get("solvings") or [])
+            if result["entity_index"] == entity_index
+        ),
+        None,
+    )
+    result = review_one_entity(
+        question=state["question"],
+        entity_index=entity_index,
+        entity=item["entity"],
+        entity_plan=item["entity_plan"],
+        retrieval_result=retrieval_result,
+        solving_result=solving_result,
+        draft_answer=draft_answer,
+        review_round=state["review_round"],
+        max_review_rounds=state["max_review_rounds"],
+        previous_issues=(
+            state["review_history"][-1]["issues"]
+            if state.get("review_history")
+            and state["review_history"][-1]["entity_index"] == entity_index
+            else []
+        ),
+    )
+    record_agent_event("expansion_retrieval_solving", "review_entity", "output", result)
+    return {"review_history": [result]}
+
+
+def replan_for_retry(
+    state: ExpansionRetrievalSolvingState,
+    *,
+    expansion_graph: Any,
+) -> dict[str, Any]:
+    item = state["queue"][state["cursor"]]
+    latest_review = state["review_history"][-1]
+    issues: list[ReviewIssue] = latest_review["issues"]
+    payload = {
+        "question": state["question"],
+        "review_feedback": issues,
+        "review_entity": item["entity"],
+        "review_entity_plan": item["entity_plan"],
+        "review_entity_index": item["entity_index"],
+    }
+    record_agent_event("expansion_retrieval_solving", "replan_for_retry", "input", payload)
+    replanned = expansion_graph.invoke(payload)["result"]
+    if replanned.get("entity_index") != item["entity_index"] or replanned.get("entity") != item["entity"]:
+        raise QueryExpansionError(
+            "Expansion retry replanning changed the current entity or entity_index."
+        )
+    new_plan = replanned.get("entity_plan")
+    if not isinstance(new_plan, dict) or new_plan.get("intent") != item["entity_plan"]["intent"]:
+        raise QueryExpansionError(
+            "Expansion retry replanning changed or omitted the current intent."
+        )
+    if new_plan.get("metric_key") != item["entity_plan"].get("metric_key"):
+        raise QueryExpansionError(
+            "Expansion retry replanning changed the current calculation metric."
+        )
+    queue = list(state["queue"])
+    queue[state["cursor"]] = {**item, "entity_plan": new_plan}
+    result = {
+        "queue": queue,
+        "review_round": state["review_round"] + 1,
+    }
+    record_agent_event("expansion_retrieval_solving", "replan_for_retry", "output", result)
+    return result
+
+
+def route_after_review(state: ExpansionRetrievalSolvingState) -> str:
+    decision = state["review_history"][-1]["decision"]
+    return "replan_for_retry" if decision == "retry" else "advance_after_review"
+
+
+def advance_after_review(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
+    return {"cursor": state["cursor"] + 1, "review_round": 1}
+
+
+def route_after_advance(state: ExpansionRetrievalSolvingState) -> str:
+    return "retrieve_entity" if state["cursor"] < len(state.get("queue") or []) else "finalize"
+
+
 def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
     record_agent_event("expansion_retrieval_solving", "finalize", "input", dict(state))
-    base_result = finalize_expansion_retrieval(state)["result"]
-    latest_solvings = {
-        item["entity_index"]: item for item in state.get("solvings") or []
-    }
-    latest_generated = {
-        item["entity_index"]: item for item in state.get("generated_answers") or []
-    }
+    expansion = state["expansion"]
+    latest_by_entity: dict[int, dict[str, Any]] = {}
+    latest_retrievals: dict[int, dict[str, Any]] = {}
+    latest_solvings: dict[int, dict[str, Any]] = {}
+    latest_drafts: dict[int, dict[str, Any]] = {}
+    for result in state.get("review_history") or []:
+        latest_by_entity[result["entity_index"]] = result
+    for result in state.get("retrievals") or []:
+        latest_retrievals[result["entity_index"]] = result
+    for result in state.get("solvings") or []:
+        latest_solvings[result["entity_index"]] = result
+    for result in state.get("generated_answers") or []:
+        latest_drafts[result["entity_index"]] = result
+    reviews = [latest_by_entity[index] for index in sorted(latest_by_entity)]
     solvings = [latest_solvings[index] for index in sorted(latest_solvings)]
-    generated_answers = [latest_generated[index] for index in sorted(latest_generated)]
+    generated_answers = [latest_drafts[index] for index in sorted(latest_drafts)]
     answers = [
-        latest_generated[index]["answer"]
-        for index in sorted(latest_generated)
-        if isinstance(latest_generated[index].get("answer"), str)
+        review["approved_answer"]["answer"]
+        for review in reviews
+        if review["decision"] == "approved"
+        and isinstance(review.get("approved_answer"), dict)
+        and isinstance(review["approved_answer"].get("answer"), str)
     ]
-    base_result.update(
-        {
-            "review_status": "not_reviewed",
+    if not reviews:
+        review_status = "not_reviewed"
+    elif all(review["decision"] == "approved" for review in reviews):
+        review_status = "approved"
+    elif all(review["decision"] == "unresolved" for review in reviews):
+        review_status = "unresolved"
+    else:
+        review_status = "partially_approved"
+    approved_answer = "\n".join(answers) if answers else (
+        expansion["direct_response"] if not state.get("queue") else None
+    )
+    result = {
+        "result": {
+            "question": state["question"],
+            "intent": expansion["intent"],
+            "direct_response": expansion["direct_response"],
+            "expansion": expansion,
+            "review_status": review_status,
+            "review_results": reviews,
+            "review_history": state.get("review_history") or [],
+            "retrievals": [
+                latest_retrievals[index] for index in sorted(latest_retrievals)
+            ],
+            "retrieval_history": state.get("retrievals") or [],
             "solvings": solvings,
+            "solving_history": state.get("solvings") or [],
+            "draft_answers": generated_answers,
             "generated_answers": generated_answers,
             "answers": answers,
-            "answer": (
-                "\n".join(answers)
-                if answers
-                else base_result["direct_response"] if not state.get("queue") else None
-            ),
+            "answer": approved_answer,
         }
-    )
-    result = {"result": base_result}
+    }
     record_agent_event("expansion_retrieval_solving", "finalize", "output", result)
     return result
 
@@ -126,6 +356,7 @@ def build_expansion_retrieval_solving_graph(
     retrieval_graph: Any = None,
     solving_graph: Any = None,
     answer_llm: Any = None,
+    max_review_rounds: int = 2,
 ):
     """Compile the full financial-question pipeline with injectable subgraphs."""
 
@@ -141,26 +372,53 @@ def build_expansion_retrieval_solving_graph(
         input_schema=ExpansionRetrievalInput,
         output_schema=ExpansionRetrievalOutput,
     )
-    builder.add_node("expand", lambda state: expand(state, expansion_graph=expansion_graph))
+    if isinstance(max_review_rounds, bool) or not isinstance(max_review_rounds, int) or max_review_rounds < 1:
+        raise ValueError("max_review_rounds must be a positive integer.")
+    builder.add_node(
+        "expand",
+        lambda state: expand_for_review(
+            state,
+            expansion_graph=expansion_graph,
+            max_review_rounds=max_review_rounds,
+        ),
+    )
     builder.add_node(
         "retrieve_entity",
-        lambda state: retrieve_entity(state, retrieval_graph=retrieval_graph),
+        lambda state: retrieve_current_entity(state, retrieval_graph=retrieval_graph),
     )
-    builder.add_node("solve_entity", lambda state: solve_entity(state, solving_graph=solving_graph))
+    builder.add_node(
+        "solve_entity",
+        lambda state: solve_current_entity(state, solving_graph=solving_graph),
+    )
     builder.add_node(
         "generate_answer",
-        lambda state: generate_answer(state, llm=answer_llm),
+        lambda state: generate_current_answer(state, answer_llm=answer_llm),
     )
+    builder.add_node("review_entity", review_current_entity)
+    builder.add_node(
+        "replan_for_retry",
+        lambda state: replan_for_retry(state, expansion_graph=expansion_graph),
+    )
+    builder.add_node("advance_after_review", advance_after_review)
     builder.add_node("finalize", finalize)
 
     builder.add_edge(START, "expand")
     builder.add_conditional_edges("expand", route_after_expand, ["retrieve_entity", "finalize"])
     builder.add_conditional_edges(
-        "retrieve_entity", route_after_retrieval, ["retrieve_entity", "solve_entity", "generate_answer", "finalize"]
+        "retrieve_entity", route_after_retrieval, ["solve_entity", "generate_answer"]
     )
     builder.add_edge("solve_entity", "generate_answer")
+    builder.add_edge("generate_answer", "review_entity")
     builder.add_conditional_edges(
-        "generate_answer", route_after_retrieve, ["retrieve_entity", "finalize"]
+        "review_entity",
+        route_after_review,
+        ["replan_for_retry", "advance_after_review"],
+    )
+    builder.add_edge("replan_for_retry", "retrieve_entity")
+    builder.add_conditional_edges(
+        "advance_after_review",
+        route_after_advance,
+        ["retrieve_entity", "finalize"],
     )
     builder.add_edge("finalize", END)
     return LoggedGraph(

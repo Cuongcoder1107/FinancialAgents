@@ -130,6 +130,14 @@ def route_after_extraction(state: ExpansionState) -> str:
     return route
 
 
+def route_after_start(state: ExpansionState) -> str:
+    """Route retry replanning directly, without re-extracting or resolving the entity."""
+
+    route = "replan_entity" if state.get("review_feedback") else "extract_entities"
+    record_agent_event("expansion", "route_after_start", "output", {"next_node": route})
+    return route
+
+
 def _select_company(
     deps: ExpansionDeps, question: str, company_name: str, candidates: list[dict[str, Any]]
 ) -> dict[str, str | None]:
@@ -219,12 +227,24 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     entity_index = payload["entity_index"]
     record_agent_event("expansion", "plan_entity", "input", dict(payload))
     supported_metrics = _run_tool(deps.list_metrics, {}, step="list_supported_metrics")
+    planning_payload = {
+        "question": payload["question"],
+        "entity": payload["entity"],
+        "supported_metrics": supported_metrics,
+    }
+    system_prompt = ENTITY_PLANNING_SYSTEM_PROMPT
+    if payload.get("review_feedback"):
+        planning_payload["review_feedback"] = payload["review_feedback"]
+        planning_payload["previous_plan"] = payload["previous_plan"]
+        system_prompt += """
+
+This is a retry planning round for the same entity. Keep its scope, intent, and
+calculation metric unchanged. Use review_feedback only to refine retrieval
+focus and keywords/search terms; do not broaden company, year, period, or
+statement version. For calculate intent, do not replace the metric or formula.
+""".strip()
     user_prompt = json.dumps(
-        {
-            "question": payload["question"],
-            "entity": payload["entity"],
-            "supported_metrics": supported_metrics,
-        },
+        planning_payload,
         ensure_ascii=False,
         indent=2,
     )
@@ -234,9 +254,17 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     for _ in range(deps.max_retries + 1):
         try:
             raw = invoke_json(
-                deps.llm, ENTITY_PLANNING_SYSTEM_PROMPT, user_prompt, step="plan_entity"
+                deps.llm, system_prompt, user_prompt, step="plan_entity"
             )
             raw_plan = rules.validate_entity_plan_response(raw, entity_index=entity_index)
+            previous_plan = payload.get("previous_plan")
+            if previous_plan is not None and (
+                raw_plan["intent"] != previous_plan.get("intent")
+                or raw_plan["metric_key"] != previous_plan.get("metric_key")
+            ):
+                raise QueryExpansionError(
+                    "Retry planning must preserve the entity intent and calculation metric."
+                )
             break
         except QueryExpansionError as error:
             last_error = error
@@ -272,6 +300,42 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     else:
         retrieval_plan = {"semantic_query": "", "keywords": [], "required_chunk_type": None}
 
+    review_feedback = payload.get("review_feedback") or []
+    if raw_plan["intent"] == "calculate" and review_feedback:
+        formula_plan = dict(formula_plan)
+        formula_operands = []
+        for operand in formula_plan.get("operands", []):
+            updated_operand = dict(operand)
+            hints = [
+                hint
+                for issue in review_feedback
+                if issue.get("operand_name") in (None, operand.get("name"))
+                for hint in issue.get("search_hints", [])
+                if isinstance(hint, str) and hint.strip()
+            ]
+            updated_operand["search_terms"] = rules.dedupe_strings(
+                [*(updated_operand.get("search_terms") or []), *hints]
+            )
+            formula_operands.append(updated_operand)
+        formula_plan["operands"] = formula_operands
+        retrieval_plan = rules.retrieval_plan_from_formula(formula_plan)
+        if raw_plan["search_focus"]:
+            retrieval_plan["semantic_query"] = raw_plan["search_focus"]
+    elif raw_plan["intent"] == "search" and review_feedback:
+        hints = [
+            hint
+            for issue in review_feedback
+            for hint in issue.get("search_hints", [])
+            if isinstance(hint, str) and hint.strip()
+        ]
+        retrieval_plan["keywords"] = rules.dedupe_strings(
+            [*retrieval_plan.get("keywords", []), *hints]
+        )
+        if hints:
+            retrieval_plan["semantic_query"] = " ".join(
+                [retrieval_plan["semantic_query"], *rules.dedupe_strings(hints)]
+            )
+
     result = {
         "entity_plans": [
             {
@@ -286,6 +350,102 @@ def plan_entity(payload: PlanEntityInput, deps: ExpansionDeps) -> dict[str, Any]
     }
     record_agent_event("expansion", "plan_entity", "output", result)
     return result
+
+
+def replan_entity(state: ExpansionState, deps: ExpansionDeps) -> dict[str, Any]:
+    """Replan retrieval for one locked entity using Reviewer feedback."""
+
+    entity = state.get("review_entity")
+    previous_plan = state.get("review_entity_plan")
+    entity_index = state.get("review_entity_index")
+    feedback = state.get("review_feedback")
+    if (
+        not isinstance(entity, dict)
+        or not isinstance(previous_plan, dict)
+        or isinstance(entity_index, bool)
+        or not isinstance(entity_index, int)
+        or not isinstance(feedback, list)
+        or not feedback
+    ):
+        raise QueryExpansionError("Retry replanning requires one entity and non-empty review feedback.")
+    planned = plan_entity(
+        {
+            "question": state["question"],
+            "entity": entity,
+            "entity_index": entity_index,
+            "review_feedback": feedback,
+            "previous_plan": previous_plan,
+        },
+        deps,
+    )["entity_plans"][0]
+    if planned["intent"] != previous_plan.get("intent"):
+        raise QueryExpansionError("Retry planning changed the current entity intent.")
+    if planned["intent"] == "calculate":
+        if planned.get("metric_key") != previous_plan.get("metric_key"):
+            raise QueryExpansionError("Retry planning changed the current calculation metric.")
+        previous_formula = previous_plan.get("formula_plan")
+        replanned_formula = planned.get("formula_plan")
+        if not isinstance(previous_formula, dict) or not isinstance(replanned_formula, dict):
+            raise QueryExpansionError("Retry planning cannot preserve the current formula plan.")
+        replanned_retrieval = planned["retrieval_plan"]
+        feedback_by_operand = {
+            operand.get("name"): operand.get("search_terms", [])
+            for operand in get_formula_plan_operands(replanned_formula)
+        }
+        planned["formula_plan"] = dict(previous_formula)
+        preserved_operands = []
+        for operand in get_formula_plan_operands(previous_formula):
+            if isinstance(operand, dict):
+                updated_operand = dict(operand)
+                updated_operand["search_terms"] = feedback_by_operand.get(
+                    operand.get("name"), operand.get("search_terms", [])
+                )
+                updated_operand["search_terms"] = rules.dedupe_strings(
+                    [
+                        *(operand.get("search_terms") or []),
+                        *updated_operand["search_terms"],
+                    ]
+                )
+                preserved_operands.append(updated_operand)
+        planned["formula_plan"]["operands"] = preserved_operands
+        planned["retrieval_plan"] = rules.retrieval_plan_from_formula(
+            planned["formula_plan"]
+        )
+        planned["retrieval_plan"]["semantic_query"] = replanned_retrieval[
+            "semantic_query"
+        ]
+        planned["retrieval_plan"]["keywords"] = rules.dedupe_strings(
+            [
+                *previous_plan.get("retrieval_plan", {}).get("keywords", []),
+                *planned["retrieval_plan"].get("keywords", []),
+            ]
+        )
+    elif planned["intent"] == "search":
+        planned["retrieval_plan"]["keywords"] = rules.dedupe_strings(
+            [
+                *previous_plan.get("retrieval_plan", {}).get("keywords", []),
+                *planned["retrieval_plan"].get("keywords", []),
+            ]
+        )
+    output = {
+        "result": {
+            "entity": entity,
+            "entity_plan": planned,
+            "entity_index": entity_index,
+        }
+    }
+    record_agent_event("expansion", "replan_entity", "output", output)
+    return output
+
+
+def get_formula_plan_operands(formula_plan: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return formula operands that are valid objects."""
+
+    return [
+        operand
+        for operand in formula_plan.get("operands", [])
+        if isinstance(operand, dict)
+    ]
 
 
 def finalize(state: ExpansionState) -> dict[str, Any]:

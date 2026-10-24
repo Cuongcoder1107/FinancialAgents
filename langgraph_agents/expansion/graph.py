@@ -54,9 +54,13 @@ def build_expansion_graph(
     builder.add_node("extract_entities", partial(nodes.extract_entities, deps=deps))
     builder.add_node("resolve_companies", partial(nodes.resolve_companies, deps=deps))
     builder.add_node("plan_entity", partial(nodes.plan_entity, deps=deps))
+    builder.add_node("replan_entity", partial(nodes.replan_entity, deps=deps))
     builder.add_node("finalize", nodes.finalize)
 
-    builder.add_edge(START, "extract_entities")
+    builder.add_conditional_edges(
+        START, nodes.route_after_start, ["extract_entities", "replan_entity"]
+    )
+    builder.add_edge("replan_entity", END)
     builder.add_conditional_edges(
         "extract_entities",
         nodes.route_after_extraction,

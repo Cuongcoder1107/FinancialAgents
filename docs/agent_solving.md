@@ -103,10 +103,20 @@ cho luồng này.
 
 ### Reviewer
 
-Implementation Reviewer cũ đã được gỡ khỏi codebase để chuẩn bị triển khai lại
-theo [kế hoạch VietFinDocAgent](./reviewer_implementation_plan_vietfindocagent.md).
-Hiện tại hai pipeline tích hợp dừng sau `generate_answer` và trả câu trả lời nháp
-chưa qua review; chúng không chạy supplemental retrieval từ review findings.
+Reviewer deterministic cho một entity đã được tích hợp vào
+`expansion_retrieval_solving.py`. Reviewer kiểm tra scope, evidence/citations và
+đối với calculate thì kiểm tra operands, đơn vị và khả năng tái lập phép tính.
+Đây chưa phải semantic review bằng LLM.
+
+Khi có issue retryable và còn lượt, graph gửi issue feedback cùng entity/scope
+hiện tại sang Expansion để lập lại retrieval plan, sau đó chạy Retrieval và
+Solve/Generate lại trên evidence đã merge. `max_review_rounds` mặc định là `2`;
+API `POST /pipelines/expansion-retrieval-solving` cho phép cấu hình từ `1` đến
+`5`. Chỉ answer `approved` được đưa vào `answer`/`answers`; draft chưa được
+duyệt nằm trong `draft_answers`. Hết lượt hoặc gặp issue không retryable sẽ
+trả trạng thái `unresolved` cùng issue cuối.
+
+Pipeline rút gọn `expansion_retrieval` chưa tích hợp Reviewer.
 
 ### Structured agent logs
 
@@ -137,20 +147,14 @@ các node xử lý operand.
 
 `build_expansion_retrieval_solving_graph()` trong
 `langgraph_agents/integration/expansion_retrieval_solving.py` chạy Expansion,
-Retrieval và xử lý từng entity theo intent. Search entity chuyển evidence từ
-Retrieval thẳng sang node `generate_answer`; calculate entity chạy Solving trước,
-rồi chuyển kết quả số và citations sang cùng node tạo câu trả lời. Solving chỉ
-trích operand, chuẩn hóa đơn vị, tính bằng calculator và trả giá trị/trạng thái/
-citations; không viết câu trả lời cho người dùng. Node `generate_answer` tổng hợp
-câu trả lời chỉ từ evidence và kết quả tính toán, kiểm tra mọi evidence ID được
-LLM trích dẫn thuộc tập dữ liệu đã cung cấp, đồng thời giữ citations của Solving.
-Hiện pipeline chưa có Reviewer nên các câu trả lời là bản nháp chưa được kiểm
-định; trường `review_status` trong kết quả có giá trị `not_reviewed`. Kết quả
-gồm `retrievals`, `solvings`, `generated_answers`, `answers` và chuỗi tổng hợp
-`answer`. Câu hỏi ngoài phạm vi financial QA vẫn dùng `direct_response`
-từ Expansion vì không có evidence để tổng hợp. API đầy đủ là
-`POST /pipelines/expansion-retrieval-solving` với body chỉ cần `question` và tùy
-chọn `include_trace`.
+Retrieval, Solve (nếu calculate), Generate Answer và Reviewer. Reviewer approve
+thì answer được thêm vào `answers` và nối thành `answer`; bản nháp theo từng
+entity vẫn được lưu riêng trong `draft_answers`/`generated_answers`. Output
+cũng có `review_status`, `review_results`, `review_history`, cùng
+`retrieval_history` và `solving_history`. Câu hỏi ngoài phạm vi financial QA vẫn
+dùng `direct_response` từ Expansion vì không có evidence để tổng hợp. API đầy đủ
+là `POST /pipelines/expansion-retrieval-solving`, body nhận `question`, tùy
+chọn `include_trace` và `max_review_rounds` (mặc định 2, giới hạn 1–5).
 
 ## Expansion-Retrieval pipeline
 

@@ -268,11 +268,19 @@ def _check_answer_status(state: ReviewerState) -> list[ReviewIssue]:
         ]
 
     solving = state["solving_result"]
-    expected_status = {
-        "calculated": "generated",
-        "needs_data": "needs_data",
-        "ambiguous": "ambiguous",
-    }[solving["status"]]
+    if solving["status"] == "failed":
+        expected_status = "failed"
+    elif not any(
+        group.get("chunks")
+        for group in state["retrieval_result"]["evidence_groups"]
+    ):
+        expected_status = "needs_evidence"
+    else:
+        expected_status = {
+            "calculated": "generated",
+            "needs_data": "needs_data",
+            "ambiguous": "ambiguous",
+        }[solving["status"]]
     if draft_status == expected_status:
         return []
     return [

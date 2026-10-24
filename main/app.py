@@ -32,6 +32,7 @@ from langgraph_agents.integration.answer_generation import (
     AnswerGenerationError,
     AnswerGenerationModelError,
 )
+from langgraph_agents.reviewer.validators import ReviewerError  # noqa: E402
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
@@ -98,12 +99,13 @@ def _solving_graph():
     return build_solving_graph()
 
 
-@lru_cache(maxsize=1)
-def _expansion_retrieval_solving_graph():
+@lru_cache(maxsize=5)
+def _expansion_retrieval_solving_graph(max_review_rounds: int = 2):
     return build_expansion_retrieval_solving_graph(
         expansion_graph=_expansion_graph(),
         retrieval_graph=_retrieval_graph(5),
         solving_graph=_solving_graph(),
+        max_review_rounds=max_review_rounds,
     )
 
 
@@ -139,6 +141,7 @@ def _raise_http(error: Exception) -> None:
             RetrievalError,
             SolvingError,
             AnswerGenerationError,
+            ReviewerError,
         ),
     ):
         raise HTTPException(status_code=422, detail=str(error)) from error
@@ -227,7 +230,26 @@ class PipelineRequest(BaseModel):
     include_trace: bool = False
 
     model_config = {
-        "json_schema_extra": {"examples": [{"question": "Tính ROE của AAA năm 2024 trong báo cáo hợp nhất."}]}
+        "extra": "forbid",
+        "json_schema_extra": {
+            "examples": [{"question": "Chiến lược kinh doanh của AAA năm 2024 là gì?"}]
+        },
+    }
+
+
+class ReviewPipelineRequest(PipelineRequest):
+    max_review_rounds: int = Field(default=2, ge=1, le=5)
+
+    model_config = {
+        "extra": "forbid",
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "question": "Tính ROE của AAA năm 2024 trong báo cáo hợp nhất.",
+                    "max_review_rounds": 2,
+                }
+            ]
+        },
     }
 
 
@@ -374,13 +396,13 @@ def run_expansion_retrieval(request: PipelineRequest) -> ExpansionResponse:
 
 
 @app.post("/pipelines/expansion-retrieval-solving", response_model=ExpansionResponse)
-def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionResponse:
+def run_expansion_retrieval_solving(request: ReviewPipelineRequest) -> ExpansionResponse:
     """Run Expansion, Retrieval, and Solving to produce financial calculation answers."""
 
     try:
         with solving_log_session():
             result, trace = _run_graph(
-                _expansion_retrieval_solving_graph(),
+                _expansion_retrieval_solving_graph(request.max_review_rounds),
                 {"question": request.question.strip()},
                 request.include_trace,
             )
@@ -390,6 +412,7 @@ def run_expansion_retrieval_solving(request: PipelineRequest) -> ExpansionRespon
         RetrievalError,
         SolvingError,
         AnswerGenerationError,
+        ReviewerError,
     ) as error:
         _raise_http(error)
     return ExpansionResponse(result=result, trace=trace)

@@ -138,7 +138,15 @@ Response chính:
 - Hai endpoint này vẫn lưu dữ liệu vào MySQL như full workflow.
 - Nếu `Expansion.intent = other`, Retrieval và Solving sẽ bị bỏ qua.
 - Nếu `Expansion.intent = search`, endpoint thứ hai chỉ chạy Expansion + Retrieval rồi `finalize`, không gọi Solving.
-- Reviewer hiện đang được triển khai lại; các pipeline rút gọn trả answer nháp
-  chưa qua bước review. Trường `result.review_status` có giá trị
-  `not_reviewed` trong thời gian này.
+- Pipeline `expansion-retrieval-solving` đã chạy Answer Generation và Reviewer
+  deterministic cho từng entity, với retry giới hạn theo issue feedback.
+  `max_review_rounds` mặc định là `2` (bao gồm lượt đầu) và chỉ endpoint này
+  nhận trường đó, trong khoảng `1..5`. Endpoint
+  `expansion-retrieval` không nhận cấu hình review vì chưa tích hợp Reviewer.
+- Trong response của pipeline có Reviewer, chỉ answer đã `approved` mới được
+  đưa vào `result.answer`/`result.answers`; draft chưa duyệt được tách trong
+  `result.draft_answers`. `result.review_status` cho biết trạng thái review,
+  còn history ghi lại các lượt review/retrieval/solving. Retrieval đã merge
+  evidence giữa các lượt giữ `status` cho tập evidence tích lũy và
+  `latest_retrieval_status` cho trạng thái của lần Retrieval gần nhất.
 - LangGraph checkpoint hiện dùng `MemorySaver`; MySQL lưu artifact nghiệp vụ, không lưu checkpoint nội bộ của LangGraph.

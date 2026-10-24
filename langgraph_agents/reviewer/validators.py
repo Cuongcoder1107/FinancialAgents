@@ -113,7 +113,12 @@ def validate_input(payload: Any) -> dict[str, Any]:
             raise ReviewerError("A calculate entity requires a solving_result object.")
         if not _matches_entity_index(solving_result.get("entity_index"), entity_index):
             raise ReviewerError("solving_result.entity_index does not match entity_index.")
-        if solving_result.get("status") not in ("calculated", "needs_data", "ambiguous"):
+        if solving_result.get("status") not in (
+            "calculated",
+            "needs_data",
+            "ambiguous",
+            "failed",
+        ):
             raise ReviewerError("solving_result.status is invalid.")
         solving_citations = solving_result.get("citations", [])
         if not isinstance(solving_citations, list):
