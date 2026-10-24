@@ -34,6 +34,99 @@ với các integration hook và tests tương ứng. Hai pipeline hiện dừng 
 `generate_answer`, vì vậy answer trả về là bản nháp chưa được review. Kế hoạch
 này là đích để triển khai Reviewer mới từ đầu và tích hợp lại sau.
 
+## Giai đoạn 0 — Chốt phạm vi và tiêu chí nghiệm thu
+
+Giai đoạn này đã được thống nhất trước khi implement:
+
+1. **Phạm vi Reviewer:** mỗi lần Reviewer chạy chỉ nhận và xử lý một entity,
+   với scope công ty, năm/kỳ báo cáo và loại báo cáo của entity đó. Reviewer
+   không quản lý queue hoặc điều phối nhiều entity.
+2. **Phạm vi câu hỏi ban đầu:** hỗ trợ cả entity `search` và `calculate`.
+   Nhánh `calculate` nhận kết quả Solving; nhánh `search` nhận draft answer và
+   evidence. Cả hai cùng đi qua contract Reviewer một entity.
+3. **Luồng đích một entity:**
+
+   ```text
+   Expansion(entity)
+   -> Retrieval
+   -> Solving (nếu calculate) hoặc Generate (nếu search/không có công thức phù hợp)
+   -> Reviewer
+      ├─ approved -> hoàn tất entity với answer đã kiểm định
+      ├─ retry -> bổ sung evidence cho đúng entity rồi chạy lại bước phụ thuộc
+      └─ unresolved -> giữ lại issue và không coi draft là answer đã kiểm định
+   ```
+
+4. **Quy tắc output:** chỉ `approved` mới là answer được chấp nhận. `retry`
+   là quyết định tiếp tục luồng cho cùng entity; `unresolved` giữ lý do dừng.
+   Nếu API trả draft để debug, phải tách draft khỏi answer được chấp nhận.
+5. **Phân biệt paper và thiết kế dự án:** paper nêu các nhóm issue và vòng
+   lặp có giới hạn; schema issue, tên trạng thái, deterministic checks, retry
+   policy và giá trị giới hạn lượt là quyết định kỹ thuật của dự án.
+6. **Thứ tự mở rộng:** trước tiên implement và kiểm thử trọn luồng cho một
+   entity; integration MVP cũng chỉ cần chạy một entity được chọn, không xây
+   queue/điều phối nhiều entity. Chỉ mở rộng queue sau khi luồng đơn entity ổn
+   định; các kiểm thử tương tác nhiều entity thuộc giai đoạn scale.
+
+**Tiêu chí hoàn tất Giai đoạn 0:** các ràng buộc trên là phạm vi cho các bước
+triển khai tiếp theo. Giai đoạn này không thay đổi runtime code.
+
+## Giai đoạn 1 — Reviewer graph độc lập cho một entity
+
+**Trạng thái:** đã implement phần contract và deterministic review MVP; chưa
+tích hợp vào pipeline.
+
+Graph mới nằm trong `langgraph_agents/reviewer/` và nhận đúng một entity cùng
+retrieval result, draft answer, và solving result nếu intent là `calculate`.
+`entity_index` của input, retrieval, draft, solving và entity plan (nếu có)
+phải khớp; payload sai schema hoặc trộn entity sẽ raise `ReviewerError`.
+
+Contract output:
+
+```json
+{
+  "entity_index": 0,
+  "decision": "approved",
+  "issues": [],
+  "review_round": 1,
+  "approved_answer": {
+    "answer": "...",
+    "citations": []
+  }
+}
+```
+
+`review_round` mặc định là 1 và `max_review_rounds` mặc định là 2; cả hai đều
+có thể truyền tường minh. Reviewer chỉ trả `approved_answer` (nội dung và
+citations) khi quyết định là `approved`. Nếu có issue không retryable thì
+quyết định là `unresolved`; chỉ khi tất cả issue đều retryable và còn lượt mới
+trả `retry`.
+
+Các kiểm tra deterministic hiện có:
+
+- retrieval có evidence; citation trong draft trỏ tới evidence của đúng lần
+  truy xuất; citation metadata không mâu thuẫn metadata evidence;
+- company, năm, kỳ và loại báo cáo khớp scope entity; thiếu metadata cần để
+  xác minh cũng phát issue;
+- calculate có đủ evidence group/citation cho từng operand, citation Solving
+  thuộc đúng operand group, và không có operand bắt buộc bị thiếu;
+- trạng thái Solving `ambiguous` tạo issue retryable khi mơ hồ gắn với operand
+  trong formula plan; mơ hồ ở bước chuẩn hóa `calculator_inputs` là
+  calculation issue không retryable;
+- đơn vị tài chính nguồn chuyển đổi nhất quán sang calculator inputs; các
+  currency khác nhau hoặc result unit lệch formula plan bị từ chối;
+- calculator được chạy lại từ inputs đã lưu; kết quả và chuỗi số trong draft
+  phải khớp kết quả tính lại.
+
+Đây là deterministic MVP, chưa có LLM semantic review. `approved` chỉ có
+nghĩa các kiểm tra đã cấu hình ở trên đều qua; chưa chứng minh nội dung văn
+bản search được hỗ trợ ngữ nghĩa, cũng chưa chứng minh operand được đọc đúng
+ô/hàng/cột của bảng. Graph chưa điều phối retry, chưa gọi Expansion/Retrieval
+hay xử lý nhiều entity.
+
+**Kiểm thử:** `test-cases/langgraph_agents/test_reviewer_graph.py` kiểm tra
+approved/retry/unresolved, scope/citation, status/round, calculation replay,
+unit consistency và ràng buộc đúng một entity.
+
 Khi bắt đầu triển khai kế hoạch này:
 
 - Không đưa `decompose_claims` / Step 4 vào Reviewer graph hoặc điều kiện quyết
@@ -284,29 +377,15 @@ models/API và các test integration.
 - Lỗi không retryable được trả rõ ràng; lỗi retryable không tạo vòng vô hạn.
 - Response không đánh đồng answer draft với answer approved.
 
-### Bước 6 — Gỡ luồng Step 1–4 cũ sau khi thay thế
+### Bước 6 — Dọn implementation Reviewer cũ (đã hoàn tất)
 
-Sau khi graph mới và integration tests đã pass:
+Reviewer cũ, integration hooks và tests cũ đã được xóa trước khi bắt đầu kế
+hoạch này. Hai pipeline hiện trả `review_status=not_reviewed`; tài liệu runtime
+đã được cập nhật để mô tả trạng thái đó. Không lặp lại việc xóa code cũ.
 
-- Gỡ node tuyến tính `check_step_1` → `check_step_2` → `check_step_3` →
-  `decompose_claims` khỏi graph hoạt động.
-- Gỡ prompt/schema/field `claims` và các trạng thái `passed_step_4` nếu không
-  còn consumer nào; cập nhật API/tests/docs tương ứng.
-- Chuyển logic hữu ích (scope, citations, calculator recompute) thành helper
-  được gọi bởi Reviewer mới, tránh copy-paste hoặc bỏ mất regression checks.
-- Tìm tất cả call sites/status consumers trước khi xóa hoặc đổi contract.
-- Cập nhật `docs/agent_reviewer.md`,
-  `docs/langgraph_pipeline_expansion_retrieval_solving.md` và tài liệu paper
-  alignment. Các tài liệu hiện tại có thể chưa khớp code; xác nhận lại bằng
-  source/tests trước khi sửa.
-
-**Tiêu chí nghiệm thu:**
-
-- Không còn pipeline phụ thuộc `passed_step_4` hoặc gọi LLM decomposition để
-  quyết định chấp nhận answer.
-- API, tests và docs dùng cùng contract Reviewer mới.
-- Không xóa logic dùng chung hoặc làm mất các regression test Step 1–3 có giá
-  trị.
+Sau khi Reviewer mới được tích hợp, chỉ cần kiểm tra call sites, API, tests và
+tài liệu để bảo đảm tất cả dùng contract mới; không xóa logic hoặc regression
+tests mới nếu chúng vẫn còn được sử dụng.
 
 ## Ma trận test bắt buộc
 
@@ -319,22 +398,26 @@ Sau khi graph mới và integration tests đã pass:
 | Đơn vị operands không tương thích | Không approve; retry chỉ khi có hướng tìm evidence hợp lệ |
 | Solving thất bại do thiếu data | Tạo missing-evidence/calculation issue thích hợp |
 | Formula plan hoặc calculator không hợp lệ | Unresolved/error rõ ràng, không retry vô hạn |
-| Hai entity trong cùng câu hỏi, một entity retry | Entity còn lại vẫn được xử lý đúng, không trộn state |
 | Evidence ID trùng nhưng metadata/content mâu thuẫn | Ghi nhận conflict; không âm thầm ghi đè |
 | Max rounds cấu hình sai | Báo lỗi cấu hình trước khi chạy graph |
 | Lỗi LLM/tool transient | Chỉ retry theo policy lỗi hạ tầng riêng; không nhầm với review issue |
 
-Chạy test unit Reviewer, test graph integration, test endpoint/error mapping và
-toàn bộ bộ test LangGraph sau khi đổi contract.
+Trong giai đoạn đơn entity, chạy test unit Reviewer, test graph integration
+một entity, test endpoint/error mapping và regression suite liên quan. Kiểm thử
+retry giữa nhiều entity được hoãn đến giai đoạn scale.
 
 ## Thứ tự bắt đầu thực tế
 
-1. Tạo issue schema + state round, kèm unit tests (Bước 1–2).
-2. Làm test integration nhỏ cho đúng một entity và một retry thành công (Bước
-   3–4); chưa nối nhiều entity cho đến khi loop đơn entity ổn định.
-3. Bổ sung giới hạn vòng, stop conditions, unresolved output và tracing.
-4. Mở rộng sang queue nhiều entity, chạy regression suite.
-5. Sau cùng mới gỡ hẳn Step 1–4 cũ và cập nhật tài liệu/API.
+0. Chốt phạm vi một entity và tiêu chí nghiệm thu (đã thống nhất; không sửa
+   runtime code).
+1. Tạo issue schema + state round cho một entity, kèm unit tests (Bước 1–2).
+2. Xây integration loop cho một entity và một retry thành công (Bước 3–4).
+3. Bổ sung giới hạn vòng, stop conditions, unresolved output và tracing; chạy
+   regression suite liên quan (Bước 5).
+4. Chỉ sau khi luồng một entity ổn định mới mở rộng queue nhiều entity và
+   kiểm thử retry độc lập giữa các entity.
+5. Reviewer cũ đã được dọn trước đó; sau tích hợp mới chỉ xác minh call sites,
+   API, tests và docs theo contract mới (Bước 6).
 
 Không nên bắt đầu bằng việc xóa validators hoặc viết một Reviewer LLM tổng
 quát. Paper ưu tiên các kiểm tra xác định khi có thể; thiết kế lại nên tập
