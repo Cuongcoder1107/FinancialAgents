@@ -34,7 +34,7 @@ def parser_json_paths() -> list[Path]:
     )
     if not candidates:
         raise FileNotFoundError(
-            "No parser JSON found in Test/build_graph/parsing. Run the parser first."
+            "No parser JSON found in build_graph/parsing. Run the parser first."
         )
     return candidates
 

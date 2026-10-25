@@ -6,9 +6,9 @@ Metadata chạy ở giai đoạn ingest tài liệu, không phải runtime quest
 
 ## File chính
 
-- `Test/agents/metadata/agent.py`
-- `Test/skills/metadata_extraction_prompt.py`, `Test/skills/web_stock_symbol_resolution_prompt.py`, `Test/skills/table_description_prompt.py`
-- `Test/tools/web_search.py`
+- `agents/metadata/agent.py`
+- `skills/metadata_extraction_prompt.py`, `skills/web_stock_symbol_resolution_prompt.py`, `skills/table_description_prompt.py`
+- `tools/web_search.py`
 
 ## API hiện có
 
@@ -37,7 +37,7 @@ External web search không còn được agent tự gọi trực tiếp trong `e
 
 ## Tool layer
 
-`Test/tools/web_search.py` chứa Tavily search tool:
+`tools/web_search.py` chứa Tavily search tool:
 
 - `search_stock_symbol_candidates()`
 
@@ -57,5 +57,4 @@ Tool này dùng để caller/pipeline lấy web results trước, không phải 
 - Table-description flow chưa được nối hoàn chỉnh.
 - Chưa có persistence riêng cho ingest metadata trong MySQL session store.
 - Không dùng tên file làm evidence để tự suy luận metadata.
-
 

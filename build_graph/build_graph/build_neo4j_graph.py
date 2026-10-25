@@ -20,7 +20,7 @@ from build_graph.common.schema import normalize_report_type, normalize_reporting
 
 
 def parser_json_paths() -> list[Path]:
-    """Return every metadata-named parser result under Test/build_graph/parsing."""
+    """Return every metadata-named parser result under build_graph/parsing."""
 
     candidates = sorted(
         path
@@ -29,7 +29,7 @@ def parser_json_paths() -> list[Path]:
     )
     if not candidates:
         raise FileNotFoundError(
-            "No metadata-named parser result found in Test/build_graph/parsing. Run the parser first."
+            "No metadata-named parser result found in build_graph/parsing. Run the parser first."
         )
     return candidates
 
@@ -511,7 +511,7 @@ def main() -> int:
         LOGGER.info("Found %d parser JSON file(s)", len(input_paths))
         uri, username, password, database = neo4j_config()
         if not password or password == "your-neo4j-password":
-            print("Set NEO4J_PASSWORD in Test/.env first.", file=sys.stderr)
+            print("Set NEO4J_PASSWORD in the project-root .env first.", file=sys.stderr)
             return 2
 
         driver = GraphDatabase.driver(uri, auth=(username, password))

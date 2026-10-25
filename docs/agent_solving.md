@@ -6,9 +6,9 @@ Solving xử lý một yêu cầu tính toán tài chính dựa trên evidence d
 
 ## File chính
 
-- `Test/agents/solving/agent.py`
-- `Test/skills/solving_prompt.py`
-- `Test/tools/calculator.py`
+- `agents/solving/agent.py`
+- `skills/solving_prompt.py`
+- `tools/calculator.py`
 
 ## API hiện có
 
@@ -41,15 +41,15 @@ Evidence yêu cầu `evidence_id` và `raw_text` hoặc `text`. Metadata nguồn
 
 ## Calculator tools hiện có
 
-Calculator logic nằm ở `Test/tools/calculator.py`.
+Calculator logic nằm ở `tools/calculator.py`.
 
 Có các tool ratio cơ bản: current ratio, quick ratio, cash ratio, debt ratios, interest coverage, inventory turnover, DSO, receivables turnover, total asset turnover, gross margin, net margin, ROA, ROE.
 
 ## LangGraph calculator tools
 
 Các calculator tools xác định cho Solving LangGraph được đặt tại
-`Test/langgraph_agents/solving/calculators.py`; mỗi công thức trong
-`Test/data/financial_formulas.md` có một `@tool` riêng. `CALCULATION_TOOLS`
+`langgraph_agents/solving/calculators.py`; mỗi công thức trong
+`data/financial_formulas.md` có một `@tool` riêng. `CALCULATION_TOOLS`
 liệt kê các tool và `get_calculation_tool(tool_name)` tra cứu tool theo
 `tool_name` trong formula plan. Formula registry của Expansion cung cấp plan
 đồng bộ cho đủ 14 công thức.
@@ -121,7 +121,7 @@ Pipeline rút gọn `expansion_retrieval` chưa tích hợp Reviewer.
 ### Structured agent logs
 
 Các graph Expansion, Retrieval, Solving và hai pipeline tích hợp ghi
-log có cấu trúc vào `Test/log.json`, thay vì ghi chi tiết từng bước ra terminal. Mỗi lần chạy
+log có cấu trúc vào `log.json` ở thư mục gốc dự án, thay vì ghi chi tiết từng bước ra terminal. Mỗi lần chạy
 graph độc lập sẽ ghi đè file; khi graph agent được gọi bên trong một pipeline, các
 event được gom vào cùng một lần chạy pipeline. JSON phiên bản 2 gồm `run_id`,
 entrypoint, thời điểm, trạng thái và danh sách event có `agent`, timestamp,

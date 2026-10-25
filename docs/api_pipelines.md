@@ -1,6 +1,6 @@
 # Pipeline APIs
 
-Các API này dùng để test từng đoạn pipeline ngắn hơn full workflow. Dù chỉ chạy một phần luồng, chúng vẫn đi qua LangGraph trong `Test/orchestrator/graph.py`, không gọi agent tuần tự trực tiếp trong FastAPI.
+Các API này dùng để test từng đoạn pipeline ngắn hơn full workflow. Dù chỉ chạy một phần luồng, chúng vẫn đi qua LangGraph trong `orchestrator/graph.py`, không gọi agent tuần tự trực tiếp trong FastAPI.
 
 FastAPI chỉ nhận request, truyền options vào dependency của orchestrator, gọi graph tương ứng và map state cuối thành response.
 

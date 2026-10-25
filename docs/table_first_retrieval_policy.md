@@ -4,7 +4,7 @@
 
 Khi câu hỏi cần lấy số liệu tài chính hoặc tính toán chỉ số, hệ thống nên ưu tiên `chunk.type = table`.
 
-Lý do: dữ liệu đã parse trong `Test/build_graph/parsing` cho thấy các chỉ tiêu số liệu quan trọng thường nằm trong bảng, ví dụ:
+Lý do: dữ liệu đã parse trong `build_graph/parsing` cho thấy các chỉ tiêu số liệu quan trọng thường nằm trong bảng, ví dụ:
 
 - doanh thu thuần
 - lợi nhuận sau thuế
@@ -21,7 +21,7 @@ Các chunk `text` vẫn quan trọng cho chính sách kế toán, thuyết minh,
 Policy nằm ở:
 
 ```text
-Test/skills/financial_chunk_policy.py
+skills/financial_chunk_policy.py
 ```
 
 Các hàm chính:

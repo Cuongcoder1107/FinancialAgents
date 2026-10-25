@@ -15,7 +15,7 @@ _DEFAULT_URLS = {
 
 
 def load_dotenv() -> None:
-    """Load ``Test/.env`` into ``os.environ`` without overriding existing values."""
+    """Load the project-root ``.env`` into ``os.environ`` without overriding existing values."""
 
     dotenv_path = PROJECT_DIR / ".env"
     if not dotenv_path.exists():

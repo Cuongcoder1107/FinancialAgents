@@ -2,11 +2,11 @@
 
 ## Vai Trò
 
-`Test/storage/` là lớp persistence/session memory. Lớp này phục vụ orchestrator, API wrapper và memory tools sau này; agent không tự mở database.
+`storage/` là lớp persistence/session memory. Lớp này phục vụ orchestrator, API wrapper và memory tools sau này; agent không tự mở database.
 
 ## Cấu Hình
 
-Storage dùng MySQL qua các biến trong `Test/.env`:
+Storage dùng MySQL qua các biến trong `.env` ở thư mục gốc dự án:
 
 ```env
 MYSQL_HOST=127.0.0.1

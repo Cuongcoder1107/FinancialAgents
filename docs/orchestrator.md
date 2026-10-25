@@ -2,15 +2,15 @@
 
 ## Vai trò
 
-`Test/orchestrator/` hiện đã có LangGraph workflow base để nối các agent theo luồng runtime. Orchestrator là lớp điều phối duy nhất: tạo session, gọi agent theo thứ tự, lưu artifact vào MySQL qua `storage`, route theo output và tạo câu trả lời cuối.
+`orchestrator/` hiện đã có LangGraph workflow base để nối các agent theo luồng runtime. Orchestrator là lớp điều phối duy nhất: tạo session, gọi agent theo thứ tự, lưu artifact vào MySQL qua `storage`, route theo output và tạo câu trả lời cuối.
 
 Agent không tự gọi agent khác và không tự mở database.
 
 ## File chính
 
-- `Test/orchestrator/state.py`: khai báo `OrchestratorState` bằng `TypedDict`.
-- `Test/orchestrator/graph.py`: build và chạy LangGraph.
-- `Test/orchestrator/__init__.py`: export API chính.
+- `orchestrator/state.py`: khai báo `OrchestratorState` bằng `TypedDict`.
+- `orchestrator/graph.py`: build và chạy LangGraph.
+- `orchestrator/__init__.py`: export API chính.
 
 API hiện có:
 
@@ -69,7 +69,7 @@ Luồng trong hai integration graph hiện tại:
 
 ## Persistence hiện tại
 
-Orchestrator dùng `ArtifactRepository` trong `Test/storage/repositories.py` để lưu:
+Orchestrator dùng `ArtifactRepository` trong `storage/repositories.py` để lưu:
 
 - `sessions`
 - `agent_runs`

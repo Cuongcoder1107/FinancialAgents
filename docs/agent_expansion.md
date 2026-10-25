@@ -9,7 +9,7 @@ Agent là một subgraph LangGraph độc lập, tự chứa toàn bộ state, s
 ## Cấu Trúc Thư Mục
 
 ```text
-Test/langgraph_agents/
+langgraph_agents/
   shared/                 config.py, chat_model.py, schema.py   (dùng chung nhiều agent)
   expansion/
     graph.py              build_expansion_graph(), expand_query()
@@ -22,8 +22,8 @@ Test/langgraph_agents/
     formula_registry.py   registry công thức (9 chỉ số)
     chunk_policy.py       chọn loại chunk (table-first)
     skills/               entity_extraction, entity_planning, company_resolution (prompt)
-Test/main/app.py          FastAPI để test agent với LLM thật
-Test/test-cases/langgraph_agents/test_expansion_graph.py   test với fake LLM/tool
+main/app.py          FastAPI để test agent với LLM thật
+test-cases/langgraph_agents/test_expansion_graph.py   test với fake LLM/tool
 ```
 
 ## Sơ Đồ Luồng
@@ -146,7 +146,7 @@ Mọi dependency (LLM, tool) đều inject được, nên test bằng fake mà k
 
 ## Chạy Và Test
 
-Chạy API với LLM thật, trong thư mục `Test/`:
+Chạy API với LLM thật, trong thư mục `VietFinDocAgent/`:
 
 ```powershell
 & "..\.venv\Scripts\python.exe" -m uvicorn main.app:app --port 8000 --reload

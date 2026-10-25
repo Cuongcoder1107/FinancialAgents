@@ -155,7 +155,7 @@ def import_graph(input_paths: list[Path], reset: bool = False) -> None:
 
     uri, username, password, database = neo4j_config()
     if not password or password == "your-neo4j-password":
-        raise RuntimeError("Set NEO4J_PASSWORD in Test/.env first.")
+        raise RuntimeError("Set NEO4J_PASSWORD in the project-root .env first.")
 
     driver = GraphDatabase.driver(uri, auth=(username, password))
     try:
@@ -230,7 +230,7 @@ def parse_args() -> argparse.Namespace:
         help=(
             "TXT input for --step parse/all, or JSON input for --step embed/graph. "
             "For --step embed/graph, input may also be a directory containing JSON files. "
-            "If omitted, parse uses every TXT in Test/data and embed/graph use every JSON in Test/build_graph/parsing."
+            "If omitted, parse uses every TXT in data and embed/graph use every JSON in build_graph/parsing."
         ),
     )
     parser.add_argument(

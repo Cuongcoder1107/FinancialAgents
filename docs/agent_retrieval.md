@@ -9,7 +9,7 @@ Agent là subgraph LangGraph độc lập, tự chứa state, skill (policy), to
 ## Cấu Trúc Thư Mục
 
 ```text
-Test/langgraph_agents/retrieval/
+langgraph_agents/retrieval/
   graph.py          build_retrieval_graph(), retrieve_entity()
   nodes.py          build_tasks, fan_out_tasks, retrieve_task, collect, route_after_collect, broaden
   state.py          RetrievalInput, RetrievalOutput, RetrievalState, RetrieveTaskInput
@@ -20,7 +20,7 @@ Test/langgraph_agents/retrieval/
   ranking.py        cosine_similarity, rank_chunks (weighted RRF)
   errors.py         RetrievalError
   skills/ranking_policy.py   hằng số và RETRIEVAL_POLICY
-Test/langgraph_agents/integration/expansion_retrieval.py   graph ghép Expansion -> Retrieval
+langgraph_agents/integration/expansion_retrieval.py   graph ghép Expansion -> Retrieval
 ```
 
 ## Luồng
@@ -89,7 +89,7 @@ START -> build_tasks -> [Send] retrieve_task xN -> collect -> END
 ## Cách Chạy
 
 ```powershell
-cd Test
+cd VietFinDocAgent
 ..\.venv\Scripts\python.exe -m unittest test-cases.langgraph_agents.test_retrieval_graph
 ..\.venv\Scripts\python.exe -m uvicorn main.app:app --port 8000
 ```
