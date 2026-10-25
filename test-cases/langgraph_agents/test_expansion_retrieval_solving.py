@@ -263,6 +263,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             retrieval_graph=retrieval_graph,
             solving_graph=solving_graph,
             answer_llm=answer_llm,
+            aggregate_llm=FailIfCalledAnswerLLM(),
         )
 
         with tempfile.TemporaryDirectory() as temp_dir:
@@ -277,6 +278,15 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(solving_graph.calls[0]["retrieval_result"]["entity_index"], 0)
         self.assertEqual(result["answers"], ["ROE của Company AAA năm 2024 là 10.00%."])
         self.assertEqual(result["answer"], "ROE của Company AAA năm 2024 là 10.00%.")
+        self.assertEqual(result["final_answer_review_status"], "approved")
+        self.assertEqual(
+            {citation["evidence_id"] for citation in result["citations"]},
+            {
+                "evidence-0-net_income",
+                "evidence-0-beginning_equity",
+                "evidence-0-ending_equity",
+            },
+        )
         self.assertNotIn("answer", result["solvings"][0])
         self.assertEqual(
             len(result["review_results"][0]["approved_answer"]["citations"]),
@@ -293,6 +303,154 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertIn(("expansion_retrieval_solving", "solve_entity", "output"), logged_steps)
         self.assertIn(("answer_generation", "generate_answer", "input"), logged_steps)
         self.assertIn(("answer_generation", "generate_answer", "output"), logged_steps)
+
+    def test_multiple_search_entities_aggregate_approved_answers_and_preserve_citations(self):
+        entities = [
+            entity("AAA", calculate=False),
+            entity("BBB", calculate=False),
+        ]
+        plans = [
+            {
+                "entity_index": index,
+                "intent": "search",
+                "metric_key": None,
+                "formula_plan": None,
+                "retrieval_plan": {
+                    "semantic_query": f"strategy {item['company_code']}",
+                    "keywords": ["strategy"],
+                    "required_chunk_type": "text",
+                },
+            }
+            for index, item in enumerate(entities)
+        ]
+        def expand(payload):
+            if "review_feedback" in payload:
+                self.assertEqual(payload["review_entity_index"], 1)
+                self.assertEqual(payload["review_entity"]["company_code"], "BBB")
+                revised_plan = dict(plans[1])
+                revised_plan["retrieval_plan"] = {
+                    **plans[1]["retrieval_plan"],
+                    "keywords": ["strategy", "business"],
+                }
+                return {
+                    "entity_index": 1,
+                    "entity": entities[1],
+                    "entity_plan": revised_plan,
+                }
+            return {
+                "intent": "search",
+                "direct_response": None,
+                "entities": entities,
+                "entity_plans": plans,
+            }
+
+        expansion_graph = FakeGraph(expand)
+
+        retrieval_counts = {"AAA": 0, "BBB": 0}
+        def retrieve(payload):
+            item = payload["entity"]
+            code = item["company_code"]
+            retrieval_counts[code] += 1
+            evidence_id = (
+                "evidence-BBB-initial"
+                if code == "BBB" and retrieval_counts[code] == 1
+                else f"evidence-{code}"
+            )
+            chunk = {
+                "chunk_id": evidence_id,
+                "text": f"Evidence for {code}.",
+                "source": f"{code}.pdf",
+                "company_code": code,
+                "company_name": item["company_name"],
+                "reporting_period": "annual",
+                "report_type": "consolidated",
+            }
+            if code == "AAA" or retrieval_counts[code] > 1:
+                chunk["report_year"] = 2024
+            return {
+                "entity_index": payload["entity_index"],
+                "intent": "search",
+                "status": "retrieved",
+                "entity": item,
+                "evidence_groups": [
+                    {
+                        "purpose": "query",
+                        "operand_name": None,
+                        "chunks": [chunk],
+                    }
+                ],
+                "missing_operands": [],
+            }
+
+        class PerEntityAnswerLLM:
+            def __init__(self):
+                self.calls = []
+
+            def invoke(self, messages):
+                payload = json.loads(messages[-1].content)
+                self.calls.append(payload)
+                code = payload["entity"]["company_code"]
+                evidence_id = payload["evidence"][-1]["chunk_id"]
+                return AIMessage(
+                    content=json.dumps(
+                        {
+                            "answer": f"Chiến lược của {code} là ...",
+                            "cited_evidence_ids": [evidence_id],
+                        },
+                        ensure_ascii=False,
+                    )
+                )
+
+        class AggregateLLM:
+            def __init__(self):
+                self.calls = []
+
+            def invoke(self, messages):
+                payload = json.loads(messages[-1].content)
+                self.calls.append(payload)
+                return AIMessage(
+                    content=json.dumps(
+                        {"answer": "Tổng hợp chiến lược của AAA và BBB."},
+                        ensure_ascii=False,
+                    )
+                )
+
+        answer_llm = PerEntityAnswerLLM()
+        aggregate_llm = AggregateLLM()
+        graph = build_expansion_retrieval_solving_graph(
+            expansion_graph=expansion_graph,
+            retrieval_graph=FakeGraph(retrieve),
+            solving_graph=FakeGraph({}),
+            answer_llm=answer_llm,
+            aggregate_llm=aggregate_llm,
+        )
+
+        result = graph.invoke(
+            {"question": "So sánh chiến lược kinh doanh của AAA và BBB."}
+        )["result"]
+
+        self.assertEqual(len(expansion_graph.calls), 2)
+        self.assertEqual(retrieval_counts, {"AAA": 1, "BBB": 2})
+        self.assertEqual(len(answer_llm.calls), 3)
+        self.assertEqual(len(aggregate_llm.calls), 1)
+        aggregation_payload = aggregate_llm.calls[0]
+        self.assertEqual(
+            [item["entity"]["company_code"] for item in aggregation_payload["approved_entity_answers"]],
+            ["AAA", "BBB"],
+        )
+        self.assertEqual(aggregation_payload["unresolved_entities"], [])
+        self.assertEqual(result["answer"], "Tổng hợp chiến lược của AAA và BBB.")
+        self.assertEqual(result["review_status"], "approved")
+        self.assertEqual(result["final_answer_review_status"], "not_reviewed")
+        self.assertEqual(
+            {citation["evidence_id"] for citation in result["citations"]},
+            {"evidence-AAA", "evidence-BBB"},
+        )
+        self.assertEqual(len(result["review_results"]), 2)
+        self.assertEqual(
+            [review["decision"] for review in result["review_history"]],
+            ["approved", "retry", "approved"],
+        )
 
     def test_single_search_entity_retries_with_feedback_and_merges_evidence(self):
         search_entity = entity("BBB", calculate=False)

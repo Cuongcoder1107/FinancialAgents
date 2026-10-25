@@ -54,6 +54,18 @@ Return exactly one JSON object with this schema:
 If no evidence supports an answer, cited_evidence_ids must be [].
 """.strip()
 
+ANSWER_AGGREGATION_PROMPT = """
+You synthesize approved answers for multiple entities into one concise Vietnamese response.
+Use only the supplied question, entity descriptions, approved answers, and unresolved entity
+statuses. Do not add facts, calculate new values, or change values from the approved answers.
+Make clear which result belongs to which entity. If some entities are unresolved, state that
+their result could not be verified instead of guessing. Citation metadata is returned separately
+from this answer; do not invent citation IDs or citation markers.
+
+Return exactly one JSON object with this schema:
+{"answer": "final synthesized answer"}
+""".strip()
+
 
 def _evidence_chunks(retrieval_result: dict[str, Any]) -> list[dict[str, Any]]:
     chunks: list[dict[str, Any]] = []
@@ -287,3 +299,56 @@ def generate_answer(state: dict[str, Any], *, llm: BaseChatModel) -> dict[str, A
     output = {"generated_answers": [generated]}
     record_agent_event("answer_generation", "generate_answer", "output", output)
     return output
+
+
+def aggregate_entity_answers(
+    *,
+    question: str,
+    entity_answers: list[dict[str, Any]],
+    unresolved_entities: list[dict[str, Any]],
+    llm: BaseChatModel,
+) -> str:
+    """Synthesize reviewed per-entity answers without changing their citations."""
+
+    payload = {
+        "question": question,
+        "approved_entity_answers": entity_answers,
+        "unresolved_entities": unresolved_entities,
+    }
+    record_agent_event("answer_aggregation", "aggregate_answers", "input", payload)
+    try:
+        response = llm.invoke(
+            [
+                SystemMessage(content=ANSWER_AGGREGATION_PROMPT),
+                HumanMessage(content=json.dumps(payload, ensure_ascii=False, indent=2)),
+            ]
+        )
+    except Exception as error:
+        raise AnswerGenerationModelError(
+            f"Answer aggregation LLM call failed: {error}"
+        ) from error
+
+    content = response.content if isinstance(response.content, str) else json.dumps(response.content)
+    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+    try:
+        result = json.loads(content)
+    except json.JSONDecodeError as error:
+        raise AnswerGenerationError(
+            f"Answer aggregation returned invalid JSON: {error}"
+        ) from error
+    if (
+        not isinstance(result, dict)
+        or set(result) != {"answer"}
+        or not isinstance(result["answer"], str)
+        or not result["answer"].strip()
+    ):
+        raise AnswerGenerationError("Answer aggregation returned an invalid response schema.")
+
+    answer = result["answer"].strip()
+    record_agent_event(
+        "answer_aggregation",
+        "aggregate_answers",
+        "output",
+        {"answer": answer, "entity_count": len(entity_answers)},
+    )
+    return answer

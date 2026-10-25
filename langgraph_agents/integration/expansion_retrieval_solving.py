@@ -18,6 +18,7 @@ from langgraph_agents.integration.expansion_retrieval import (
 )
 from langgraph_agents.expansion.validators import QueryExpansionError
 from langgraph_agents.integration.answer_generation import (
+    aggregate_entity_answers,
     generate_answer,
 )
 from langgraph_agents.reviewer.graph import review_entity as review_one_entity
@@ -35,6 +36,7 @@ class ExpansionRetrievalSolvingState(ExpansionRetrievalState, total=False):
     review_round: int
     max_review_rounds: int
     review_history: Annotated[list[dict[str, Any]], add]
+    aggregate_answer: str
 
 
 def expand_for_review(
@@ -285,19 +287,77 @@ def advance_after_review(state: ExpansionRetrievalSolvingState) -> dict[str, Any
     return {"cursor": state["cursor"] + 1, "review_round": 1}
 
 
+def _latest_reviews_by_entity(
+    state: ExpansionRetrievalSolvingState,
+) -> dict[int, dict[str, Any]]:
+    latest: dict[int, dict[str, Any]] = {}
+    for review in state.get("review_history") or []:
+        latest[review["entity_index"]] = review
+    return latest
+
+
 def route_after_advance(state: ExpansionRetrievalSolvingState) -> str:
-    return "retrieve_entity" if state["cursor"] < len(state.get("queue") or []) else "finalize"
+    if state["cursor"] < len(state.get("queue") or []):
+        return "retrieve_entity"
+    latest_reviews = _latest_reviews_by_entity(state)
+    has_approved_answer = any(
+        review["decision"] == "approved"
+        and isinstance(review.get("approved_answer"), dict)
+        for review in latest_reviews.values()
+    )
+    if len(state.get("queue") or []) > 1 and has_approved_answer:
+        return "aggregate_answers"
+    return "finalize"
+
+
+def aggregate_reviewed_answers(
+    state: ExpansionRetrievalSolvingState,
+    *,
+    aggregate_llm: Any,
+) -> dict[str, Any]:
+    latest_reviews = _latest_reviews_by_entity(state)
+    queue_by_index = {item["entity_index"]: item for item in state.get("queue") or []}
+    approved_answers = []
+    unresolved_entities = []
+    for entity_index in sorted(latest_reviews):
+        review = latest_reviews[entity_index]
+        item = queue_by_index[entity_index]
+        if review["decision"] == "approved":
+            approved_answer = review["approved_answer"]
+            approved_answers.append(
+                {
+                    "entity_index": entity_index,
+                    "entity": item["entity"],
+                    "answer": approved_answer["answer"],
+                    "citations": approved_answer["citations"],
+                }
+            )
+        else:
+            unresolved_entities.append(
+                {
+                    "entity_index": entity_index,
+                    "entity": item["entity"],
+                    "decision": review["decision"],
+                    "issues": review["issues"],
+                }
+            )
+
+    answer = aggregate_entity_answers(
+        question=state["question"],
+        entity_answers=approved_answers,
+        unresolved_entities=unresolved_entities,
+        llm=aggregate_llm,
+    )
+    return {"aggregate_answer": answer}
 
 
 def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
     record_agent_event("expansion_retrieval_solving", "finalize", "input", dict(state))
     expansion = state["expansion"]
-    latest_by_entity: dict[int, dict[str, Any]] = {}
+    latest_by_entity = _latest_reviews_by_entity(state)
     latest_retrievals: dict[int, dict[str, Any]] = {}
     latest_solvings: dict[int, dict[str, Any]] = {}
     latest_drafts: dict[int, dict[str, Any]] = {}
-    for result in state.get("review_history") or []:
-        latest_by_entity[result["entity_index"]] = result
     for result in state.get("retrievals") or []:
         latest_retrievals[result["entity_index"]] = result
     for result in state.get("solvings") or []:
@@ -322,9 +382,30 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
         review_status = "unresolved"
     else:
         review_status = "partially_approved"
-    approved_answer = "\n".join(answers) if answers else (
-        expansion["direct_response"] if not state.get("queue") else None
-    )
+    final_citations: list[dict[str, Any]] = []
+    seen_citation_ids: set[str] = set()
+    for review in reviews:
+        approved_answer = review.get("approved_answer")
+        if review["decision"] != "approved" or not isinstance(approved_answer, dict):
+            continue
+        for citation in approved_answer.get("citations") or []:
+            evidence_id = citation.get("evidence_id")
+            if isinstance(evidence_id, str) and evidence_id not in seen_citation_ids:
+                seen_citation_ids.add(evidence_id)
+                final_citations.append(citation)
+    aggregate_answer = state.get("aggregate_answer")
+    if isinstance(aggregate_answer, str):
+        final_answer = aggregate_answer
+        final_answer_review_status = "not_reviewed"
+    elif len(answers) == 1:
+        final_answer = answers[0]
+        final_answer_review_status = "approved"
+    elif not state.get("queue"):
+        final_answer = expansion["direct_response"]
+        final_answer_review_status = "not_reviewed"
+    else:
+        final_answer = None
+        final_answer_review_status = "unresolved"
     result = {
         "result": {
             "question": state["question"],
@@ -343,7 +424,9 @@ def finalize(state: ExpansionRetrievalSolvingState) -> dict[str, Any]:
             "draft_answers": generated_answers,
             "generated_answers": generated_answers,
             "answers": answers,
-            "answer": approved_answer,
+            "citations": final_citations,
+            "answer": final_answer,
+            "final_answer_review_status": final_answer_review_status,
         }
     }
     record_agent_event("expansion_retrieval_solving", "finalize", "output", result)
@@ -356,6 +439,7 @@ def build_expansion_retrieval_solving_graph(
     retrieval_graph: Any = None,
     solving_graph: Any = None,
     answer_llm: Any = None,
+    aggregate_llm: Any = None,
     max_review_rounds: int = 2,
 ):
     """Compile the full financial-question pipeline with injectable subgraphs."""
@@ -366,6 +450,7 @@ def build_expansion_retrieval_solving_graph(
         llm=build_chat_model("solving", max_tokens=600)
     )
     answer_llm = answer_llm or build_chat_model("answer_generation", max_tokens=600)
+    aggregate_llm = aggregate_llm or answer_llm
 
     builder = StateGraph(
         ExpansionRetrievalSolvingState,
@@ -396,6 +481,10 @@ def build_expansion_retrieval_solving_graph(
     )
     builder.add_node("review_entity", review_current_entity)
     builder.add_node(
+        "aggregate_answers",
+        lambda state: aggregate_reviewed_answers(state, aggregate_llm=aggregate_llm),
+    )
+    builder.add_node(
         "replan_for_retry",
         lambda state: replan_for_retry(state, expansion_graph=expansion_graph),
     )
@@ -418,8 +507,9 @@ def build_expansion_retrieval_solving_graph(
     builder.add_conditional_edges(
         "advance_after_review",
         route_after_advance,
-        ["retrieve_entity", "finalize"],
+        ["retrieve_entity", "aggregate_answers", "finalize"],
     )
+    builder.add_edge("aggregate_answers", "finalize")
     builder.add_edge("finalize", END)
     return LoggedGraph(
         builder.compile(name="expansion_retrieval_solving"),

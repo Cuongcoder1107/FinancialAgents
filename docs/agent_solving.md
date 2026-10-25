@@ -147,14 +147,23 @@ các node xử lý operand.
 
 `build_expansion_retrieval_solving_graph()` trong
 `langgraph_agents/integration/expansion_retrieval_solving.py` chạy Expansion,
-Retrieval, Solve (nếu calculate), Generate Answer và Reviewer. Reviewer approve
-thì answer được thêm vào `answers` và nối thành `answer`; bản nháp theo từng
-entity vẫn được lưu riêng trong `draft_answers`/`generated_answers`. Output
-cũng có `review_status`, `review_results`, `review_history`, cùng
-`retrieval_history` và `solving_history`. Câu hỏi ngoài phạm vi financial QA vẫn
-dùng `direct_response` từ Expansion vì không có evidence để tổng hợp. API đầy đủ
-là `POST /pipelines/expansion-retrieval-solving`, body nhận `question`, tùy
-chọn `include_trace` và `max_review_rounds` (mặc định 2, giới hạn 1–5).
+Retrieval, Solve (nếu calculate), Generate Answer và Reviewer cho từng entity.
+Khi một entity được approve, câu trả lời và citations được lưu trong kết quả
+review của phiên. Nếu queue chỉ có một entity, answer approved được trả trực
+tiếp. Nếu có nhiều entity và có ít nhất một kết quả approved, node Aggregate
+được gọi sau khi xử lý hết queue; node này nhận câu hỏi gốc, các answer/citation
+đã duyệt và trạng thái các entity unresolved, rồi sinh một câu trả lời tổng hợp.
+Citations của entity approved vẫn được trả riêng trong `result.citations`;
+Aggregate không được phép tự tạo citation. Draft theo entity được lưu trong
+`draft_answers`/`generated_answers`, còn `answers` là các answer đã approved
+trước bước tổng hợp. Output cũng có `review_status`, `review_results`,
+`review_history`, `retrieval_history` và `solving_history`. Câu hỏi ngoài phạm
+vi financial QA vẫn dùng `direct_response` từ Expansion. API đầy đủ là
+`POST /pipelines/expansion-retrieval-solving`, body nhận `question`, tùy chọn
+`include_trace` và `max_review_rounds` (mặc định 2, giới hạn 1–5).
+`final_answer_review_status` là `not_reviewed` nếu answer cuối do Aggregate
+tạo, vì Reviewer hiện duyệt answer riêng theo entity chứ chưa review lại phần
+tổng hợp.
 
 ## Expansion-Retrieval pipeline
 

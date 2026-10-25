@@ -31,7 +31,8 @@ mục III-A, III-E và Algorithm 1.
 
 Reviewer cũ đã được thay bằng contract deterministic một entity trong
 `langgraph_agents/reviewer/`. Giai đoạn 1 và vòng điều phối Giai đoạn 2 đã được
-implement trong pipeline `expansion_retrieval_solving`; pipeline
+implement trong pipeline `expansion_retrieval_solving`; bước tổng hợp nhiều
+entity sau khi review đã được nối trong cùng integration graph. Pipeline
 `expansion_retrieval` chưa tích hợp Reviewer.
 
 ## Giai đoạn 0 — Chốt phạm vi và tiêu chí nghiệm thu
@@ -163,7 +164,35 @@ khuất bởi evidence cũ.
 **Kiểm thử tích hợp:** có test một entity search retry thành công với feedback
 được chuyển vào Expansion và evidence được merge; test calculate approved; và
 test hết lượt unresolved không đưa draft vào answer. Multi-entity retry
-coordination và semantic review bằng LLM vẫn ngoài phạm vi giai đoạn này.
+coordination được kiểm chứng riêng ở Giai đoạn 3; semantic review bằng LLM
+vẫn ngoài phạm vi giai đoạn này.
+
+## Giai đoạn 3 — Điều phối nhiều entity và tổng hợp câu trả lời
+
+**Trạng thái:** đã implement trong pipeline
+`langgraph_agents/integration/expansion_retrieval_solving.py`.
+
+Queue xử lý từng entity độc lập; retry giữ nguyên cursor ở entity hiện tại và
+chỉ thay kế hoạch của entity đó. Khi entity được approved, câu trả lời cùng
+citations được giữ trong review state của phiên. Sau khi hoàn tất queue:
+
+- Nếu chỉ có một entity, graph bỏ qua node Aggregate và trả answer đã approved
+  cùng citations tương ứng.
+- Nếu có nhiều entity và ít nhất một entity được approved, node `aggregate_answers`
+  nhận câu hỏi gốc, các answer/citations đã approved và trạng thái/issue của entity
+  unresolved, rồi gọi LLM tạo câu trả lời tổng hợp.
+- Citation cuối được ghép từ citations của các entity approved; Aggregate không
+  thể tạo citation ID mới. Draft của entity unresolved không được đưa vào tập
+  câu trả lời được tổng hợp.
+- `final_answer_review_status` là `not_reviewed` cho câu do Aggregate tạo,
+  nhằm phân biệt việc các answer đầu vào đã được Reviewer duyệt với việc câu
+  tổng hợp chưa qua review riêng.
+- Nếu tất cả entity unresolved thì không gọi Aggregate và không tạo answer cuối.
+
+**Kiểm thử tích hợp:** có test nhiều entity trong đó AAA được duyệt round đầu,
+BBB retry vì thiếu metadata scope rồi được duyệt; xác minh retry chỉ chạy lại
+BBB, Aggregate chỉ chạy sau queue, và citations từ cả hai entity được trả ở
+`result.citations`.
 
 ## Trách nhiệm của Reviewer mới
 
@@ -433,14 +462,13 @@ retry giữa nhiều entity được hoãn đến giai đoạn scale.
 
 ## Trạng thái và bước tiếp theo
 
-1. Giai đoạn 0–2 đã hoàn tất: contract một entity, deterministic checks,
-   feedback/replanning, bounded retry, output approved/unresolved và API config.
-2. Các test hiện có xác minh retry search một entity, merge evidence, approve
-   calculate, stop khi hết lượt, API validation và regression suite.
-3. Tiếp theo là mở rộng và kiểm thử retry độc lập giữa nhiều entity; đây chưa
-   thuộc phạm vi integration hiện tại.
-4. Semantic review bằng LLM và kiểm chứng ngữ nghĩa claim/evidence cũng vẫn là
-   phần mở rộng tương lai, không nằm trong deterministic MVP.
+1. Giai đoạn 0–3 đã hoàn tất: review một entity, bounded retry, xử lý queue
+   nhiều entity, Aggregate có điều kiện và giữ citations.
+2. Test hiện có bao phủ retry search một entity, calculate approved, dừng
+   unresolved, retry độc lập trong queue nhiều entity, Aggregate/citations và
+   API validation.
+3. Semantic review bằng LLM và kiểm chứng ngữ nghĩa claim/evidence vẫn là phần
+   mở rộng tương lai, không nằm trong deterministic MVP.
 
 Paper ưu tiên các kiểm tra xác định khi có thể; các mở rộng tiếp theo cần giữ
 issue contract và bounded orchestration hiện tại.
