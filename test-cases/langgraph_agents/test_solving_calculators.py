@@ -10,7 +10,7 @@ from pathlib import Path
 PROJECT_DIR = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(PROJECT_DIR))
 
-from langgraph_agents.expansion.formula_registry import FORMULA_PLANS
+from langgraph_agents.expansion.formula_registry import FORMULA_PLANS, normalize_metric
 from langgraph_agents.solving.calculators import (
     CALCULATION_TOOL_BY_NAME,
     calculate_cash_ratio,
@@ -18,12 +18,17 @@ from langgraph_agents.solving.calculators import (
     calculate_days_sales_outstanding,
     calculate_debt_to_asset_ratio,
     calculate_debt_to_equity_ratio,
+    calculate_equity_to_assets,
+    calculate_cashflow_to_profit,
     calculate_gross_margin,
     calculate_interest_coverage,
     calculate_inventory_turnover,
     calculate_net_margin,
+    calculate_net_profit_growth,
+    calculate_operating_profit_margin,
     calculate_quick_ratio,
     calculate_receivables_turnover,
+    calculate_revenue_growth,
     calculate_roa,
     calculate_roe,
     calculate_total_asset_turnover,
@@ -31,12 +36,33 @@ from langgraph_agents.solving.calculators import (
 
 
 class FinancialCalculatorTests(unittest.TestCase):
+    def test_evaluation_dataset_metrics_resolve_to_supported_formulas(self):
+        dataset_metrics = {
+            "asset_turnover",
+            "cash_ratio",
+            "cashflow_to_profit",
+            "current_ratio",
+            "debt_to_assets",
+            "equity_to_assets",
+            "gross_profit_margin",
+            "net_profit_growth",
+            "net_profit_margin",
+            "operating_profit_margin",
+            "return_on_assets",
+            "return_on_equity",
+            "revenue_growth",
+        }
+        self.assertEqual(
+            {metric for metric in dataset_metrics if normalize_metric(metric) is None},
+            set(),
+        )
+
     def test_calculator_tools_cover_every_formula_plan(self):
         self.assertEqual(
             set(CALCULATION_TOOL_BY_NAME),
             {plan["tool_name"] for plan in FORMULA_PLANS.values()},
         )
-        self.assertEqual(len(CALCULATION_TOOL_BY_NAME), 14)
+        self.assertEqual(len(CALCULATION_TOOL_BY_NAME), 19)
 
     def test_liquidity_and_leverage_calculators(self):
         self.assertEqual(calculate_current_ratio.invoke({
@@ -51,6 +77,9 @@ class FinancialCalculatorTests(unittest.TestCase):
         self.assertEqual(calculate_debt_to_asset_ratio.invoke({
             "total_liabilities": 40, "total_assets": 100
         }), 40)
+        self.assertEqual(calculate_equity_to_assets.invoke({
+            "total_equity": 60, "total_assets": 100
+        }), 60)
         self.assertAlmostEqual(calculate_debt_to_equity_ratio.invoke({
             "total_liabilities": 40, "total_equity": 60
         }), 2 / 3)
@@ -79,6 +108,18 @@ class FinancialCalculatorTests(unittest.TestCase):
         self.assertEqual(calculate_net_margin.invoke({
             "net_income": 10, "net_revenue": 100
         }), 10)
+        self.assertEqual(calculate_operating_profit_margin.invoke({
+            "operating_profit": 15, "net_revenue": 100
+        }), 15)
+        self.assertEqual(calculate_revenue_growth.invoke({
+            "current_net_revenue": 110, "previous_net_revenue": 100
+        }), 10)
+        self.assertEqual(calculate_net_profit_growth.invoke({
+            "current_net_income": 90, "previous_net_income": 100
+        }), -10)
+        self.assertEqual(calculate_cashflow_to_profit.invoke({
+            "operating_cash_flow": 25, "net_income": 20
+        }), 125)
         self.assertEqual(calculate_roa.invoke({
             "net_income": 10, "beginning_total_assets": 40, "ending_total_assets": 60
         }), 20)

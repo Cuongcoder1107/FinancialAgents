@@ -103,6 +103,16 @@ def calculate_debt_to_asset_ratio(total_liabilities: float, total_assets: float)
 
 
 @tool
+def calculate_equity_to_assets(total_equity: float, total_assets: float) -> float:
+    """Calculate total_equity / total_assets * 100, returned as a percentage."""
+    return _percentage(
+        _number("total_equity", total_equity),
+        _number("total_assets", total_assets),
+        metric="equity-to-assets ratio",
+    )
+
+
+@tool
 def calculate_debt_to_equity_ratio(total_liabilities: float, total_equity: float) -> float:
     """Calculate total_liabilities / total_equity, returned in times.
 
@@ -231,6 +241,54 @@ def calculate_net_margin(net_income: float, net_revenue: float) -> float:
 
 
 @tool
+def calculate_operating_profit_margin(operating_profit: float, net_revenue: float) -> float:
+    """Calculate operating_profit / net_revenue * 100, returned as a percentage."""
+    return _percentage(
+        _number("operating_profit", operating_profit),
+        _number("net_revenue", net_revenue),
+        metric="operating profit margin",
+    )
+
+
+@tool
+def calculate_revenue_growth(
+    current_net_revenue: float, previous_net_revenue: float
+) -> float:
+    """Calculate the percentage change in net revenue from the previous year."""
+    current = _number("current_net_revenue", current_net_revenue)
+    previous = _number("previous_net_revenue", previous_net_revenue)
+    return _percentage(
+        current - previous,
+        previous,
+        metric="revenue growth",
+    )
+
+
+@tool
+def calculate_net_profit_growth(
+    current_net_income: float, previous_net_income: float
+) -> float:
+    """Calculate the percentage change in net income from the previous year."""
+    current = _number("current_net_income", current_net_income)
+    previous = _number("previous_net_income", previous_net_income)
+    return _percentage(
+        current - previous,
+        previous,
+        metric="net profit growth",
+    )
+
+
+@tool
+def calculate_cashflow_to_profit(operating_cash_flow: float, net_income: float) -> float:
+    """Calculate operating cash flow / net income * 100, returned as a percentage."""
+    return _percentage(
+        _number("operating_cash_flow", operating_cash_flow),
+        _number("net_income", net_income),
+        metric="cashflow-to-profit ratio",
+    )
+
+
+@tool
 def calculate_roa(
     net_income: float, beginning_total_assets: float, ending_total_assets: float
 ) -> float:
@@ -267,6 +325,7 @@ CALCULATION_TOOLS: tuple[BaseTool, ...] = (
     calculate_quick_ratio,
     calculate_cash_ratio,
     calculate_debt_to_asset_ratio,
+    calculate_equity_to_assets,
     calculate_debt_to_equity_ratio,
     calculate_interest_coverage,
     calculate_inventory_turnover,
@@ -275,6 +334,10 @@ CALCULATION_TOOLS: tuple[BaseTool, ...] = (
     calculate_total_asset_turnover,
     calculate_gross_margin,
     calculate_net_margin,
+    calculate_operating_profit_margin,
+    calculate_revenue_growth,
+    calculate_net_profit_growth,
+    calculate_cashflow_to_profit,
     calculate_roa,
     calculate_roe,
 )

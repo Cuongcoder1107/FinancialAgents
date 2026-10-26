@@ -43,7 +43,10 @@ Evidence yêu cầu `evidence_id` và `raw_text` hoặc `text`. Metadata nguồn
 
 Calculator logic nằm ở `tools/calculator.py`.
 
-Có các tool ratio cơ bản: current ratio, quick ratio, cash ratio, debt ratios, interest coverage, inventory turnover, DSO, receivables turnover, total asset turnover, gross margin, net margin, ROA, ROE.
+Các tool hỗ trợ liquidity/leverage, activity và profitability gồm current ratio,
+quick ratio, cash ratio, debt/equity-to-assets ratios, interest coverage,
+inventory turnover, DSO, receivables turnover, total asset turnover, gross,
+operating và net margin, revenue/net-profit growth, cashflow-to-profit, ROA và ROE.
 
 ## LangGraph calculator tools
 
@@ -52,7 +55,7 @@ Các calculator tools xác định cho Solving LangGraph được đặt tại
 `data/financial_formulas.md` có một `@tool` riêng. `CALCULATION_TOOLS`
 liệt kê các tool và `get_calculation_tool(tool_name)` tra cứu tool theo
 `tool_name` trong formula plan. Formula registry của Expansion cung cấp plan
-đồng bộ cho đủ 14 công thức.
+đồng bộ cho đủ 19 công thức.
 
 - Các chỉ số có bình quân nhận số đầu kỳ và cuối kỳ, rồi tự tính trung bình số học.
 - Phần trăm được trả về theo thang 0-100; tỷ số `lần` và DSO theo `ngày`.

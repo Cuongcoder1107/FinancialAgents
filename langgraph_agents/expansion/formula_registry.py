@@ -85,6 +85,22 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
             _operand("total_assets", "tổng tài sản", ["tổng tài sản"]),
         ],
     },
+    "equity_to_assets": {
+        "metric": "equity_to_assets",
+        "display_name": "tỷ lệ vốn chủ sở hữu trên tổng tài sản",
+        "meaning": "Cho biết vốn chủ sở hữu chiếm bao nhiêu trong tổng tài sản.",
+        "tool_name": "calculate_equity_to_assets",
+        "formula": "total_equity / total_assets * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand(
+                "total_equity",
+                "tổng vốn chủ sở hữu; không dùng riêng vốn góp của chủ sở hữu",
+                ["tổng vốn chủ sở hữu", "vốn chủ sở hữu", "mã 400", "mã 410"],
+            ),
+            _operand("total_assets", "tổng tài sản", ["tổng tài sản", "mã 270"]),
+        ],
+    },
     "debt_to_equity_ratio": {
         "metric": "debt_to_equity_ratio",
         "display_name": "tỷ số nợ trên vốn chủ sở hữu",
@@ -173,6 +189,26 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
             _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
         ],
     },
+    "operating_profit_margin": {
+        "metric": "operating_profit_margin",
+        "display_name": "biên lợi nhuận hoạt động",
+        "meaning": "Đo lợi nhuận thuần từ hoạt động kinh doanh trên doanh thu thuần.",
+        "tool_name": "calculate_operating_profit_margin",
+        "formula": "operating_profit / net_revenue * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand(
+                "operating_profit",
+                "lợi nhuận thuần từ hoạt động kinh doanh",
+                [
+                    "lợi nhuận thuần từ hoạt động kinh doanh",
+                    "lợi nhuận từ hoạt động kinh doanh",
+                    "mã 30",
+                ],
+            ),
+            _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần", "mã 10"]),
+        ],
+    },
     "net_margin": {
         "metric": "net_margin",
         "display_name": "biên lợi nhuận ròng",
@@ -187,6 +223,70 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
                 ["lợi nhuận sau thuế", "lãi sau thuế"],
             ),
             _operand("net_revenue", "doanh thu thuần", ["doanh thu thuần"]),
+        ],
+    },
+    "revenue_growth": {
+        "metric": "revenue_growth",
+        "display_name": "tốc độ tăng trưởng doanh thu thuần",
+        "meaning": "Phần trăm thay đổi doanh thu thuần so với năm trước.",
+        "tool_name": "calculate_revenue_growth",
+        "formula": "(current_net_revenue - previous_net_revenue) / previous_net_revenue * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand(
+                "current_net_revenue",
+                "doanh thu thuần của năm được hỏi",
+                ["doanh thu thuần năm nay", "doanh thu thuần", "mã 10"],
+            ),
+            _operand(
+                "previous_net_revenue",
+                "doanh thu thuần của năm liền trước",
+                ["doanh thu thuần năm trước", "doanh thu thuần năm liền trước", "mã 10"],
+            ),
+        ],
+    },
+    "net_profit_growth": {
+        "metric": "net_profit_growth",
+        "display_name": "tốc độ tăng trưởng lợi nhuận sau thuế",
+        "meaning": "Phần trăm thay đổi lợi nhuận sau thuế so với năm trước.",
+        "tool_name": "calculate_net_profit_growth",
+        "formula": "(current_net_income - previous_net_income) / previous_net_income * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand(
+                "current_net_income",
+                "lợi nhuận sau thuế của năm được hỏi",
+                ["lợi nhuận sau thuế năm nay", "lợi nhuận sau thuế", "mã 60"],
+            ),
+            _operand(
+                "previous_net_income",
+                "lợi nhuận sau thuế của năm liền trước",
+                ["lợi nhuận sau thuế năm trước", "lợi nhuận sau thuế năm liền trước", "mã 60"],
+            ),
+        ],
+    },
+    "cashflow_to_profit": {
+        "metric": "cashflow_to_profit",
+        "display_name": "tỷ lệ lưu chuyển tiền thuần từ hoạt động kinh doanh trên lợi nhuận sau thuế",
+        "meaning": "So sánh lưu chuyển tiền thuần từ hoạt động kinh doanh với lợi nhuận sau thuế.",
+        "tool_name": "calculate_cashflow_to_profit",
+        "formula": "operating_cash_flow / net_income * 100",
+        "result_unit": "%",
+        "operands": [
+            _operand(
+                "operating_cash_flow",
+                "lưu chuyển tiền thuần từ hoạt động kinh doanh",
+                [
+                    "lưu chuyển tiền thuần từ hoạt động kinh doanh",
+                    "lưu chuyển tiền từ hoạt động kinh doanh",
+                    "mã 20",
+                ],
+            ),
+            _operand(
+                "net_income",
+                "lợi nhuận sau thuế",
+                ["lợi nhuận sau thuế", "lãi sau thuế", "mã 60"],
+            ),
         ],
     },
     "roa": {
@@ -263,6 +363,7 @@ METRIC_ALIASES = {
     "roa": "roa",
     "return_on_assets": "roa",
     "net_margin": "net_margin",
+    "net_profit_margin": "net_margin",
     "ros": "net_margin",
     "gross_margin": "gross_margin",
     "cash_ratio": "cash_ratio",
@@ -276,6 +377,14 @@ METRIC_ALIASES = {
     "dso": "days_sales_outstanding",
     "receivables_turnover": "receivables_turnover",
     "total_asset_turnover": "total_asset_turnover",
+    "asset_turnover": "total_asset_turnover",
+    "debt_to_assets": "debt_to_asset_ratio",
+    "equity_to_assets": "equity_to_assets",
+    "gross_profit_margin": "gross_margin",
+    "operating_profit_margin": "operating_profit_margin",
+    "revenue_growth": "revenue_growth",
+    "net_profit_growth": "net_profit_growth",
+    "cashflow_to_profit": "cashflow_to_profit",
 }
 
 
