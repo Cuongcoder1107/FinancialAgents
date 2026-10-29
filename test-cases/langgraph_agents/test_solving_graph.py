@@ -245,6 +245,18 @@ class SolvingGraphTests(unittest.TestCase):
 
         with self.assertRaisesRegex(SolvingError, "canonical numeric text"):
             solve_entity(**payload, llm=InvalidNumberTextLLM(values))
+        log_data = json.loads(run_log.LOG_FILE.read_text(encoding="utf-8"))
+        raw_output = next(
+            event["details"]
+            for event in log_data["events"]
+            if event["step"] == "extract_operand:net_income"
+            and event["phase"] == "llm_raw_output"
+        )
+        self.assertEqual(json.loads(raw_output)["value_text"], "1,234.50")
+        self.assertIn(
+            ("extract_operand:net_income", "validation_error"),
+            {(event["step"], event["phase"]) for event in log_data["events"]},
+        )
 
     def test_accepts_structured_table_citation_without_verbatim_quote(self):
         payload, values = roe_inputs()
@@ -382,10 +394,34 @@ class SolvingGraphTests(unittest.TestCase):
         self.assertIn(("validate_input", "input"), logged_steps)
         self.assertIn(("extract_operand:net_income", "input"), logged_steps)
         self.assertIn(("extract_operand:net_income", "output"), logged_steps)
+        self.assertIn(("extract_operand:net_income", "llm_raw_output"), logged_steps)
         self.assertIn(("normalize_inputs", "input"), logged_steps)
         self.assertIn(("calculate", "output"), logged_steps)
         self.assertIn(("finalize", "output"), logged_steps)
-        self.assertTrue(all(event["phase"] in {"input", "output"} for event in log_data["events"]))
+        raw_output = next(
+            event["details"]
+            for event in log_data["events"]
+            if event["step"] == "extract_operand:net_income"
+            and event["phase"] == "llm_raw_output"
+        )
+        self.assertEqual(
+            json.loads(raw_output)["value_text"],
+            "10",
+        )
+        self.assertTrue(
+            all(
+                event["phase"]
+                in {
+                    "input",
+                    "output",
+                    "llm_raw_output",
+                    "llm_error",
+                    "json_error",
+                    "validation_error",
+                }
+                for event in log_data["events"]
+            )
+        )
         self.assertTrue(log_text.startswith("{\n  "))
 
     def test_direct_graph_invoke_writes_solving_log(self):

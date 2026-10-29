@@ -27,9 +27,16 @@ def record_solving_event(step: str, phase: str, details: Any) -> None:
 
 
 def record_agent_event(agent: str, step: str, phase: str, details: Any) -> None:
-    """Append only major-step inputs and outputs to the active invocation."""
+    """Append major-step data and LLM diagnostics to the active invocation."""
 
-    if phase not in {"input", "output"} or step.startswith("route_"):
+    if phase not in {
+        "input",
+        "output",
+        "llm_raw_output",
+        "llm_error",
+        "json_error",
+        "validation_error",
+    } or step.startswith("route_"):
         return
     run = _ACTIVE_RUN.get()
     if run is None:

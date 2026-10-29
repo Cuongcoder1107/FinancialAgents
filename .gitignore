@@ -62,3 +62,7 @@ tmp/
 temp/
 
 data
+
+/data_test
+
+*.json
