@@ -1,17 +1,14 @@
-"""Run the full LangGraph QA pipeline and evaluate its numeric answers."""
+"""Run and evaluate the QA pipeline, recording timings and Reviewer retries."""
 
 from __future__ import annotations
 
 import argparse
 import json
 import logging
-import re
 import sys
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+import time
 from pathlib import Path
 from typing import Any
-
-from langchain_core.messages import HumanMessage, SystemMessage
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
@@ -20,108 +17,12 @@ if str(PROJECT_DIR) not in sys.path:
 from langgraph_agents.integration.expansion_retrieval_solving import (
     build_expansion_retrieval_solving_graph,
 )
-from langgraph_agents.shared.chat_model import build_chat_model
 from langgraph_agents.solving.run_log import solving_log_session
+from data_test.llm_judge import JUDGE_VERSION, LLMJudge
 
 DEFAULT_DATASET = Path(__file__).with_name("calculation_questions_100.json")
 DEFAULT_OUTPUT = Path(__file__).with_name("calculation_evaluation_results.jsonl")
 LOGGER = logging.getLogger("calculation_evaluation")
-
-EVALUATION_PROMPT = """
-You extract the final numeric answer from a system's response to a financial
-calculation question. Use the supplied gold answer only to identify the expected
-unit; do not change or infer the system's result.
-
-Return exactly one JSON object:
-{
-  "system_value": "decimal number using a dot, without thousands separators, or null",
-  "system_unit": "the unit stated for that final value, or null",
-  "reason": "brief explanation"
-}
-
-Rules:
-- Extract only the final answer, not operands, intermediate values, or values
-  mentioned while explaining the calculation.
-- Preserve the value as stated; do not round, correct, convert, or copy the gold value.
-- For percentages, return the numeric percentage (for example, 12.34 for 12.34%).
-- For ratios expressed in times, return the ratio (for example, 1.25 for 1.25 lần).
-- If there is no unambiguous final numeric answer, set system_value and system_unit
-  to null.
-""".strip()
-
-
-def _parse_decimal(value: Any) -> Decimal | None:
-    if isinstance(value, bool) or value is None:
-        return None
-    if isinstance(value, (int, float, Decimal)):
-        try:
-            number = Decimal(str(value))
-        except InvalidOperation:
-            return None
-        return number if number.is_finite() else None
-    if not isinstance(value, str):
-        return None
-
-    text = value.strip().replace("\u00a0", "").replace(" ", "")
-    if not text or text.lower() in {"null", "none", "n/a"}:
-        return None
-    if text.startswith("(") and text.endswith(")"):
-        text = f"-{text[1:-1]}"
-    if not re.fullmatch(r"[+-]?[\d.,]+", text):
-        return None
-
-    if "," in text and "." in text:
-        if text.rfind(",") > text.rfind("."):
-            text = text.replace(".", "").replace(",", ".")
-        else:
-            text = text.replace(",", "")
-    elif "," in text:
-        groups = text.lstrip("+-").split(",")
-        if len(groups) > 1 and all(len(group) == 3 for group in groups[1:]):
-            text = text.replace(",", "")
-        else:
-            text = text.replace(",", ".")
-    elif "." in text:
-        groups = text.lstrip("+-").split(".")
-        if len(groups) > 1 and all(len(group) == 3 for group in groups[1:]):
-            text = text.replace(".", "")
-
-    try:
-        number = Decimal(text)
-    except InvalidOperation:
-        return None
-    return number if number.is_finite() else None
-
-
-def _clean_model_json(content: Any) -> dict[str, Any]:
-    if isinstance(content, str):
-        text = content.strip()
-        text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text)
-        try:
-            result = json.loads(text)
-        except json.JSONDecodeError as error:
-            raise ValueError(f"Evaluation model returned invalid JSON: {error}") from error
-    elif isinstance(content, dict):
-        result = content
-    else:
-        raise ValueError("Evaluation model returned an unsupported response type.")
-
-    if (
-        not isinstance(result, dict)
-        or set(result) != {"system_value", "system_unit", "reason"}
-        or not isinstance(result["reason"], str)
-        or (
-            result["system_value"] is not None
-            and not isinstance(result["system_value"], (str, int, float))
-        )
-        or (
-            result["system_unit"] is not None
-            and not isinstance(result["system_unit"], str)
-        )
-    ):
-        raise ValueError("Evaluation model returned an invalid response schema.")
-    return result
-
 
 def evaluate_answer(
     *,
@@ -131,61 +32,10 @@ def evaluate_answer(
     gold_answer: dict[str, Any],
     rounding_decimals: int,
 ) -> dict[str, Any]:
-    """Ask the evaluator to extract the answer, then compare it exactly in Python."""
-
-    request = {
-        "question": question,
-        "system_final_answer": system_answer,
-        "gold_answer": gold_answer,
-        "comparison_policy": (
-            f"Round both numeric values to {rounding_decimals} decimal places "
-            "using ROUND_HALF_UP. Exact equality after rounding is required; "
-            "there is no tolerance."
-        ),
-    }
-    response = evaluator.invoke(
-        [
-            SystemMessage(content=EVALUATION_PROMPT),
-            HumanMessage(content=json.dumps(request, ensure_ascii=False, indent=2)),
-        ]
+    return evaluator.evaluate(
+        question=question, system_answer=system_answer,
+        gold_answer=gold_answer, rounding_decimals=rounding_decimals,
     )
-    extracted = _clean_model_json(response.content)
-    system_value = _parse_decimal(extracted["system_value"])
-    gold_value = _parse_decimal(gold_answer.get("value"))
-    expected_unit = gold_answer.get("unit")
-    system_unit = extracted["system_unit"]
-    system_unit_matches = (
-        isinstance(expected_unit, str)
-        and isinstance(system_unit, str)
-        and system_unit.strip().casefold() == expected_unit.strip().casefold()
-    )
-
-    if system_value is None or gold_value is None:
-        correct = False
-        normalized_system_value = None
-    else:
-        quantum = Decimal(1).scaleb(-rounding_decimals)
-        normalized_system_value = system_value.quantize(
-            quantum, rounding=ROUND_HALF_UP
-        )
-        normalized_gold_value = gold_value.quantize(
-            quantum, rounding=ROUND_HALF_UP
-        )
-        correct = system_unit_matches and normalized_system_value == normalized_gold_value
-
-    return {
-        "correct": correct,
-        "system_value": (
-            str(normalized_system_value) if normalized_system_value is not None else None
-        ),
-        "system_unit": system_unit,
-        "expected_value": str(gold_value) if gold_value is not None else None,
-        "expected_unit": expected_unit,
-        "rounding_decimals": rounding_decimals,
-        "comparison": "exact_after_rounding",
-        "unit_matches": system_unit_matches,
-        "llm_reason": extracted["reason"],
-    }
 
 
 def _load_dataset(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
@@ -207,7 +57,7 @@ def _load_dataset(path: Path) -> tuple[dict[str, Any], list[dict[str, Any]]]:
 
 
 def _load_completed_ids(output_path: Path, *, resume: bool) -> set[str]:
-    if not resume or not output_path.exists():
+    if not output_path.exists():
         return set()
     completed: set[str] = set()
     with output_path.open("r", encoding="utf-8") as output_file:
@@ -224,7 +74,10 @@ def _load_completed_ids(output_path: Path, *, resume: bool) -> set[str]:
                 record.get("status") == "completed"
                 and record.get("evaluation_status") == "completed"
             ):
-                completed.add(record["id"])
+                if record.get("llm_evaluation", {}).get("judge_version") != JUDGE_VERSION:
+                    raise ValueError("Existing output uses another evaluation method; use a new output file.")
+                if resume:
+                    completed.add(record["id"])
     return completed
 
 
@@ -272,11 +125,7 @@ def run(args: argparse.Namespace) -> int:
     graph = build_expansion_retrieval_solving_graph(
         max_review_rounds=args.max_review_rounds
     )
-    evaluator = build_chat_model(
-        "evaluation",
-        max_tokens=args.evaluation_max_tokens,
-        json_mode=True,
-    )
+    evaluator = LLMJudge(max_tokens=args.evaluation_max_tokens)
     rounding_decimals = int(
         dataset.get("answer_policy", {}).get("rounding_decimals", 2)
     )
@@ -297,6 +146,7 @@ def run(args: argparse.Namespace) -> int:
             "question": item["question"],
             "gold_answer": item["answer"],
         }
+        started = time.monotonic()
         try:
             with solving_log_session():
                 result = graph.invoke({"question": item["question"]})["result"]
@@ -311,6 +161,11 @@ def run(args: argparse.Namespace) -> int:
                     ),
                     "system_citations": result.get("citations", []),
                     "pipeline_result": result,
+                    "review_rounds": len(result["review_history"]),
+                    "retry_count": sum(
+                        review["decision"] == "retry"
+                        for review in result["review_history"]
+                    ),
                 }
             )
         except Exception as error:
@@ -318,13 +173,18 @@ def run(args: argparse.Namespace) -> int:
             record.update(
                 {
                     "status": "failed",
+                    "review_rounds": None,
+                    "retry_count": None,
                     "workflow_error": {
                         "type": type(error).__name__,
                         "message": str(error),
                     },
                 }
             )
-        else:
+        finally:
+            record["pipeline_seconds"] = round(time.monotonic() - started, 2)
+        if record["status"] == "completed":
+            evaluation_started = time.monotonic()
             try:
                 record["llm_evaluation"] = evaluate_answer(
                     evaluator=evaluator,
@@ -341,6 +201,11 @@ def run(args: argparse.Namespace) -> int:
                     "type": type(error).__name__,
                     "message": str(error),
                 }
+            finally:
+                record["evaluation_seconds"] = round(
+                    time.monotonic() - evaluation_started, 2
+                )
+        record["elapsed_seconds"] = round(time.monotonic() - started, 2)
         _append_record(args.output, record)
 
     print(f"Results appended to {args.output}")
@@ -360,14 +225,14 @@ def main() -> int:
     parser.add_argument(
         "--max-review-rounds",
         type=int,
-        default=2,
-        help="Maximum Reviewer rounds per question (default: 2).",
+        default=3,
+        help="Maximum Reviewer rounds per entity (default: 3).",
     )
     parser.add_argument(
         "--evaluation-max-tokens",
         type=int,
-        default=300,
-        help="Maximum response tokens for each LLM evaluation.",
+        default=500,
+        help="Maximum response tokens for each LLM evaluation (default: 500).",
     )
     parser.add_argument(
         "--limit",
