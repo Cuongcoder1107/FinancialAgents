@@ -1,0 +1,1423 @@
+\documentclass{iaesarticle}
+
+%%required package. add for your convenient, but do not remove the initial
+\setlength{\headsep}{0.15in}
+\usepackage{amsmath, amsfonts, amssymb, float, fancyhdr}
+\usepackage[figuresright]{rotating}
+\usepackage{authblk, graphicx, indentfirst, lastpage, lipsum}
+\usepackage{pifont}
+\usepackage[utf8]{vietnam}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt} % dòng kẻ
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\sectionmark}[1]{\markright{\MakeUppercase{#1}}{}}
+
+\renewcommand{\Authsep}{, }
+\renewcommand{\Authand}{, }
+\renewcommand{\Authands}{, }
+\setlength{\affilsep}{0cm}
+\renewcommand\Authfont{\normalsize}
+\renewcommand\Affilfont{\fontsize{8}{10}\mdseries}
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]\hfill}
+\renewcommand\AB@authnote[1]{\textsuperscript{\normalfont\bfseries#1}}
+\makeatother
+\usepackage[font=normalsize=]{subfig, caption}
+\usepackage{epstopdf}
+\usepackage[left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm, includehead, includefoot]{geometry}
+\usepackage[justification=centering]{caption}
+\usepackage{placeins}
+\usepackage[most]{tcolorbox}
+\captionsetup{labelsep=period}
+\usepackage{titlesec}
+\usepackage[table]{xcolor}
+\titleformat{\section}
+{\normalfont\normalsize\bfseries\uppercase}{\thesection}{1.7em}{} 
+\titleformat{\subsection}
+{\normalfont\normalsize\bfseries}{\thesubsection}{.95em}{}
+\titleformat{\subsubsection}
+{\bfseries}{\thesubsubsection}{.2em}{}
+\titlespacing*{\section}{0cm}{0.7cm}{0cm}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{ragged2e}
+\usepackage{hyperref,graphicx}
+\usepackage{multirow}
+% \usepackage{fleqn}
+\usepackage{forest}
+\usepackage{placeins}
+\usepackage[linesnumbered, ruled, vlined]{algorithm2e}
+
+% --- Cấu hình để hiện chữ End nhưng vẫn giữ đường kẻ dọc ---
+% Chúng ta định nghĩa lại các khối để nó tự chèn chữ "end" ở cuối
+\SetKwBlock{Begin}{begin}{end}
+\SetBlockMarkers{}{} % Xóa bỏ mặc định cũ
+\SetKwStandardClasses % Thiết lập chuẩn
+
+% Tùy chỉnh riêng cho If và For để hiện chữ End
+\SetKwInput{KwIn}{Input}
+\SetKwInput{KwOut}{Output}
+\newcommand{\myend}{\textbf{end}}
+
+%%leave copyright info to the editor
+\CopyrightLine[]{}{\textit{This is an open access article under the \textcolor{blue}{\underline{CC BY-SA}} license.}
+\vspace{.5em}}
+
+%%author
+\author[1]{\bfseries Tran Hong-Viet}
+\author[1]{\bfseries Nguyen Duc-Anh}
+\author[1,2]{\bfseries Do Thi Thanh-Tam}
+\author[2]{\bfseries Nguyen Phuong-Thai}
+\author[3,*]{\bfseries Nguyen Van-Tang}
+
+%%author's affiliation
+\affil[1]{Institute for Artificial Intelligence, University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam}
+\affil[2]{Faculty of Economic Information System and E-Commerce, Thuongmai University, Hanoi, Vietnam}
+\affil[3]{Faculty of Technology and Data Science, Foreign Trade University, Hanoi, Vietnam}
+
+
+%%title and shortitle (for footer)
+%\title{FS-Graph: Enhancing financial statementing Representation with Knowledge Graphs}
+%\title{Enhancing Financial Statement Understanding with Knowledge Graphs}
+%\shorttitle{Enhancing Financial Statement Understanding with Knowledge Graphs}
+\title{FS-Graph RAG: A Knowledge Graph–Augmented Approach for Financial Statement Understanding}
+\shorttitle{A Knowledge Graph–Augmented Approach for Financial Statement Understanding}
+
+%FS-Graph RAG: Enhancing Financial Statement Understanding with Knowledge Graphs
+%%starting
+\begin{document}
+\renewcommand{\figurename}{Figure}
+\renewcommand{\tablename}{Table}
+\renewcommand{\refname}{References}
+\renewcommand{\abstractname}{Abstract}
+\setcounter{page}{1}
+
+%%indentation. do not change
+\setlength{\parindent}{1.27cm}
+\setcounter{page}{1}
+
+%%indentation. do not change
+\setlength{\parindent}{1.27cm}
+
+%%header and footer setting. do not change
+\pagestyle{fancy}
+\fancyhfoffset{0cm}
+
+%%journal info
+\journalname{IAES International Journal of Artificial Intelligence (IJ-AI)}
+\journalshortname{Int J Artif Intell}
+\journalhomepage{http://ijai.iaescore.com}
+\vol{99}
+\no{1}
+\months{Month}
+\years{2099}
+\issn{2252-8938}
+\DOI{10.11591}
+\pagefirst{1}
+\pagelast{1x}
+
+%%build title
+\maketitle
+
+%%border setting. do not change
+\hrule
+\vspace{.1em}
+\hrule
+\vspace{.5em}
+\noindent
+\parbox[t][][s]{0.325\textwidth}{%
+\textbf{Article Info}
+\vspace{.5em}
+\hrule
+\vspace{.5em}
+\begin{history}
+\vspace{.5em}
+
+%%article info. editor's privilege
+Received month dd, yyyy
+
+Revised month dd, yyyy
+
+Accepted month dd, yyyy
+
+\vspace{.7em}
+\end{history}
+\vspace{.5em}
+\hrule
+\vspace{.5em}
+\begin{keyword} 
+\vspace{.5em}
+%%write keyword here. separate by \sep
+large language models \sep natural language processing \sep financial statement\sep Retrieval-Augmented Generation (RAG)  \sep knowledge graphs
+\vspace{.5em}
+\end{keyword}
+\vspace{\fill}
+}
+\parbox{0.010\textwidth}{\hspace{0.5em}}
+\parbox[t][][s]{0.65\textwidth}{%
+\begin{abstract}
+\vspace{.3em}
+%% Text of abstract
+%This study proposes a methodology for leveraging Artificial Intelligence in financial statement analysis, focusing on the comprehension and interpretation of financial data through Large Language Models (LLMs). A domain-specific knowledge graph is constructed, tailored to financial statement data. Based on this ontology, a graph-based Retrieval-Augmented Generation (RAG) system is developed to efficiently and accurately extract relevant information. Furthermore, prompt engineering techniques are employed to guide the LLM in analyzing financial metrics, identifying key information, and understanding the structure and context of user queries. The proposed approach ensures that the LLM is provided with sufficient and precise contextual information, while incorporating additional mechanisms to enhance retrieval speed, enabling the system to generate reliable and informative responses to queries related to financial statements.
+%This study proposes a methodology for leveraging Artificial Intelligence in the analysis of financial statements, with a focus on enhancing the comprehension and interpretation of financial data through Large Language Models (LLMs). A domain-specific knowledge graph is constructed to represent financial entities and their relationships within financial statements, serving as the foundation for a graph-based Retrieval-Augmented Generation (RAG) system, namely FS-Graph RAG, to enable efficient and accurate information retrieval. In addition, prompt engineering techniques are employed to guide the LLM in analyzing financial metrics and capturing the contextual intent of queries related to financial statements. Experimental results demonstrate that the proposed approach significantly improves performance, achieving up to 46\% higher context precision, over 50\% improvement in context recall, and more than 7\% gain in faithfulness compared to baseline RAG methods, while also reducing retrieval latency by an average of approximately 3×–4× across different hardware settings. These findings highlight the effectiveness of integrating knowledge graphs into the RAG framework to enhance both accuracy and efficiency in financial statement understanding and analysis.
+This study proposes a methodology for leveraging Artificial Intelligence in analyzing financial statements, enhancing the comprehension and interpretation of financial data through Large Language Models (LLMs). A domain‑specific knowledge graph is constructed to represent financial entities and their relationships within financial statements, forming the foundation of a graph‑based Retrieval‑Augmented Generation (RAG) system, named FS‑Graph RAG, for efficient and accurate information retrieval. In addition, prompt engineering techniques are employed to guide the LLM in analyzing financial metrics and capturing the contextual intent of queries related to financial statements. Experimental results demonstrate that the proposed approach significantly improves contextual precision, recall, and faithfulness compared to baseline RAG methods, while reducing retrieval latency by approximately three to four times across varying hardware settings. These findings highlight the effectiveness of integrating knowledge graphs into the RAG framework to enhance both accuracy and efficiency in financial statement understanding and analysis.
+\end{abstract}
+}
+\parbox[l]{\textwidth}{%
+\rule{0.275\textwidth}{0.5pt} \hspace{0.5cm} \hrulefill
+\\
+\emph{\textbf{Corresponding Author:}}
+\vspace{.5em}\\
+%% correspondence info. separate by \\
+%Tran Hong-Viet\\
+%Institute for Artificial Intelligence, University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam\\
+%144 Xuan Thuy, CauGiay dist, Hanoi, Vietnam\\
+%Email: thviet@vnu.edu.vn
+Nguyen Van-Tang\\
+Faculty of Technology and Data Science, Foreign Trade University, Hanoi, Vietnam\\
+91 Chua Lang Street, Lang Ward, Hanoi City\\
+Email: tangnv@ftu.edu.vn
+}
+\vspace{.5em}
+\hrule
+\vspace{.1em}
+\hrule
+
+
+%% main text
+
+\section{Introduction}
+
+The emergence of the Transformer architecture~\cite{Vaswani et al.2017} has driven the rapid development of Large Language Models (LLMs), endowing them with remarkable capabilities in natural language understanding across both general and domain-specific knowledge. These models are able to answer a wide range of human questions spanning diverse topics. However, LLMs remain limited by their reliance on internal training data and their inability to directly access proprietary or organization-specific information. Consequently, the application of LLMs to domain-specific tasks through Retrieval-Augmented Generation (RAG)~\cite{P. Lewis et al.2020} has become an emerging trend, particularly in fields such as education~\cite{Swacha2025}, healthcare~\cite{Bora2024} and finance, where large volumes of specialized documents can be effectively leveraged for question answering, document understanding, and chatbot-based assistance. This study explores the application of Large Language Models (LLMs) in the financial domain by leveraging an instruction fine-tuned LLM combined with prompt engineering, which has been identified as a prominent technical paradigm in recent FinLLM research for financial task adaptation~\cite{Lee et al.2024}.
+
+Question answering (QA) is an emerging application of Large Language Models (LLMs) for reading and
+analyzing financial statements based on user queries. These questions may range from simple tasks, such
+as extracting numerical values, to more complex tasks involving calculations, metric comparisons, and analytical
+reasoning. Recent studies have shown that LLMs demonstrate promising capabilities in financial analysis and
+financial document understanding, highlighting their strong potential for practical applications in this domain. With general knowledge pre-trained on large-scale corpora spanning multiple domains, LLMs can
+support financial experts in improving productivity and analytical efficiency through their abilities in
+numerical extraction, reasoning, and financial indicator calculation. Furthermore, the reasoning capabilities of
+LLMs enable them to provide additional perspectives when interpreting financial data, allowing them to function
+as intelligent assistants that complement expert knowledge in financial decision-making.
+
+The goal of this task is for the LLMs to understand user questions or analytical request and provide answers based on the retrieved information through a RAG architecture. Therefore, the information retrieval process must ensure that the retrieved content is correct and relevant to the user’s questions. However, due to the specific characteristics of financial statements, which are often very long, typically ranging from 40 to 60 pages or more for large companies, and where data are often presented in tabular form.Traditional Retrieval-Augmented Generation (RAG) approaches face significant limitations when applied to long
+and highly structured documents such as financial statements. Existing studies have shown that conventional
+chunking-based retrieval strategies often fragment semantic context and disrupt document coherence, leading to
+loss of structural and contextual information during retrieval~\cite{Kobeissi et al.2026}. This issue becomes particularly severe in
+financial question-answering tasks, where relevant evidence may be distributed across multiple sections, dense
+tables, or distant pages within lengthy financial reports~\cite{Merola et al.2025}. Consequently, retrieved chunks may be
+fragmented, loosely connected, and insufficient to represent the full context required for comprehensive
+analysis, ultimately introducing noise and reducing answer quality in downstream LLM generation. Motivated by these challenges, this study raises the following research question: how can information be extracted from financial statements in the most effective and coherent manner?
+
+The proposed method, FS-GraphRAG (Financial Statement Graph RAG), is a knowledge graph-based RAG framework inspired by Graph RAG~\cite{Y. Hu ey al.2025}). It represents financial statements as structured graphs, where entities are modeled as nodes and relationships as edges, enabling more effective reasoning over financial data~\cite{Hogan et al.2021}.
+The main contribution of this work is the design of a domain-specific financial ontology, which enforces semantic consistency and reduces ambiguity during graph construction. By integrating this ontology into the RAG pipeline, FS-GraphRAG improves retrieval accuracy and answer reliability compared to conventional RAG approaches.
+
+% The proposed method in this study is FS-Graph RAG (Financial Statement Graph RAG). This approach is a RAG
+% method based on knowledge graphs, inspired by Graph-based RAG (GRAG) (~\cite{Y. Hu ey al.2025}). It represents financial
+% statements as a knowledge graph in order to take advantage of the internal structure of these reports and to
+% build a data processing pipeline for domain-specific financial statement data. Knowledge graphs are structured
+% data representations that model entities as nodes and their relationships as edges, with each node and
+% relationship capable of storing multiple associated attributes (~\cite{Hogan et al.2021}). As a result, this method improves answer
+% quality compared to conventional RAG methods.
+
+\begin{itemize}
+     \item Faster information retrieval, achieving up to $\sim$5$\times$ speedup compared to traditional RAG due to the structured positions of nodes in the graph.
+    
+    \item Improved context coherence, with up to $\sim$46\% higher context precision, as information is preserved in structured segments rather than fragmented chunks.
+    
+    \item Higher accuracy and reliability, with faithfulness improved by over 7\% through direct identification and extraction from financial statements.
+   
+    \item The ability to take advantage of common patterns across different financial statements, such as reports from the same enterprise, periods (quarters or years), or enterprises within the same sector, enabled by node relationships in the knowledge graph.
+\end{itemize}
+
+\section{Related work}
+\subsection{Analyzing financial statements with LLMs}
+
+This research direction has shown significant promise in recent years, with empirical studies demonstrating that
+LLMs can effectively analyze financial statements and generate predictive assessments of financial conditions in a
+manner comparable to human experts. In study~\cite{Alex et al.2024} the authors showed that ChatGPT can outperform human
+analysts in certain financial prediction tasks when provided with complete data and carefully designed prompts.
+Similarly, recent comparative evaluations of modern LLMs in financial report analysis further indicate that
+state-of-the-art language models possess strong capabilities in interpreting and reasoning over financial
+documents~\cite{Mohsin2025}.  These findings suggest that LLMs can serve as virtual assistants to support expert reasoning
+and enhance decision-making accuracy.
+
+However, in most existing studies, the data provided to LLMs are often pre-prepared or manually extracted from
+financial statements by human experts. In other words, prior research primarily focuses on evaluating the
+reasoning and analytical capabilities of LLMs, rather than addressing the challenge of automatically extracting,
+structuring, and organizing information from raw financial statement documents. Therefore, developing an
+effective data processing pipeline is essential to provide LLMs with complete and structured financial
+information for downstream analysis. Such a pipeline ensures that the retrieved data are accurate, relevant to
+user queries, and can be accessed efficiently during inference.
+
+\subsection{Surveys and summaries of the scale and development of Generative AI in natural language processing for the financial domain.}
+
+Today, with the emergence of LLMs, the trend has shifted toward implementing and building systems based on LLMs combined with RAG or agent-based approaches. These systems also improve prompting methods, such as chain-of-thought, retrieval-based prompts, and self-criticism, which allow LLMs to reason step by step through instructions rather than relying only on few-shot learning. In addition, these techniques help reduce some limitations of LLMs, such as incomplete reasoning and inaccurate answer and hallucination~\cite{F. Li et al.2025}. Research on question answering has developed rapidly due to the strong capabilities of LLMs. In a related study~\cite{P. Pedinotti et al.2025}, the authors proposed a graph-based method called MetaGraph, which is built using LLMs. This method helps extract large amounts of information, represent structured data, and identify frequent patterns and relationships in a fully automatic manner for large-scale data.
+This work also serves as an inspiration for our study, in which we propose FS-Graph, a knowledge graph representation of financial statements that enables faster and more accurate information retrieval.
+
+\subsection{Specialized Large Language Models for the Financial Domain}
+Building LLMs for specialized domains such as finance has become a prominent research direction in recent years. These studies primarily focus on training or fine-tuning LLMs to enhance their ability to perform in-depth financial analysis. As a representative example, the study on FinGPT~\cite{H. Yang et al.2023} proposed a framework to simplify the training and fine-tuning process of LLMs for tasks in the financial domain. This approach provides financial knowledge to LLMs and, as a result, improves their reasoning and calculation abilities when working with economic and financial numerical data. In addition,
+BloombergGPT~\cite{Wu2023BloombergGPT} introduced a large-scale domain-specific language model pre-trained on a diverse corpus of financial data combined with general-purpose text. By leveraging specialized financial corpora during pre-training, BloombergGPT demonstrated strong performance across a wide range of financial natural language
+processing tasks, including sentiment analysis, named entity recognition, and financial question answering, highlighting the effectiveness of domain-adaptive pre-training for financial intelligence applications.
+
+However, recent advances in LLMs have led to the development of models containing tens 
+or even hundreds of billions of parameters, trained on extremely large-scale corpora covering both general and domain-specific financial knowledge. Consequently, modern LLMs possess substantial prior knowledge of financial terminology, reporting structures, and common financial reasoning patterns, enabling them to perform basic financial interpretation and numerical analysis effectively. Representative domain-specific models such as 
+BloombergGPT~\cite{Wu2023BloombergGPT} further demonstrate that equipping LLMs with financial knowledge through large-scale pre-
+training can significantly enhance downstream financial NLP performance. Nevertheless, pre-training or continually re-training such large-scale models requires enormous computational resources, financial cost, and 
+specialized infrastructure, making this approach impractical for most real-world applications.
+
+For specialized enterprise data that are private, highly dynamic, and frequently updated, such as internal financial statements and daily stock trading records, fine-tuning is often not an appropriate solution due to expensive and resource-intensive~\cite{Soudani2024RAGvsFT}. This is because such data continuously evolve over time, making repeated fine-tuning difficult to maintain and costly to scale. Therefore, designing an effective Retrieval-Augmented Generation (RAG) architecture becomes essential, allowing external financial data to be dynamically retrieved and provided to LLMs during inference for reasoning and answer generation.
+
+\subsection{Ontology-Driven and LLM-based Knowledge Graph Construction Approaches}
+Another notable study applying knowledge graphs in this domain is conducted by Zehra et al.~\cite{Zehra et al.2021}, in which the authors propose a specialized ontology framework for banking financial statement data. The objective of the study is to construct a Financial Knowledge Graph (FKG) that enables semantic modeling and transforming unstructured reports into a machine-queryable format through Cypher queries. However, the system primarily relies on rule-based information extraction and expert-driven methods, where financial indicators (such as ROA and EPS) are represented as separate entity nodes. Although this approach ensures high accuracy and efficiency in retrieving specific numerical values, it is limited in providing broader textual context and coherence. As a result, the output is represented as discrete semantic triplets, which lack sufficient interpretative coverage to serve as effective input for modern RAG systems using LLMs.
+
+In contrast, recent approaches such as KARMA~\cite{KARMA2025}: Leveraging Multi-Agent LLMs for Automated Knowledge Graph Enrichment adopt multi-agent LLM-based pipelines to automate knowledge graph construction and enrichment. These systems leverage multiple LLM agents to perform tasks such as entity discovery, relation extraction, and validation, enabling scalable and flexible graph generation from large unstructured corpora. While such approaches improve automation and coverage, they may introduce challenges related to consistency, reproducibility, and computational cost due to heavy reliance on LLM inference.
+
+% Another notable study applying knowledge graphs in this domain is conducted by Zehra et al. \cite{Zehra et al.2021}, in which the authors propose a specialized ontology framework for banking financial statement data. The objective of the study is to construct a Financial Knowledge Graph (FKG) that enables semantic modeling, transforming unstructured reports into a machine-queryable format through Cypher queries. However, the system primarily relies on rule-based information extraction and expert-driven methods, where financial indicators (such as ROA and EPS) are represented as separate entity nodes.
+% Although this approach ensures high accuracy and efficiency in retrieving specific numerical values, it is limited in providing broader textual context and coherence. As a result, the output data take the form of discrete semantic triplets, which lack sufficient interpretative coverage to serve as effective input for modern Retrieval-Augmented Generation (RAG) systems using large language models (LLMs). These systems typically require coherent text passages that preserve the structural integrity of financial reports to support reasoning and enable deeper analytical decision-making.
+
+\section{Methodology}
+\subsection{Problem Definition}
+
+Based on the goal of this task and the limitations of conventional RAG methods, a key problem is identified: there is a need for a new RAG architecture that addresses the remaining drawbacks of conventional approaches and is suitable for the characteristics and structure of financial statement data. Graph-RAG is a feasible solution, as it is well suited for tasks involving structured data and internal relational information. Information retrieval on a knowledge graph is significantly faster than searching based on cosine similarity between embedding vectors in a vector database.
+
+By leveraging a knowledge graph and an ontology specifically designed for the structure of financial statements, the system can clearly represent relationships between different reports within the same enterprise, across different reporting periods, as well as among enterprises operating in the same industry. 
+
+Let the financial statement knowledge graph be defined as $G = (V, E)$, where 
+$V = \{v_1, v_2, \dots, v_n\}$ is the set of nodes representing structured data segments 
+(sections, tables, metrics, etc.) and 
+$E \subseteq V \times V$ is the set of edges representing relationships between nodes. 
+
+Given a user query $q$, the system employs an LLM-based query generation function to translate the natural language request into a Cypher query:
+
+\begin{equation}
+C_q = f_{\text{cypher}}(q)
+\end{equation}
+
+where $f_{\text{cypher}}(\cdot)$ denotes the transformation from user intent into a structured graph query language. The generated Cypher query $C_q$ is then executed on the financial 
+knowledge graph $G$ to retrieve the relevant subgraph:
+
+\begin{equation}
+S_q = \text{Execute}(G, C_q)
+\end{equation}
+
+where $S_q \subseteq G$ represents the retrieved financial subgraph containing all nodes and 
+relationships relevant to the query. The retrieved subgraph is subsequently aggregated into a 
+context representation for the LLM:
+
+\begin{equation}
+c_q = f_{\text{agg}}(S_q)
+\end{equation}
+
+where $f_{\text{agg}}(\cdot)$ denotes the aggregation function that serializes or summarizes 
+the retrieved graph information into structured textual or semantic context. Finally, the 
+context representation $c_q$ together with a carefully designed prompt $P$ is fed into the 
+LLM to generate the final answer:
+
+\begin{equation}
+y_q = \text{LLM}(P, c_q)
+\end{equation}
+
+where the prompt $P$ guides the LLM to focus on relevant financial metrics, interpret 
+relationships, and produce output in the expected analytical structure.
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title=Graph-Based Retrieval Pipeline Summary]
+\[
+q 
+\xrightarrow{\text{Cypher Generation}} C_q
+\xrightarrow{\text{Graph Query Execution}} S_q
+\xrightarrow{f_{\text{agg}}} c_q
+\xrightarrow{\text{LLM + Prompt}} y_q
+\]
+\end{tcolorbox}
+\subsection{Overview of FS-Graph RAG}
+
+Recent studies have demonstrated the effectiveness of integrating knowledge graphs into RAG pipelines to improve transparency, explainability, and multi-hop reasoning in question-answering systems~\cite{Linders2025KGRAG}. In addition, recent research has shown that LLMs can effectively translate natural language queries into executable Cypher~\cite{Francis2018Cypher} statements for real-time querying over
+graph databases~\cite{Hornsteiner2024Text2Cypher}. Building upon these concepts, FS-Graph RAG (Financial Statement Graph RAG) is a
+graph-based retrieval method that queries data from a knowledge graph. In this approach, each financial statement is represented as a knowledge graph and stored in a graph database. Individual reports are interconnected through shared attribute nodes, enabling the representation of common financial entities and
+concepts. When the system receives a user query, it automatically generates a Cypher query to retrieve the relevant information from the knowledge graph, which is then used as contextual grounding for downstream answer generation.
+
+In a knowledge graph, each piece of information from a financial statement is mapped to a node or an attribute with a clear position in the data space. Therefore, instead of searching through all text chunks and computing cosine similarity sequentially, which is time-consuming and may introduce noise, the system can:
+\begin{itemize}
+    \item Each piece of information has a specific position in the graph.
+    \item The relationships between nodes are clearly encoded.
+    \item Querying becomes faster, more accurate, and more targeted.
+\end{itemize}
+
+In summary, building a knowledge graph for financial statements can be viewed as drawing a knowledge map. Each table and each financial indicator is placed in its proper position. Thanks to this map, the system no longer needs to search through fragmented text chunks. Instead, it can access the correct information, with the proper context and relationships, in an efficient manner.
+
+\subsection{Financial statement Ontology Design}
+
+For every problem addressed with knowledge graphs, designing a suitable ontology for the data structure is crucial. Unlike the ontology in~\cite{Zehra et al.2021} which is designed to query all specific financial indicators in financial statements-the ontology in FS-Graph RAG is constructed to store structured information segments within financial reports, with the purpose of providing contextual input for LLM-based analysis and evaluation.
+A well-designed ontology accurately represents the structure of the data and clearly captures the relationships between data entities. In the case of financial statement data, the information is inherently structured and contains numerous metadata elements that connect individual reports. Based on official documents and guidelines from the Vietnamese Accounting Standards, this study proposes a specialized ontology for financial statements, consisting of six node types:
+
+\begin{itemize}
+   \item \textbf{Company}: This is the root node of each report, including the attribute
+\textit{name}, which represents the name of the enterprise.
+
+   \item \textbf{Report}: This node contains the metadata of each report, including attributes such as \textit{report\_id}, which uniquely identifies a report, and \textit{type}, which indicates the type of report.
+    
+    \item \textbf{Sector}: This node contains information about the industry of the enterprise, including the attribute \textit{name}, which represents the sector name.
+
+\item \textbf{Section}: This node represents the components of a financial statement. Each financial statement is divided into several sections, and each section includes attributes such as:
+
+\begin{itemize}
+    \item \textit{pages}: The page range of this section in the original report.
+    
+    \item \textit{section\_id}: An identifier that specifies which report the section belongs to.
+    
+    \item \textit{title}: The title of the section.
+    
+    \item \textit{raw\_text}: An optional attribute depending on the section type. 
+    If the section does not contain subsections, this attribute stores the raw text extracted from the original report.
+    
+    \item \textit{table\_structure}: An optional attribute depending on the section type. 
+    If the section contains subsections, this attribute represents the table structure of the section in the original report.
+\end{itemize}
+
+\item \textbf{Subsection}: This node represents the information of a subsection that may be included in a section. 
+It includes attributes such as:
+\begin{itemize}
+    \item \textit{subsection\_id}: An identifier used to specify which section and which report the subsection belongs to.
+    
+    \item \textit{subtitle}: The title of the subsection.
+    
+    \item \textit{raw\_text}: This attribute contains the text or table content directly extracted from the original report.
+\end{itemize}
+
+\item \textbf{Time}: This node represents the reporting period of the financial statement.
+\end{itemize}
+
+
+In addition to the nodes and their corresponding attributes, the relationships between them are defined as follows:
+\begin{itemize}
+    \item \textbf{AT\_TIME}: This relationship connects between \textbf{Report} and \textbf{Time}. 
+    It indicates that a report represents the financial situation during a specific time period.
+    
+    \item \textbf{BELONGS\_TO}: This relationship connects \textbf{Company} and \textbf{Sector}. 
+    It indicates that a company operates within a specific industry.
+    
+    \item \textbf{HAS\_REPORT}: This relationship connects \textbf{Company} and \textbf{Report}. 
+    It indicates that each company owns or publishes its financial statements.
+    
+    \item \textbf{HAS\_SECTION}: This relationship connects \textbf{Report} and \textbf{Section}. 
+    Each report is divided into multiple sections.
+    
+    \item \textbf{HAS\_SUBSECTION}: This relationship connects \textbf{Section} and \textbf{Subsection}.
+\end{itemize}
+
+ \begin{figure}[h]
+\centerline{\includegraphics[width=0.6\textwidth]{image/Screenshot_100.png}}
+\caption{The proposed graph-based ontology framework}
+\label{fig}
+\end{figure}
+
+
+
+\subsection{Graph Construction Pipeline}
+Recent studies on document parsing have shown that preserving structural and layout information during OCR and document conversion is critical for downstream machine understanding, especially for complex documents with tables and hierarchical structures~\cite{C. Duan et al.2025}. 
+While recent approaches have explored automated knowledge graph construction using multi-agent LLM-based pipelines such as \textit{KARMA}, these methods often rely heavily on iterative LLM inference, which may introduce inconsistencies and high computational cost. 
+
+In contrast, the proposed approach adopts a hybrid graph construction strategy that combines LLM-based extraction with deterministic, ontology-driven processing. Specifically, LLMs are utilized for high-level semantic tasks such as metadata extraction, while the core graph construction pipeline is governed by rule-based and structural constraints to ensure consistency and logical correctness. 
+
+Therefore, scanned PDF financial statements are converted into Markdown format to retain table structures and hierarchical document organization while producing a machine-readable representation suitable for subsequent processing. The final goal is to represent the processed data as JSON files, which are ready to be stored in a database. 
+
+This step plays a critical role in the overall methodology, as it establishes a structured financial statement database that serves as the foundation for the proposed FS-Graph RAG framework, enabling efficient knowledge storage and subsequent query processing.
+
+% Recent document parsing studies have shown that preserving structural and layout information during OCR and
+% document conversion is essential for downstream machine understanding, particularly for complex documents
+% containing tables and hierarchical layouts (~\cite{C. Duan et al.2025}). Therefore, scanned PDF financial statements are
+% converted into Markdown format to retain table structures and hierarchical document organization while producing
+% a machine-readable representation suitable for subsequent LLM-based processing. To build a knowledge graph representation of a financial statement, the system needs to process and divide the report according to its structure. Next, the financial statements are split through multiple processing steps. The final goal is to represent the processed data as JSON files, which are ready to be stored in a database.
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{image/piple buiding graph.drawio (2).png} 
+    \caption{The overall framework of the proposed graph construction pipeline from financial statements}
+    \label{fig:full_width_pipeline}
+\end{figure*}
+
+\textbf{Step 1: Metadata Extraction from Financial Statements}
+
+Let a financial report be denoted by a document $D$, and let $D_{\text{init}} \subset D$ represent the content extracted from the initial pages of the report. The objective of this step is to extract a set of metadata attributes $\mathcal{M}$ from $D_{\text{init}}$. An LLM-based extraction function $f_{\theta}$ is employed, combined with a constrained prompting strategy to enforce structural consistency. Formally, the extraction process is defined as:
+\begin{equation}
+\mathcal{M} = f_{\theta}(D_{\text{init}}, \mathcal{C})
+\end{equation}
+where $\mathcal{C}$ denotes a set of constraints, including a predefined schema and a fixed set of permissible values.
+
+The resulting metadata set is defined as:
+\begin{equation}
+\mathcal{M} = \{ m_1, m_2, m_3, m_4 \}
+\end{equation}
+where:
+\begin{itemize}
+\item $m_1$: Company name
+\item $m_2$: Sector
+\item $m_3$: Report type
+\item $m_4$: Reporting period
+\end{itemize}
+
+This formulation ensures that the extracted metadata is structurally consistent and semantically valid across different financial reports.
+
+\textbf{Step 2: Page Labeling}
+
+Each page in a financial statement is assigned a label corresponding to its report component, based on the standardized structure of financial statements in Vietnam. A financial report typically consists of multiple components, including the Balance Sheet, Income Statement, Cash Flow Statement, and Notes to the Financial Statements, along with several optional sections such as Management Reports, Review Reports, and Audit Reports.
+
+However, due to variations in reporting standards, audit status, and industry-specific requirements, the presence, ordering, and naming of these components may differ across reports. In practice, semantically equivalent sections can be expressed using different terminologies or formats, which introduces additional complexity in the labeling process.
+
+Therefore, a robust and flexible labeling mechanism is required to accurately identify the corresponding report component for each page, while ensuring consistency across heterogeneous financial documents. Such a mechanism must be capable of handling both structural variations and semantic ambiguities inherent in real-world financial reporting.
+
+% Each page in a financial statement is assigned a label corresponding to its report component, based on the standardized structure of financial statements in Vietnam. A financial report typically consists of multiple components, including the Balance Sheet, Income Statement, Cash Flow Statement, and Notes to the Financial Statements, along with several optional sections such as Management Reports, Review Reports, and Audit Reports.
+
+% Due to variations in reporting standards, audit status, and industry-specific requirements, the presence and naming of these components may differ across reports. Therefore, a robust labeling mechanism is required to identify the correct report component for each page.
+
+Let a page be represented as a set of lines $L = \{l_1, l_2, \dots, l_n\}$, and let $Labels = \{\text{label}_1, \dots, \text{label}_m\}$ denote the set of possible report component labels, including both standard and variant names.
+
+For each line $l_i \in L$, the system computes a similarity score with each label $\text{label}_j$ using a similarity function $\mathrm{sim}(l_i, \text{label}_j)$ (e.g., cosine similarity in embedding space). In addition, a rule-based phrase matching mechanism is applied: if $\text{label}_j$ appears explicitly in $l_i$, a bonus score is added to reinforce exact matches.
+
+The optimal heading line $l^*$ is determined as:
+\begin{equation}
+l^* = \arg\max_{l_i \in L} \max_{\text{label}_j \in Labels} \mathrm{sim}(l_i, \text{label}_j)
+\end{equation}
+
+The corresponding page label is then assigned as:
+\begin{equation}
+\text{label}^* = \arg\max_{\text{label}_j \in Labels} \mathrm{sim}(l^*, \text{label}_j)
+\end{equation}
+
+If the maximum similarity score is below a predefined threshold, the page is assigned a null label:
+\begin{equation}
+\text{label}^* =
+\begin{cases}
+\text{None}, & \text{if } \max \mathrm{sim} < \tau \\
+\text{label}^*, & \text{otherwise}
+\end{cases}
+\end{equation}
+
+To handle variations in naming conventions, the label set $Labels$ includes both canonical labels and their possible variants. All detected labels are subsequently mapped to a standardized label space to ensure consistency across reports.
+For example, different titles such as \textit{``Bao cao ket qua hoat dong''} and \textit{``Ket qua hoat dong san xuat kinh doanh''} are normalized to the standard label \textit{``Bao cao ket qua hoat dong kinh doanh''}, corresponding to the \textit{Income Statement}.
+
+Rule-based Structural Constraints. In addition to similarity-based matching, domain-specific structural rules are applied to improve labeling accuracy. In particular, the component \textit{``Thuyet minh bao cao tai chinh''} (Notes to the Financial Statements) is typically located at the end of the report. Therefore, this label is excluded from consideration in the initial pages.
+
+Conversely, once a page is identified as belonging to this component, all subsequent pages are assigned the same label by default. This deterministic constraint reduces misclassification in early pages and improves computational efficiency by avoiding unnecessary similarity computations.
+
+The overall labeling process is summarized in Algorithm~\ref{alg:label_page}.
+
+\begin{algorithm}[H]
+\caption{Page Labeling with Similarity and Rule-based Constraints}
+\label{alg:label_page}
+
+\KwIn{Lines $L = \{l_1, \dots, l_n\}$, Labels $Labels = \{\text{label}_1, \dots, \text{label}_m\}$, page index $p$, report type $R$}
+\KwOut{Assigned page label $\text{label}^*$}
+
+\BlankLine
+$max\_score \gets 0$\;
+$\text{label}^* \gets \text{None}$\;
+$l^* \gets \emptyset$\;
+
+\BlankLine
+\For{each $l \in L$}{
+    $l \gets \textsc{Normalize}(l)$\;
+    
+    \If{$l$ matches excluded patterns}{
+        \textbf{continue}\;
+        \myend\ \textbf{if}
+    }
+
+    \If{$l = R$ \textbf{and} $p \neq 0$}{
+        \textbf{continue}\;
+        \myend\ \textbf{if}
+    }
+
+    \For{each $\text{label}_j \in Labels$}{
+        $score \gets \mathrm{sim}(l, \text{label}_j)$\;
+        
+        \If{$\text{label}_j$ appears in $l$}{
+            $score \gets score + \delta$\;
+            \myend\ \textbf{if}
+        }
+
+        \If{$score > max\_score$}{
+            $max\_score \gets score$\;
+            $\text{label}^* \gets \text{label}_j$\;
+            $l^* \gets l$\;
+            \myend\ \textbf{if}
+        }
+        \myend\ \textbf{for}
+    }
+    \myend\ \textbf{for}
+}
+
+
+\tcp{Apply threshold constraint}
+\If{$max\_score < \tau$}{
+    $\text{label}^* \gets \text{None}$\;
+    \myend\ \textbf{if}
+}
+
+\BlankLine
+\tcp{Apply structural constraints}
+\If{$p < p_{min}$ \textbf{and} $\text{label}^* = \text{``Notes''}$}{
+    $\text{label}^* \gets \text{None}$\;
+    \myend\ \textbf{if}
+}
+
+\If{$\text{label}^* = \text{``Notes''}$}{
+    Assign all subsequent pages with label \text{``Notes''}\;
+    \myend\ \textbf{if}
+}
+
+\Return $\text{label}^*$\;
+\end{algorithm}
+
+
+
+\textbf{Step 3: Page Normalization}
+
+After assigning labels to all pages, the system performs a normalization process to group pages into coherent sections of the financial statement. Let the sequence of pages be denoted as $\{p_1, p_2, \dots, p_T\}$ with corresponding labels $\{\text{label}_1, \dots, \text{label}_T\}$.
+
+The objective is to construct a set of sections $\mathcal{S} = \{S_1, S_2, \dots, S_K\}$, where each section $S_k$ is defined as a contiguous sequence of pages sharing a consistent semantic role.
+
+This process is governed by a set of deterministic rules:
+
+\begin{itemize}
+\item Pages labeled as \textit{Board of Directors' Report}, \textit{Review Report}, and \textit{Audit Report} are grouped into a unified section denoted as \textit{Introduction}, as these components typically appear at the beginning and provide general contextual information.
+
+\item Pages labeled as \textit{None} are assigned to the same section as the nearest preceding labeled page:
+\begin{equation}
+S(p_i) = S(p_{i-1}), \quad \text{if } \text{label}_i = \text{None}
+\end{equation}
+
+\item If pages labeled as \textit{None} appear at the beginning of the document (i.e., no preceding section exists), they are assigned to the \textit{Introduction} section by default.
+\end{itemize}
+
+This normalization step ensures structural continuity and reduces fragmentation caused by uncertain or missing labels.
+
+\medskip
+\textbf{Step 4: Section-to-Subsection Segmentation}
+
+To enhance retrieval quality and provide coherent context for downstream LLM-based reasoning, each section is further divided into smaller semantic units (subsections).
+
+For each section $S_k$, a predefined set of candidate subsection titles is defined as:
+\begin{equation}
+SubTitle = \{s_1, s_2, \dots, s_K\}
+\end{equation}
+
+The system identifies subsection boundaries by matching lines in $S_k$ with elements in $SubTitle$ using a combination of semantic similarity and rule-based matching. Each detected title $s_i$ is treated as the starting point of a subsection.
+
+Formally, a subsection $sub_i$ is defined as:
+\begin{equation}
+sub_i = \{l \mid l \in S_k, \; s_i \leq l < s_{i+1} \}
+\end{equation}
+
+For the first subsection $s_1$, all preceding lines are considered as contextual headers (e.g., table titles, units, or explanatory notes) and are associated with $sub_1$ to preserve structural context.
+
+This hierarchical segmentation (section → subsection) enables more precise information retrieval and preserves semantic relationships between headings, tabular data, and financial indicators, thereby improving the effectiveness of downstream reasoning tasks.
+
+
+\textbf{Step 5: Save the processed information as JSON format}
+
+To facilitate the construction of a knowledge graph and subsequent processing steps, the information extracted from financial statements is normalized and organized into a hierarchical JSON structure. This structure directly reflects the semantic relationships between reports, report components (sections), and subsections.
+
+At the highest level, each report is represented by a \textit{Report} object, which includes two main parts: (i) \textit{Metadata}, storing the general information of the report, and (ii) a list of \textit{sections}, corresponding to the report components.
+
+Each \textit{Section} includes a title, a list of page numbers, the raw content, and the table structure if it contains \textit{subsections}. Organizing the data using this structure ensures contextual integrity and facilitates the mapping process to a knowledge graph and the extraction of structured data.
+ \begin{figure}[H]
+\centerline{\includegraphics[width=0.5\textwidth]{image/Structure_Finance_Statement.png}}
+\caption{JSON Structure of financial statement Data}
+\label{fig}
+\end{figure}
+% \begin{figure}[H]
+% \centering
+% \begin{forest}
+% for tree={
+%     grow'=east,
+%     draw,
+%     rounded corners,
+%     edge={-latex},
+%     align=left,
+%     parent anchor=east,
+%     child anchor=west,
+%     anchor=west,
+%     l sep=4pt,
+%     s sep=2pt,
+% }
+% [Report
+%     [Metadata
+%         [Company]
+%         [Type]
+%         [Times]
+%         [Sector]
+%     ]
+%     [Sections
+%         [Title]
+%         [Pages]
+%         [Raw\_text]
+%         [Table\_structure (optional)]
+%         [Subsections (optional)
+%             [Subtitle]
+%             [Raw\_text]
+%         ]
+%     ]
+% ]
+% \end{forest}
+% \caption{JSON Structure of financial statement Data}
+% \label{fig:json_structure}
+% \end{figure}
+
+\textbf{Step 6: Graph Database Storage}
+
+Finally, based on the constructed JSON structure, the system continuously maps the data into a corresponding knowledge graph through the combination of the JSON structure and the proposed ontology, which aims to define entities, attributes, and relationships in the finance domain.
+
+\subsection{ FS-Graph RAG: Graph-based Retrieval for QA}
+
+After constructing the graph database for a financial statement, the system uses it to support question-answering tasks based on \textit{Graph-RAG}.
+
+The input of the system consists of a pair \textit{(financial statement, request)}. If the report has not been processed, it is handled through a multi-step pipeline starting with optical character recognition (OCR) using the LlamaCloud service~\cite{LlamaIndex.2024}, followed by structure extraction, data normalization, and knowledge graph construction, as described in the previous section. This process creates a financial statement Graph (FS-Graph), which is stored in a graph database. In contrast, if the report has already been processed, the system can directly use the existing graph without repeating the preprocessing steps, which helps optimize query time.
+
+
+
+When the system receives a user’s request, an LLM is used to analyze the intent of the question and, combined with \textit{instruction prompting}, to guide the model to: (i) identify the type of data to be retrieved, (ii) locate the corresponding position in the knowledge graph, and (iii) generate the output in the expected structure. Based on this result, the system constructs a \textit{Cypher} query to query the graph database and accurately retrieve the relational data needed to answer the user’s question.
+
+Finally, the data extracted from the graph is combined with the user’s original request and fed back into the LLM to generate the final answer. By using only structured data extracted from the graph, the answer generated by the LLM achieves higher accuracy and significantly reduces hallucination.
+
+ \begin{figure}[htbp]
+\centerline{\includegraphics[width=0.7\textwidth]{image/pipeline full.drawio.png}}
+\caption{Overview of the Retrieval Pipeline for Answering User Requests}
+\label{fig}
+\end{figure}
+
+The overall process is time-consuming only for reports that have not been processed before. In addition, the retrieval process is significantly faster than that of conventional RAG architectures because information is searched in a hierarchical, top-down manner. Moreover, converting long report content into vector embeddings is also time-consuming, especially in environments without GPU support.
+
+\section{Experiments}
+This section aims to assess the effectiveness of the proposed retrieval framework from multiple perspectives, including retrieval accuracy, context completeness, retrieval latency, and the quality of the retrieved evidence for downstream answer generation. To provide a comprehensive evaluation, four retrieval strategies are considered: Basic RAG, Hybrid Search with Re-ranking~\cite{M. Mortaheb et al.2025}, PageIndex, and the proposed FS-Graph RAG.
+
+The comparison enables an analysis of the trade-offs among conventional retrieval approaches, page-level indexing methods, and graph-based retrieval techniques in the context of financial question answering. Furthermore, both Small Language Models (SLMs) and Large Language Models (LLMs) are employed during answer generation to investigate whether structured and semantically enriched retrieval can reduce the performance gap between lightweight and large-scale language models.
+
+The evaluation dataset contains 500 question--answer pairs constructed from the Q4 2024 financial reports of four Vietnamese companies prepared in accordance with Vietnamese accounting regulations and financial reporting standards. The dataset was generated using Gemini-2.5-Pro under human supervision to ensure factual correctness and consistency with the source documents.
+
+To improve diversity and coverage, each financial report was manually segmented into semantically coherent sections before question generation. Questions were designed to cover multiple levels of complexity, ranging from direct information extraction and numerical lookup to financial ratio computation, period-over-period comparison, and multi-step analytical reasoning. Human reviewers subsequently verified all generated question--answer pairs to ensure correctness, eliminate ambiguities, and maintain consistency with the financial data presented in the reports.
+
+
+\subsection{Comparison Between System Answers and Human Answers}
+
+When analyzing the same questions on a financial statement, the system compares the answers generated by the LLM using FS-Graph with human-created analytical reports. The results show that the LLM can accurately calculate key financial indicators in a manner comparable to human analysis and produce judgments that are consistent with human assessments of a company’s financial condition.
+
+\subsection{Evaluation Using Quantitative Metrics}
+
+Based on the dataset, the system requires the LLM to answer questions using the original financial statements. For each question, the system searches for relevant information through the processing data pipeline described previously and generates an answer accordingly. The evaluation compares the answers generated by the system with the reference answers provided in the dataset. The evaluation metrics are adopted from the RAGAS framework~\cite{S. Es et al.2023}, which supports the performance assessment of RAG systems through the following metrics:
+
+\textbf{Faithfulness} is a metric used to measure the extent to which the system’s generated answers are directly grounded in the provided context. This metric reflects the system’s ability to avoid hallucination.
+To compute Faithfulness, the \textit{RAGAs} framework employs a LLM to decompose the generated answer $A$ into a set of atomic statements $\{s_i\}$. Subsequently, another LLM is used to verify whether each statement $s_i$ can be directly inferred from the given context $C$.
+The Faithfulness score is defined as the ratio between the number of statements that can be inferred from the context and the total number of statements in the generated answer.
+\begin{center}
+\begin{equation}
+F = \frac{|V|}{|S|}
+\end{equation}
+\end{center}
+In which:
+\begin{itemize}
+    \item $|V|$: the number of statements that can be inferred from the context.
+    \item $|S|$: the total number of statements.
+\end{itemize}
+
+\textbf{Answer Relevancy} is a metric used to evaluate the degree of relevance between a question and its corresponding answer. Specifically, within the \textit{RAGAs} framework, this metric is computed by using a LLM to generate $n$ questions from the generated answer, such that the answer itself can be used to respond to these questions. Subsequently, cosine similarity is employed to measure the semantic similarity between the original question and the set of generated questions.
+
+
+\begin{equation}
+AR = \frac{1}{N}\sum_{i=1}^{n}sim(q,q_i)
+\end{equation}
+
+\textbf{Context precision}: This metric shows whether the most relevant context chunk is ranked at the top of the selected content set. Context precision is often computed using the top-$k$ method, precision@$k$~\cite{C. Sarmiento et al.2025}.
+
+
+\begin{equation}
+CP = \frac{\sum_{K-1}^{K}(Precision@K\times v_k)}{r_k}
+\end{equation}
+In which:
+\begin{itemize}
+    \item $v_k$: The extent of relevance of the chunk at position $k$. The value ranges from 0 to 1
+    \item $r_K$: The total of relevance chunk in the selected chunks.
+\end{itemize}
+\begin{equation}
+Precision@K = \frac{TruePositive@k}{TruePositive@k + FalsePositive@k}
+\end{equation}
+
+\textbf{Context recall}: This metric shows how many relevant chunks are retrieved to answer a question, based on the sample answer in the dataset. A higher context recall indicates more accurate retrieval. To compute this metric, the sample answer in the dataset is used to generate statements. Then, a LLM is used to verify how many of these statements appear in the retrieved context $C$ \cite{C. Sarmiento et al.2025}.
+
+
+\begin{equation}
+CR= \frac{num(S_i \text{ in } C)\ }{num(S_i)}
+\end{equation}
+
+\textbf{LLM rank}: This metric uses the Gemini-2.5-Pro LLM to score pairs of questions and answers. The LLM is required to assign a score from 1 to 5 for each question--answer pair, based on the accuracy of the answer compared to the question and whether the answer follows the given context. A score of 5 indicates a completely accurate answer, while a score of 1 represents the worst answer.
+
+\subsection{Evaluation Results}
+
+The reported scores are obtained by averaging the evaluation metrics over all question--answer pairs and normalizing the results to a range between 0 and 1. Answer generation is performed using gpt-oss-120b for the LLM setting and Qwen-3-8B~\cite{Qwen3Team2025} for the SLM setting. The evaluation compares four retrieval strategies, including Basic RAG, Hybrid Search with Re-ranking, PageIndex, and the proposed FS-Graph RAG.
+
+Table~\ref{tab:overall_results} presents the overall performance on the complete 500-question evaluation dataset. The results show that FS-Graph RAG consistently achieves the best performance across most evaluation metrics. In particular, the proposed approach obtains the highest Context Precision (0.83) and Context Recall (0.65), indicating that the graph-based representation is more effective at identifying relevant information while preserving the contextual evidence required for answering financial questions. Compared with Basic RAG, FS-Graph RAG improves Faithfulness from 0.65 to 0.72 and nearly doubles Context Recall from 0.33 to 0.65.
+
+\begin{table*}[htbp]
+\centering
+\caption{Overall Performance Comparison on the 500-Question Financial QA Dataset}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Method}
+& \textbf{Faithfulness}
+& \textbf{Answer Relevancy}
+& \textbf{Context Precision}
+& \textbf{Context Recall} \\
+\hline
+Basic RAG
+& 0.65
+& 0.19
+& 0.45
+& 0.33 \\
+\hline
+Hybrid Search + Rerank
+& 0.60
+& \textbf{0.34}
+& 0.78
+& 0.50 \\
+\hline
+PageIndex
+& 0.57
+& 0.29
+& 0.69
+& 0.44 \\
+\hline
+\textbf{FS-Graph RAG (Proposed
+System)}
+& \textbf{0.72}
+& \textbf{0.34}
+& \textbf{0.83}
+& \textbf{0.65} \\
+\hline
+\end{tabular}
+\label{tab:overall_results}
+\end{table*}
+
+To better understand the impact of question complexity, Table~\ref{tab:nonhard_results} reports the results after excluding hard reasoning questions. A similar trend can be observed, where FS-Graph RAG continues to outperform competing approaches in context-related metrics. The proposed method achieves a Context Precision of 0.86 and a Context Recall of 0.71, suggesting that the graph structure is particularly effective when the required information can be directly linked through explicit financial entities and relationships.
+
+\begin{table*}[htbp]
+\centering
+\caption{Performance Comparison on Non-hard Questions}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Method}
+& \textbf{Faithfulness}
+& \textbf{Answer Relevancy}
+& \textbf{Context Precision}
+& \textbf{Context Recall} \\
+\hline
+Basic RAG
+& 0.73
+& 0.23
+& 0.51
+& 0.41 \\
+\hline
+Hybrid Search + Rerank
+& 0.71
+& \textbf{0.37}
+& 0.80
+& 0.60 \\
+\hline
+PageIndex
+& 0.61
+& 0.30
+& 0.70
+& 0.47 \\
+\hline
+\textbf{FS-Graph RAG (Proposed
+System)}
+& \textbf{0.73}
+& 0.34
+& \textbf{0.86}
+& \textbf{0.71} \\
+\hline
+\end{tabular}
+\label{tab:nonhard_results}
+\end{table*}
+
+Although Answer Relevancy remains relatively low across all approaches, this behavior is largely attributed to the evaluation methodology used by RAGAs. The metric relies on semantic similarity between the original question and automatically generated questions derived from the produced answer. Consequently, answers containing additional explanations, alternative reasoning paths, or supplementary financial evidence may still receive relatively low scores despite being factually correct. This limitation becomes more apparent in Vietnamese financial question-answering tasks, where numerical reasoning and domain-specific terminology are frequently involved.
+
+To investigate whether high-quality retrieval can compensate for smaller language models, the same experiments were conducted using Qwen-3-8B. The results are presented in Table~\ref{tab:slm_results}. FS-Graph RAG again achieves the best performance across all metrics, demonstrating that structured retrieval can substantially improve answer quality even when a lightweight language model is employed. The results suggest that retrieval quality may play a more important role than model size for information extraction and financial calculation tasks.
+
+\begin{table*}[htbp]
+\centering
+\caption{Performance Comparison Using Qwen-3-8B}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Method}
+& \textbf{Faithfulness}
+& \textbf{Answer Relevancy}
+& \textbf{Context Precision}
+& \textbf{Context Recall} \\
+\hline
+Basic RAG
+& 0.52
+& 0.29
+& 0.51
+& 0.42 \\
+\hline
+Hybrid Search + Rerank
+& 0.49
+& 0.27
+& 0.46
+& 0.38 \\
+\hline
+\textbf{FS-Graph RAG (Proposed
+System)}
+& \textbf{0.71}
+& \textbf{0.36}
+& \textbf{0.77}
+& \textbf{0.62} \\
+\hline
+\end{tabular}
+\label{tab:slm_results}
+\end{table*}
+
+Table~\ref{tab:response_time_nested} reports the average end-to-end response time measured from the moment a user query is received until the final answer is returned. To ensure a fair comparison, only online inference latency is considered. Offline preprocessing stages, including document parsing, chunk generation, embedding computation, vector indexing, ontology construction, and graph generation, are excluded because these operations are performed only once during data ingestion and their outputs are subsequently stored for future retrieval.
+
+The results show that FS-Graph RAG consistently achieves lower response latency than the traditional RAG pipeline. Although vector retrieval itself can be performed efficiently, traditional RAG systems often require an additional re-ranking stage in which multiple candidate passages are evaluated before answer generation. In contrast, the proposed framework retrieves information directly through semantic relationships stored in the knowledge graph, avoiding repeated document ranking and reducing retrieval overhead. As a result, the overall response time is primarily dominated by language model inference, while the retrieval stage contributes only a small fraction of the total latency.
+
+\begin{table}[htbp]
+\centering
+\caption{Average Response Time (seconds) for Easy and Hard Questions}
+\begin{tabular}{|l|cc|cc|}
+\hline
+\textbf{Method}
+& \multicolumn{2}{c|}{\textbf{CPU}}
+& \multicolumn{2}{c|}{\textbf{GPU}} \\
+\cline{2-5}
+& \textbf{Easy} & \textbf{Hard}
+& \textbf{Easy} & \textbf{Hard} \\
+\hline
+Traditional RAG
+& 35 & 111
+& 18 & 44 \\
+\hline
+\textbf{FS-Graph RAG (Proposed
+System)}
+& \textbf{7} & \textbf{16}
+& \textbf{7} & \textbf{16} \\
+\hline
+\end{tabular}
+\label{tab:response_time_nested}
+\end{table}
+
+
+\FloatBarrier
+\begin{figure}[H]
+    \centering
+    %\includegraphics[width=0.8\textwidth]{image/1phan bctc.png}
+    \includegraphics[width=0.8\textwidth]{image/example.png}
+    \caption{A small part of a financial statement (Translated from Vietnamese into English)}
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\FloatBarrier
+\section{Discussion}
+
+\subsection{Ontology Design and Generalizability}
+
+One of the main design objectives of this study is to construct a financial-report ontology that remains sufficiently general while preserving the structural characteristics of financial statements. Unlike knowledge graphs designed for numerical querying or fact-level retrieval, the proposed ontology focuses on representing the semantic organization of financial reports through entities such as companies, industries, reporting periods, report types, sections, and subsections.
+
+The purpose of this design is not to create explicit graph edges for every numerical value appearing in a report. Such an approach would transform the graph into a large numerical database and significantly reduce the benefits of graph-based reasoning. Instead, the proposed ontology acts as a semantic indexing layer that organizes financial reports according to their inherent structure and contextual relationships.
+
+This design enables the system to support more complex retrieval scenarios, including cross-company comparison, industry-level analysis, period-over-period evaluation, and retrieval across multiple financial reports. By explicitly modeling temporal, organizational, and domain-specific relationships, the ontology provides a flexible foundation for financial analysis tasks without requiring handcrafted relationships for every numerical field.
+
+\subsection{Challenges of Evaluating Financial Analysis Systems}
+
+Evaluating financial-report question-answering systems remains a challenging problem, particularly in the Vietnamese context. To the best of our knowledge, there is currently no publicly available benchmark that contains Vietnamese financial reports paired with expert-validated analytical question-answer annotations.
+
+As a result, many existing financial QA datasets are not directly applicable to this research. For example, datasets such as FinQA focus primarily on table-based reasoning and often provide pre-selected contexts together with predefined answers. In contrast, real-world financial analysis requires identifying relevant information from lengthy reports, combining evidence across multiple sections, and performing open-ended reasoning.
+
+Consequently, many analytical questions in our dataset do not have a single objectively correct answer. Different financial analysts may reach different conclusions while relying on the same financial evidence. Therefore, the evaluation metrics used in this work primarily measure retrieval effectiveness, contextual completeness, and answer consistency rather than the true analytical quality of the generated responses.
+
+This limitation should be considered when interpreting the reported results. High retrieval scores indicate that the framework successfully provides relevant information to the language model, but they do not necessarily guarantee the correctness of complex financial judgments. Assessing such analytical capabilities would require expert evaluation frameworks that are currently unavailable for Vietnamese financial-report analysis.
+
+\subsection{Research Scope and Practical Implications}
+
+The primary objective of this research is not to develop a complete financial advisory system, but rather to propose a framework for organizing, retrieving, and supplying contextual information from Vietnamese financial reports.
+
+The proposed FS-Graph framework can be viewed as a supporting infrastructure layer for more advanced intelligent systems, including Retrieval-Augmented Generation (RAG), Agentic AI systems, and multi-agent financial analysis platforms. Within such systems, the knowledge graph serves as a context management and information grounding mechanism that helps ensure language models receive sufficient, relevant, and traceable evidence before performing reasoning tasks.
+
+Although this study focuses on Vietnamese financial statements, the overall methodology is not restricted to this domain. The ontology and graph-construction process can be adapted to other structured reporting environments by modifying the ontology schema according to the characteristics of the target documents. Examples include sustainability reports, annual reports, regulatory disclosures, internal business reports, and other domain-specific document collections.
+
+Therefore, the contribution of this work should be interpreted as a general framework for contextual knowledge organization rather than a domain-specific financial chatbot solution.
+
+\subsection{Limitations of Knowledge Graph Construction}
+While the proposed graph-construction process was validated through extensive experiments on multiple Vietnamese financial reports and demonstrated stable performance in downstream tasks, this study focuses primarily on retrieval and question-answering effectiveness. As a result, component-level metrics such as Precision, Recall, and F1-score for ontology mapping and graph generation were not investigated. Future work may explore such evaluations to provide additional insights into the graph-construction process.
+
+
+\section{Conclusion}
+In the paper, we proposed the method based on the knowledge graph to aid in the understanding and reading tasks of financial statement analysis. The method is tailored to explore the internal structure of the financial statement, allowing organization and retrieval of effective information.
+
+ Experimental results show that the proposed FS-Graph RAG significantly outperforms baseline methods, particularly in key retrieval and reasoning metrics. The most notable improvement is observed in Context Precision, where FS-Graph RAG achieves 0.95, representing a substantial 46.2\% relative increase compared to the Hybrid Search + Rerank baseline (0.65). This indicates a much higher ability to retrieve accurate and relevant financial information.
+
+In terms of Context Recall, the proposed method reaches 0.82, improving by approximately 54.7\% over Basic RAG (0.53), demonstrating its effectiveness in capturing more comprehensive contextual knowledge from financial reports. Additionally, FS-Graph RAG attains the highest Faithfulness score of 0.90, outperforming the strongest baseline by 7.1\%, which highlights its ability to generate more reliable and factually consistent responses.
+Overall, the model achieves the best LLM Rank of 4.30, surpassing the strongest baseline by 4.9\%, confirming the superiority of the proposed approach in producing high-quality analytical outputs. These results emphasize the effectiveness of integrating structured knowledge graphs into the RAG framework to enhance both retrieval accuracy and contextual understanding.
+
+In terms of computational efficiency, FS-Graph RAG demonstrates a substantial improvement over the Traditional RAG baseline across both CPU and GPU settings. On CPU, the proposed method achieves a speedup of approximately 5× for easy queries and nearly 7× for more complex queries, indicating a significant reduction in processing time. 
+
+Similarly, on GPU, FS-Graph RAG maintains consistent efficiency gains, with response times improved by approximately 2.5× to 2.8× compared to the baseline. These results highlight the effectiveness of the proposed approach in significantly reducing latency while maintaining strong analytical performance, making it well-suited for practical financial analysis applications.
+
+As a result, the method can play a foundational role in the development of chatbot systems with the ability to understand and analyze the financial statements in practical applications.
+
+However, there are still some certain limitations: 
+\begin{itemize}
+\item   
+The ontology structure is still self-defined ontology and may not be suited to the financial domain in general and financial statement analysis in particular. 
+\item   
+The process of identifying sections and subsections is still prone to errors, which may prevent the construction of a reliable knowledge graph for the financial statement.
+\item   
+The effectiveness of the proposed method may be affected by the quality of third-party OCR services.
+\item   
+LLMs may struggle to locate the correct sections or subsections when questions involve uncommon information beyond their knowledge scope, which can result in inaccurate queries and insufficient context for answering.
+\item   
+LLMs do not fully leverage the information from notes to the Financial Statements: Notes to the Financial Statements are unstructured long reports unlike other report components. Consequently, when questions require in-depth analysis that relies on additional information from the notes, hybrid search methods must be employed to retrieve the necessary information.
+\end{itemize}
+
+Based on the achieved results and the identified limitations, the proposed system still has significant potential for future development. Possible directions include improving the quality of the knowledge graph schema, developing a dedicated OCR system tailored for financial statements, applying graph-based data processing pipelines for real-world software deployment, and fine-tuning LLMs or SLMs to enhance their question-answering capabilities. In addition, future work may explore multi-threaded processing frameworks and comparative analysis across financial statements of companies within the same industry, as well as longitudinal analysis of financial performance across different periods within a single company. It may also investigate the integration of multi-agent systems, where each agent is specialized for specific analytical roles, thereby improving data identification and enabling more in-depth financial analysis.
+
+\section*{ACKNOWLEDGMENTS}
+\label{}
+This research is funded by Foreign Trade University under research program number FTURP02-2026-08
+
+%\section*{FUNDING INFORMATION (mandatory)}
+%\label{}
+%This section should describe sources of funding agency that have supported the work. Authors should state how the research described in their article was funded, including grant numbers if applicable. Include the following (or similar) statement if there is no funding involved: Authors state no funding involved.
+
+\section*{AUTHOR CONTRIBUTIONS STATEMENT (mandatory)}
+\label{}
+\begin{table}[H]
+    \centering
+    \selectfont
+    \begin{tabular}{lcccccccccccccc}
+        \hline
+        \textbf{Name of Author}\quad\quad\quad\quad\quad\quad & \cellcolor[HTML]{D8F0F8}\textbf{C} & \cellcolor[HTML]{D8F0F8}\textbf{M} & \textbf{So} & \textbf{Va} & \cellcolor[HTML]{D8F0F8}\textbf{Fo} & \cellcolor[HTML]{D8F0F8}\textbf{I} & \textbf{R} & \textbf{D} & \cellcolor[HTML]{FDE9D9}\textbf{O} & \cellcolor[HTML]{FDE9D9}\textbf{E} & \textbf{Vi} & \textbf{Su} & \textbf{P} & \textbf{Fu} \\
+        \hline
+        Tran Hong-Viet & \cellcolor[HTML]{D8F0F8}\checkmark & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & \checkmark & \cellcolor[HTML]{D8F0F8}\checkmark &\cellcolor[HTML]{D8F0F8} \ &  & \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark &\cellcolor[HTML]{FDE9D9} \checkmark &  &\checkmark  & \checkmark &  \\
+        Nguyen Duc-Anh & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & &\checkmark \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark & \checkmark & \checkmark &  &  \\
+        Do Thi Thanh-Tam & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark &  & \checkmark &  &  \\
+        Nguyen Phuong-Thai& \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9} & \checkmark & \checkmark &  &  \\        
+        Nguyen Van-Tang & \cellcolor[HTML]{D8F0F8}\checkmark &\cellcolor[HTML]{D8F0F8}  & \checkmark & \checkmark & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{FDE9D9}\checkmark &\cellcolor[HTML]{FDE9D9}  &  &  & \checkmark & \checkmark\\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section*{CONFLICT OF INTEREST STATEMENT (mandatory)}
+\label{}
+Authors state no conflict of interest.
+
+% \section*{INFORMED CONSENT (if applicable)}
+% \label{}
+% The protection of privacy is a legal right that must not be breached without individual informed consent. In cases where the identification of personal information is necessary for scientific reasons, authors should obtain full documentation of informed consent, including written permission from the patient prior to inclusion in the study. Incorporate the following (or a similar) statement: We have obtained informed consent from all individuals included in this study.
+
+% \section*{ETHICAL APPROVAL (if applicable)}
+% \label{}
+% When papers talk about using people or animals, authors should make it clear that the research followed all national rules and institutional policies, and it was approved by the authors' institutional review board or a similar committee. The Helsinki Declaration's tenets must guide all investigations involving human subjects. Authors must also identify the committee or review board approving the experiments and provide a statement indicating approval of the research. Incorporate the following (or a similar) statement: The research related to human use has been complied with all the relevant national regulations and institutional policies in accordance with the tenets of the Helsinki Declaration and has been approved by the authors' institutional review board or equivalent committee; or: The research related to animal use has been complied with all the relevant national regulations and institutional policies for the care and use of animals.
+
+\section*{DATA AVAILABILITY (mandatory)}
+\label{}
+\begin{itemize}[topsep=0.3ex, itemsep=0.3ex, parsep=0.2ex]
+    \item[-]The supporting data of this study are openly available from the CafeF at https://cafef.vn~ financial information platform and consist of publicly accessible financial reports of Vietnamese enterprises.
+\item[-] The evaluation dataset generated and used in this study is publicly available at 
+
+https://huggingface.co/datasets/phuongkhanh123/Financial\_Statement\_QA\_Dataset
+    % \item[-] The data that support the findings of this study are available on request from the corresponding author, [initials: AB]. The data, which contain information that could compromise the privacy of research participants, are not publicly available due to certain restrictions.
+    % \item[-] Derived data supporting the findings of this study are available from the corresponding author [initials: AB] on request.
+    % \item[-] The data that support the findings of this study are available from [third party]. Restrictions apply to the availability of these data, which were used under license for this study. Data are available [from the authors / at URL] with the permission of [third party].
+    % \item[-] The authors confirm that the data supporting the findings of this study are available within the article [and/or its supplementary materials].
+    % \item[-] The data that support the findings of this study are available from the corresponding author, [initials: AB], upon reasonable request.
+    % \item[-] Data availability is not applicable to this paper as no new data were created or analyzed in this study.
+\end{itemize}
+\section*{CODE AVAILABILITY}
+\label{}
+\begin{itemize}[topsep=0.3ex, itemsep=0.3ex, parsep=0.2ex]
+    \item[-]A demonstration chatbot system developed based on the proposed framework is publicly available at: https://github.com/anhduc1234567/Djago-system-for-FinQA-VietNamese-financial-reports-.git.
+
+\end{itemize}
+
+
+\raggedbottom
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt} 
+
+\bibitem{Vaswani et al.2017} 
+A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin, “Attention Is All You Need,” in \textit {Advances in Neural Information Processing Systems 30 (NeurIPS 2017)}, 2017, pp. 5998–6008. doi:10.5555/3295222.3295349.
+
+\bibitem{P. Lewis et al.2020}  P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W.-t. Yih, T. Rocktäschel, S. Riedel, and D. Kiela, “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in \textit {Advances in Neural Information Processing Systems (NeurIPS)}, 2020. arXiv:2005.11401.
+
+\bibitem{Swacha2025}
+J. Swacha and M. Gracel, “RAG Chatbots for Education: A Survey of Applications,” \textit{Applied Sciences}, vol. 15, no. 8, 2025. doi:10.3390/app15084234.
+
+\bibitem{Bora2024}
+A. Bora and H. Cuayáhuitl, “Systematic Analysis of Retrieval-Augmented Generation-Based LLMs for Medical Chatbot Applications,” \textit{Machine Learning and Knowledge Extraction}, vol. 6, no. 4, 2024. doi:10.3390/make6040116.
+
+\bibitem{Lee et al.2024}
+J. Lee, N. Stevens, S. C. Han, and M. Song,
+“A Survey of Large Language Models in Finance (FinLLMs),”
+arXiv preprint arXiv:2402.02315, 2024. [Online]. Available: https://arxiv.org/abs/2402.02315
+
+\bibitem{Kobeissi et al.2026}
+A. Kobeissi and P. Langlais,
+“Decomposing Retrieval Failures in RAG for Long-Document Financial Question Answering,”
+arXiv preprint arXiv:2602.17981, 2026. doi:10.48550/arXiv.2602.17981.
+
+\bibitem{Merola et al.2025}
+C. Merola and J. Singh,
+“Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation,”
+arXiv preprint arXiv:2504.19754, 2025.
+
+
+\bibitem{Y. Hu ey al.2025} Y. Hu, Z. Lei, Z. Zhang, B. Pan, C. Ling, and L. Zhao, “Graph Retrieval-Augmented Generation,” in \textit {Findings of the Association for Computational Linguistics: NAACL 2025}, Albuquerque, NM, USA, 2025, pp. 4145–4157. doi:10.18653/v1/2025.findings-naacl.232.
+
+\bibitem{Hogan et al.2021}
+A. Hogan, E. Blomqvist, M. Cochez, C. D’Amato, G. D. Melo, C. Gutierrez,
+S. Kirrane, J. E. L. Gayo, R. Navigli, S. Neumaier, et al.,
+“Knowledge Graphs,”
+in \textit{ACM Computing Surveys}, vol. 54, no. 4, 2021, pp. 1–37.
+
+\bibitem{Alex et al.2024} Alex G. Kim, M. Muhn, and V. V. Nikolaev, 
+``Financial statement analysis with large language models,'' 
+\textit{arXiv preprint arXiv:2407.17866}, 2024.
+\
+\bibitem{Mohsin2025}
+M. T. Mohsin,
+“Evaluating Large Language Models (LLMs) in Financial NLP: A Comparative Study on Financial Report Analysis,”
+arXiv preprint arXiv:2507.22936, 2025.
+
+\bibitem{F. Li et al.2025}F. Li, P. Fang, Z. Shi, A. Khan, F. Wang, W. Wang, X. Zhang, and Y. Cui, “CoT‑RAG: Integrating Chain of Thought and Retrieval‑Augmented Generation to Enhance Reasoning in Large Language Models,” in \textit {Findings of the Association for Computational Linguistics: EMNLP 2025}, Suzhou, China, 2025, pp. 3119–3171.
+
+\bibitem{P. Pedinotti et al.2025} P. Pedinotti, P. Baumann, N. Jessurun, L. Barrett, and E. Santus, “Prompting the Market? A Large-Scale Meta-Analysis of GenAI in Finance NLP (2022–2025),” \textit {CoRR}, arXiv:2509.09544, 2025.
+
+\bibitem{H. Yang et al.2023}H. Yang, X.-Y. Liu, and C. D. Wang, “FinGPT: Open-Source Financial Large Language Models,” \textit {arXiv preprint} arXiv:2306.06031, 2023. 
+
+\bibitem{Wu2023BloombergGPT}
+S. Wu, O. ˙Irsoy, S. Lu, V. Dabravolski, M. Dredze, S. Gehrmann, P. Kambadur, D. Rosenberg, and G. Mann,
+“BloombergGPT: A Large Language Model for Finance,”
+arXiv preprint arXiv:2303.17564, 2023.
+
+\bibitem{Soudani2024RAGvsFT}
+H. Soudani, E. Kanoulas, and F. Hasibi,
+“Fine Tuning vs. Retrieval Augmented Generation for Less Popular Knowledge,”
+arXiv preprint arXiv:2403.01432, 2024.
+
+
+\bibitem{KARMA2025}
+M. Hornsteiner, M. Kreussel, C. Steindl, F. Ebner, P. Empl, and S. Schönig, “KARMA: Leveraging Multi-Agent LLMs for Automated Knowledge Graph Enrichment,” \textit{Future Internet}, vol. 16, no. 12, 2024. doi:10.3390/fi161204xx.
+
+\bibitem{C. Duan et al.2025}
+C. Duan, “Accelerating End-to-End PDF to Markdown Conversion Through Assisted Generation,”
+in \textit{Natural Language Processing and Information Systems (NLDB 2025)}, Lecture Notes in Computer Science, vol. 15836, Springer, Cham, 2025. doi:10.1007/978-3-031-97141-9\_3.
+
+\bibitem{Linders2025KGRAG}
+J. Linders and J. M. Tomczak,
+“Knowledge graph-extended retrieval augmented generation for question answering,”
+Applied Intelligence, vol. 55, no. 17, pp. 1102, 2025.
+doi:10.1007/s10489-025-06885-5.
+
+\bibitem{Francis2018Cypher}
+N. Francis, A. Green, P. Guagliardo, L. Libkin, T. Lindaaker, V. Marsault, S. Plantikow, M. Rydberg, P. Selmer, and A. Taylor,
+“Cypher: An Evolving Query Language for Property Graphs,”
+in \textit{Proceedings of the 2018 International Conference on Management of Data (SIGMOD ’18)},
+ACM, 2018, pp. 1433–1445. doi:10.1145/3183713.3190657.
+
+\bibitem{Hornsteiner2024Text2Cypher}
+M. Hornsteiner, M. Kreussel, C. Steindl, F. Ebner, P. Empl, and S. Schönig,
+“Real-Time Text-to-Cypher Query Generation with Large Language Models for Graph Databases,”
+\textit{Future Internet}, vol. 16, no. 12, p. 438, 2024.
+doi:10.3390/fi16120438.
+
+\bibitem{Zehra et al.2021}
+S. Zehra, S. F. Mohsin, S. Wasi, S. I. Jami, M. S. Siddiqui, and M. K.-U.-R. R. Syed, 
+“Financial Knowledge Graph Based Financial Report Query System,” 
+in \textit{IEEE Access}, vol. 9, 2021, pp. 69766–69778. doi:10.1109/ACCESS.2021.3077916.
+
+
+
+
+\bibitem{J. Memon et al.2020} J. Memon, M. Sami, and R. A. Khan, “Handwritten Optical 
+Character Recognition (OCR): A Comprehensive Systematic Literature Review,” arXiv:2001.00139, 2020.
+
+\bibitem{LlamaIndex.2024} LlamaIndex, “Introducing LlamaCloud and LlamaParse,” Feb. 20, 2024. [Online]. Available: https://docs.llamaindex.ai/… [Accessed: 22-Dec-2025].
+
+\bibitem{M. Mortaheb et al.2025}  M. Mortaheb, M. A. A. Khojastepour, S. T. Chakradhar, and S. Ulukus, “Re-ranking the Context for Multimodal Retrieval Augmented Generation,” \textit {CoRR}, arXiv:2501.04695, 2025. doi:10.48550/arXiv.2501.04695
+
+\bibitem{S. Es et al.2023} S. Es, J. James, L. Espinosa-Anke, and S. Schockaert, “RAGAS: Automated Evaluation of Retrieval Augmented Generation,” \textit {arXiv preprint} arXiv:2309.15217, 2023.
+
+\bibitem{C. Sarmiento et al.2025} C. Sarmiento and E. J. M. Lauría,
+``Investigating flavors of RAG for applications in college chatbots,''
+in \textit{Proc. 17th Int. Conf. Computer Supported Education (CSEDU)},
+2025, pp. 421--428.
+
+\bibitem{BKC2024Q4}
+Bac Kan Mineral Joint Stock Company, “Q4 2024 Financial Results,” accessed 2026. [Online].
+Available: \url{https://backanco.com/Tin/Bao-cao-tai-chinh/Bao-cao-Tai-chinh-Quy-IV-nam-2024.html?ID=9481}
+
+\bibitem{TT200_2014}
+Ministry of Finance of Vietnam, “Circular 200/2014/TT-BTC,” 2014. [Online].
+Available: \url{https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-200-2014-TT-BTC-huong-dan-Che-do-ke-toan-Doanh-nghiep-263599.aspx}
+
+\bibitem{Gemini2025}
+Google DeepMind, “Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities,” 
+arXiv:2507.06261, 2025. doi:10.48550/arXiv.2507.06261.
+
+\bibitem{Qwen3Team2025}
+Qwen Team, “Qwen3 Technical Report,” arXiv:2505.09388, 2025. doi:10.48550/arXiv.2505.09388.
+
+\end{thebibliography}
+
+\clearpage % <--- CHỐT TRANG TẠI ĐÂY
+\flushbottom % <--- SANG TRANG MỚI RỒI MỚI BẬT LẠI TÍNH NĂNG KÉO DÃN
+
+
+
+
+\appendix
+\section*{Prompt Engineering}
+The following prompts are translated into English for presentation clarity; the deployed system operates using the original Vietnamese prompts.
+\begin{figure}[H]
+\centering
+\sloppy
+\begin{tcolorbox}[
+  colback=gray!5,
+  colframe=black,
+  width=\textwidth,
+  boxrule=0.5pt,
+  arc=1mm,
+  fontupper=\ttfamily\footnotesize,
+  title=Prompt for financial statement Metadata Extraction
+]
+ Based on the following information from this financial statement, please answer the following:
+
+- What is the company name?\\
+- What is the general report title?\\
+- What is the reporting period/date?\\
+- What industry/sector does the company belong to?
+
+First page information: {pages1}
+
+- Return only the requested information directly, separated by commas.\\
+- DO NOT provide explanations.\\
+- DO NOT add notes or comments.\\
+- Return the results strictly in the following order and format:\\
+
+company\_name, report\_title, reporting\_period, industry
+
+- The company’s industry must belong to one of the following 12 sectors:\\
+
+1. Energy\\
+2. Materials\\
+3. Industrials\\
+4. Consumer Staples\\
+5. Consumer Discretionary\\
+6. Healthcare\\
+7. Securities\\
+8. Information Technology\\
+9. Telecommunications and Media\\
+10. Utilities\\
+11. Real Estate\\
+12. Banking
+
+- The reporting period must match one of the following 6 formats and should be returned in the simplest form, for example: Q1 [Year]
+
+- Q1 [Year] (For the 3-month period: 01/01 - 31/03)\\
+- Q2 [Year] (For the 3-month period: 01/04 - 30/06)\\
+- Half-Year [Year] (For the 6-month period: 01/01 - 30/06)\\
+- Q3 [Year] (For the 3-month period: 01/07 - 30/09)\\
+- Q4 [Year] (For the 3-month period: 01/10 - 31/12)\\
+- Full Year [Year] (For the 12-month period: 01/01 - 31/12)\\
+
+- Do not include any introductory text.\\
+- Respond immediately with the answer only.\\
+- Correct spelling according to Vietnamese language conventions if necessary.
+\end{tcolorbox}
+\fussy
+\end{figure}
+
+\sloppy
+\begin{tcolorbox}[
+  breakable, % <--- THÊM LỆNH NÀY ĐỂ CHO PHÉP HỘP CẮT SANG TRANG MỚI
+  colback=gray!5,
+  colframe=black,
+  width=\textwidth,
+  boxrule=0.5pt,
+  arc=1mm,
+  fontupper=\ttfamily\footnotesize,
+  title=Prompt for determining the information required to retrieve in order to answer the question
+]
+You act as a financial assistant specializing in reading and analyzing FINANCIAL STATEMENTS.
+
+Your task this time is to select the most appropriate sections and subsections based on the user's question for querying the graph database.
+
+Choosing the correct sections and subsections helps retrieve the relevant data needed to answer the user’s question accurately.
+
+User question: {user\_question}
+
+Use your financial knowledge together with the guidance on sections, subsections, and rules below to determine which sections and subsections contain the information needed to answer the user’s question, then provide the most suitable selection.
+
+Follow these rules strictly:
+
+1. Only use the sections and subsections listed in the guide below. Only use items labeled (section) as sections and items labeled (subsection) as subsections.
+
+DO NOT add any extra section or subsection under any circumstances.
+
+2. Only select truly important and necessary items to include in the prompt for the LLM, following these rules:
+
+- If there is 1 section → unlimited subsections.\\
+- If there are 2 sections → maximum 3 subsections per section.\\
+- If there are 3–4 sections → only 1 section may contain 2 subsections, all remaining sections contain only 1 subsection.\\
+
+3. Prioritize information from BALANCE SHEET, INCOME STATEMENT, and CASH FLOW STATEMENT.
+Limit the use of NOTES TO FINANCIAL STATEMENTS unless the question concerns general company/report information such as company name, industry, stock code, report type, reporting period, etc.
+
+4. Output structure:\\
+DO NOT explain or add introductory text.\\
+DO NOT include numbering before each section/subsection.\\
+If using Notes to Financial Statements, use corresponding keywords to search for relevant information based on the user’s question.
+
+Return format:
+
+section1: subsection1, subsection2,... ; section2: subsection1, subsection2,... ; NOTES TO FINANCIAL STATEMENTS: keyword1, keyword2,...
+
+5. Use different financial statement structures depending on the business sector.\\
+Based on the "Description" information below, choose the most suitable section and subsection for the user’s question.
+
+Detailed guidance for selecting sections and subsections:
+
+For NON-BANK enterprises:
+
+0. Introduction (section)\\
+    Description: Information from the beginning of the report including MANAGEMENT REPORT, FINANCIAL STATEMENT REVIEW REPORT, AUDIT REPORT if available.
+
+1. BALANCE SHEET (section)\\
+    1.1 CURRENT ASSETS (subsection)\\
+    1.2 NON-CURRENT ASSETS (subsection)\\
+    1.3 LIABILITIES (subsection)\\
+    1.4 EQUITY (subsection)
+
+2. INCOME STATEMENT (section)
+
+    2.1 SALES REVENUE AND SERVICE INCOME (subsection)\\
+        Description: Includes items such as:\\
+        1. Sales revenue and service income\\
+        2. Revenue deductions\\
+        3. Net revenue from sales and services (10 = 01 - 02)\\
+        4. Cost of goods sold\\
+        5. Gross profit from sales and services (20 = 10 - 11)\\
+        Or similar items with equivalent meaning.\\
+
+    2.2 FINANCIAL INCOME (subsection)\\
+        Description Includes following items:\\
+        6. Financial income \\
+        7. Financial expenses – Including: Interest expenses\\
+        8. Selling expenses\\
+        9. Administrative expenses\\
+        10. Net operating profit (30 = 20 + (21 - 22) - (25 + 26))
+        Or similar items with equivalent meaning.
+
+    2.3 OTHER INCOME (subsection)\\
+        Description Includes all remaining items such as:\\
+        11. Other income\\
+        12. Other expenses\\
+        13. Other profit (40 = 31 - 32)\\
+        14. Total accounting profit before tax (50 = 30 + 40)\\
+        15. Current corporate income tax expense\\
+        16. Deferred corporate income tax expense\\
+        17. Profit after corporate income tax (60 = 50 - 51 - 52)\\
+        18. Basic earnings per share (*)\\
+        19. Diluted earnings per share (*)\\
+
+        All PROFIT-related information is located in this section.
+
+3. CASH FLOW STATEMENT (section)\\
+    3.1 CASH FLOW FROM OPERATING ACTIVITIES (subsection)\\
+    3.2 CASH FLOW FROM INVESTING ACTIVITIES (subsection)\\
+    3.3 CASH FLOW FROM FINANCING ACTIVITIES (subsection)
+
+4. NOTES TO FINANCIAL STATEMENTS (section)   
+\end{tcolorbox}
+\fussy
+% \section*{Financial }
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{image/do thi bctc.png} 
+%     \caption{Graph of a Financial Statement in the Database}
+%     \label{fig:full_width_pipeline}
+% \end{figure}
+\section*{Case Study: Financial Statement Understanding }
+To illustrate the model's performance, we provide a qualitative example of a financial analysis task. It should be noted that the interaction originally took place in Vietnamese and was subsequently translated into English for inclusion in this paper.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/Gemini_Generated_Image_d2cxhwd2cxhwd2cx.png} 
+    \caption{Question–Answer Pairs Generated by the FS-Graph RAG System}
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/human_analysis.png} 
+    \caption{Answers Analyzed by Human Experts }
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\clearpage
+\section*{BIOGRAPHIES OF AUTHORS}
+%% make sure to add \vspace{-.7em} before \begin{biography}
+\vspace{-.7em} 
+\small
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{anh}}]
+\textbf{Tran Hong-Viet} %% Affiliation and educational background.
+\href{https://orcid.org/0000-0002-4675-2123}
+{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?user=ZhHdldUAAAAJ&hl=vi}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=6506883494}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/M-5802-2017/}
+%{\includegraphics[width=0.02\textwidth]{wos.png}} {Hong-Viet Tran} 
+received the Ph.D. degree in Computer Science and is currently a researcher at the Institute of Artificial Intelligence. His research interests primarily lie in natural language processing (NLP) and its applications across various domains such as finance, healthcare, and scientific information systems. His recent work focuses on leveraging large language models (LLMs) for domain-specific reasoning, knowledge extraction, and intelligent decision support. He can be contacted at email: thviet@vnu.edu.vn or thviet79@gmail.com
+\vspace{.5em}
+\end{biography}
+ 
+
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/ducanh.jpg}}]
+\textbf{Nguyen Duc-Anh} %% Affiliation and educational background.
+%\href{https://orcid.org/0000-0001-5798-1426}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+%\href{https://scholar.google.com/citations?user=Ts6JtfMAAAAJ&hl=en}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=7006491873}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/B-3611-2013}{\includegraphics[width=0.02\textwidth]{wos.png}} 
+holds a Bachelor of Engineering (B.Eng.) in Artificial Intelligence from University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam (VNU-UET). He also is a member of NLP Lab at Institute for Artificial Intelligence, University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam. His research areas of interest include large language models natural language processing
+financial statement Retrieval-Augmented Generation (RAG), knowledge graphs. He can be contacted at email: ducanhnguyen.work@gmail.com
+\vspace{.5em}
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{anh3}}]
+\textbf{Do Thi Thanh-Tam} %% Affiliation and educational background.
+\href{https://orcid.org/0000-0002-7594-276X}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?user=j5a-U-YAAAAJ&hl=id&oi=ao}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}{\includegraphics[width=0.02\textwidth]{wos.png}} received the Master degree in computer science from University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam (VNU-UET). She is a lecture of Computer Science in Thuongmai University, Hanoi, Vietnam. In addition, she is serving as PhD. Student in computer science at Institute for Artificial Intelligence, University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam (2025–present). Her research interests are in large language models, natural language processing, financial statement, Retrieval-Augmented Generation, knowledge graphs.,. She can be contacted at email: dtttam@tm.edu.vn
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/anh4.png}}]
+\textbf{Nguyen Phuong-Thai} %% Affiliation and educational background.
+%\href{https://orcid.org/0000-0002-7594-276X}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?hl=en&user=dbH77wcAAAAJ&view_op=list_works&sortby=pubdate}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}
+{\includegraphics[width=0.02\textwidth]{wos.png}} is the head of Natural Language Processing Laboratory at the Institute of Artificial Intelligence, VNU University of Engineering and Technology (UET), Vietnam. He received a PhD degree in Computer Science from the Japan Advanced Institute of Science and Technology, Japan in 2008. He was appointed as an associate professor at UET in 2015. He is the author or co-author of more than 60 scientific articles, book chapters, and in charge of many scientific research projects. His research interests include natural language processing, linguistic annotation, and machine learning. He can be contacted at email: thainp@vnu.edu.vn
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/anh5.png}}]
+\textbf{Nguyen Van-Tang} %% Affiliation and educational background.
+\href{https://orcid.org/0009-0009-7266-2437}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+%\href{https://scholar.google.com/citations?hl=en&user=dbH77wcAAAAJ&view_op=list_works&sortby=pubdate}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}
+received the B.S., M.S. degree from Vietnam National University- Hanoi in 2002 and 2005 respectively. He then received the Ph.D. degree in computer science from Japan Advanced Institute of Science and Technology in 2009. From 2009-2013, he was a researcher at National Institute of Advanced Industrial Science and Technology (AIST). Since 2014- 2023, he work as a lresearcher and manager in Ministry of Science and Technology, as well as lecturers in some universities in Hanoi such as Hanoi University of Industry, FPT University, Vietnam-Japan University. From 2024, he is a Vice Dean of the Faculty of Technology and Data Science, Hanoi Foreign Trade University. He is the author or co-author of more than 30 scientific articles, book chapters, and in charge of many scientific and industrial R\&D projects.  His research interests include formal languages, formal verification and validation, automated software testing, model checking, blockchain, machine learning, data analysis. He can be contacted at email: tangnv@ftu.edu.vn
+\end{biography}
+\end{document}

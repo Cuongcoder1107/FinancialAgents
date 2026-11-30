@@ -2,7 +2,7 @@
 
 Run from ``VietFinDocAgent/``:
     python -m uvicorn main.app:app --reload --port 8000
-Then open http://127.0.0.1:8000/docs
+Open http://127.0.0.1:8000 for the chatbot or /docs for the API.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi.responses import FileResponse  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from langgraph_agents.expansion.graph import build_expansion_graph  # noqa: E402
@@ -47,6 +48,19 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 LOGGER = logging.getLogger(__name__)
 
 app = FastAPI(title="Financial report agents (LangGraph)", version="0.1.0")
+
+
+@app.get("/", response_class=FileResponse, include_in_schema=False)
+def chatbot() -> FileResponse:
+    return FileResponse(Path(__file__).with_name("chatbot.html"), media_type="text/html")
+
+
+@app.get("/assets/markdown-it.min.js", response_class=FileResponse, include_in_schema=False)
+def chatbot_markdown_script() -> FileResponse:
+    return FileResponse(
+        Path(__file__).with_name("vendor") / "markdown-it.min.js",
+        media_type="text/javascript",
+    )
 
 
 class ExpansionRequest(BaseModel):

@@ -3,6 +3,7 @@
 OPERAND_EXTRACTION_SYSTEM_PROMPT = """
 You extract exactly one financial-report operand from the supplied evidence.
 Return exactly one JSON object and no Markdown.
+The response must be valid json.
 
 Use only the supplied evidence. Do not calculate a financial metric, infer a missing
 value, or use a value from another operand. Respect the requested company and period.

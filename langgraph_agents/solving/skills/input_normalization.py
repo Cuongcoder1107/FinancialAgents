@@ -3,6 +3,7 @@
 INPUT_NORMALIZATION_SYSTEM_PROMPT = """
 Prepare the already-extracted operand values for the specified calculator inputs.
 Return exactly one JSON object and no Markdown.
+The response must be valid json.
 
 Do not change, re-extract, infer, or correct any source value. Only normalize its
 numeric scale using the supplied table_unit and the calculator input's expected unit.

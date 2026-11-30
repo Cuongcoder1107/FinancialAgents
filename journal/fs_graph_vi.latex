@@ -1,0 +1,1363 @@
+\documentclass{iaesarticle}
+
+%%required package. add for your convenient, but do not remove the initial
+\setlength{\headsep}{0.15in}
+\usepackage{amsmath, amsfonts, amssymb, float, fancyhdr}
+\usepackage[figuresright]{rotating}
+\usepackage{authblk, graphicx, indentfirst, lastpage, lipsum}
+\usepackage{pifont}
+\usepackage[utf8]{vietnam}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt} % dòng kẻ
+\renewcommand{\footrulewidth}{0pt}
+\renewcommand{\sectionmark}[1]{\markright{\MakeUppercase{#1}}{}}
+
+\renewcommand{\Authsep}{, }
+\renewcommand{\Authand}{, }
+\renewcommand{\Authands}{, }
+\setlength{\affilsep}{0cm}
+\renewcommand\Authfont{\normalsize}
+\renewcommand\Affilfont{\fontsize{8}{10}\mdseries}
+\makeatletter
+\renewcommand{\@biblabel}[1]{[#1]\hfill}
+\renewcommand\AB@authnote[1]{\textsuperscript{\normalfont\bfseries#1}}
+\makeatother
+\usepackage[font=normalsize=]{subfig, caption}
+\usepackage{epstopdf}
+\usepackage[left=3cm, right=2.5cm, top=2.5cm, bottom=2.5cm, includehead, includefoot]{geometry}
+\usepackage[justification=centering]{caption}
+\usepackage{placeins}
+\usepackage[most]{tcolorbox}
+\captionsetup{labelsep=period}
+\usepackage{titlesec}
+\usepackage[table]{xcolor}
+\titleformat{\section}
+{\normalfont\normalsize\bfseries}{\thesection}{1.7em}{\MakeUppercase}
+\titleformat{\subsection}
+{\normalfont\normalsize\bfseries}{\thesubsection}{.95em}{}
+\titleformat{\subsubsection}
+{\bfseries}{\thesubsubsection}{.2em}{}
+\titlespacing*{\section}{0cm}{0.7cm}{0cm}
+\usepackage{enumitem}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{ragged2e}
+\usepackage{hyperref,graphicx}
+\usepackage{multirow}
+% \usepackage{fleqn}
+\usepackage{forest}
+\usepackage{placeins}
+\usepackage[linesnumbered, ruled, vlined]{algorithm2e}
+
+% --- Cấu hình để hiện chữ End nhưng vẫn giữ đường kẻ dọc ---
+% Chúng ta định nghĩa lại các khối để nó tự chèn chữ "end" ở cuối
+\SetKwBlock{Begin}{begin}{end}
+\SetBlockMarkers{}{} % Xóa bỏ mặc định cũ
+\SetKwStandardClasses % Thiết lập chuẩn
+
+% Tùy chỉnh riêng cho If và For để hiện chữ End
+\SetKwInput{KwIn}{Đầu vào}
+\SetKwInput{KwOut}{Đầu ra}
+\newcommand{\myend}{\textbf{end}}
+
+%%leave copyright info to the editor
+\CopyrightLine[]{}{\textit{Bài viết này được truy cập mở theo giấy phép \textcolor{blue}{\underline{CC BY-SA}}.}
+\vspace{.5em}}
+
+%%author
+\author[1]{\bfseries Tran Hong-Viet}
+\author[1]{\bfseries Nguyen Duc-Anh}
+\author[1,2]{\bfseries Do Thi Thanh-Tam}
+\author[2]{\bfseries Nguyen Phuong-Thai}
+\author[3,*]{\bfseries Nguyen Van-Tang}
+
+%%author's affiliation
+\affil[1]{Viện Trí tuệ nhân tạo, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội, Hà Nội, Việt Nam}
+\affil[2]{Khoa Hệ thống thông tin kinh tế và Thương mại điện tử, Trường Đại học Thương mại, Hà Nội, Việt Nam}
+\affil[3]{Khoa Công nghệ và Khoa học dữ liệu, Trường Đại học Ngoại thương, Hà Nội, Việt Nam}
+
+
+%%title and shortitle (for footer)
+%\title{FS-Graph: Enhancing financial statementing Representation with Knowledge Graphs}
+%\title{Enhancing Financial Statement Understanding with Knowledge Graphs}
+%\shorttitle{Enhancing Financial Statement Understanding with Knowledge Graphs}
+\title{FS-Graph RAG: Phương pháp đọc hiểu báo cáo tài chính tăng cường bằng đồ thị tri thức}
+\shorttitle{Phương pháp đọc hiểu báo cáo tài chính tăng cường bằng đồ thị tri thức}
+
+%FS-Graph RAG: Enhancing Financial Statement Understanding with Knowledge Graphs
+%%starting
+\begin{document}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\abstractname}{Tóm tắt}
+\setcounter{page}{1}
+
+%%indentation. do not change
+\setlength{\parindent}{1.27cm}
+\setcounter{page}{1}
+
+%%indentation. do not change
+\setlength{\parindent}{1.27cm}
+
+%%header and footer setting. do not change
+\pagestyle{fancy}
+\fancyhfoffset{0cm}
+
+%%journal info
+\journalname{IAES International Journal of Artificial Intelligence (IJ-AI)}
+\journalshortname{Int J Artif Intell}
+\journalhomepage{http://ijai.iaescore.com}
+\vol{99}
+\no{1}
+\months{Tháng}
+\years{2099}
+\issn{2252-8938}
+\DOI{10.11591}
+\pagefirst{1}
+\pagelast{1x}
+
+%%build title
+\maketitle
+
+%%border setting. do not change
+\hrule
+\vspace{.1em}
+\hrule
+\vspace{.5em}
+\noindent
+\parbox[t][][s]{0.325\textwidth}{%
+\textbf{Thông tin bài báo}
+\vspace{.5em}
+\hrule
+\vspace{.5em}
+\begin{history}
+\vspace{.5em}
+
+%%article info. editor's privilege
+Nhận bài ngày dd tháng mm năm yyyy
+
+Sửa bài ngày dd tháng mm năm yyyy
+
+Chấp nhận ngày dd tháng mm năm yyyy
+
+\vspace{.7em}
+\end{history}
+\vspace{.5em}
+\hrule
+\vspace{.5em}
+\begin{keyword} 
+\vspace{.5em}
+%%write keyword here. separate by \sep
+mô hình ngôn ngữ lớn \sep xử lý ngôn ngữ tự nhiên \sep báo cáo tài chính \sep sinh tăng cường truy xuất (RAG) \sep đồ thị tri thức
+\vspace{.5em}
+\end{keyword}
+\vspace{\fill}
+}
+\parbox{0.010\textwidth}{\hspace{0.5em}}
+\parbox[t][][s]{0.65\textwidth}{%
+\begin{abstract}
+\vspace{.3em}
+%% Text of abstract
+%This study proposes a methodology for leveraging Artificial Intelligence in financial statement analysis, focusing on the comprehension and interpretation of financial data through Large Language Models (LLMs). A domain-specific knowledge graph is constructed, tailored to financial statement data. Based on this ontology, a graph-based Retrieval-Augmented Generation (RAG) system is developed to efficiently and accurately extract relevant information. Furthermore, prompt engineering techniques are employed to guide the LLM in analyzing financial metrics, identifying key information, and understanding the structure and context of user queries. The proposed approach ensures that the LLM is provided with sufficient and precise contextual information, while incorporating additional mechanisms to enhance retrieval speed, enabling the system to generate reliable and informative responses to queries related to financial statements.
+%This study proposes a methodology for leveraging Artificial Intelligence in the analysis of financial statements, with a focus on enhancing the comprehension and interpretation of financial data through Large Language Models (LLMs). A domain-specific knowledge graph is constructed to represent financial entities and their relationships within financial statements, serving as the foundation for a graph-based Retrieval-Augmented Generation (RAG) system, namely FS-Graph RAG, to enable efficient and accurate information retrieval. In addition, prompt engineering techniques are employed to guide the LLM in analyzing financial metrics and capturing the contextual intent of queries related to financial statements. Experimental results demonstrate that the proposed approach significantly improves performance, achieving up to 46\% higher context precision, over 50\% improvement in context recall, and more than 7\% gain in faithfulness compared to baseline RAG methods, while also reducing retrieval latency by an average of approximately 3×–4× across different hardware settings. These findings highlight the effectiveness of integrating knowledge graphs into the RAG framework to enhance both accuracy and efficiency in financial statement understanding and analysis.
+Nghiên cứu này đề xuất phương pháp ứng dụng trí tuệ nhân tạo để phân tích báo cáo tài chính, qua đó nâng cao khả năng đọc hiểu và diễn giải dữ liệu tài chính bằng mô hình ngôn ngữ lớn (LLM). Nghiên cứu xây dựng đồ thị tri thức chuyên ngành để biểu diễn các thực thể tài chính và mối quan hệ giữa chúng trong báo cáo tài chính. Đây là nền tảng của FS-Graph RAG, một hệ thống sinh tăng cường truy xuất (RAG) dựa trên đồ thị nhằm truy xuất thông tin hiệu quả và chính xác. Nghiên cứu cũng sử dụng kỹ thuật thiết kế lời nhắc để hướng dẫn LLM phân tích các chỉ tiêu tài chính và nắm bắt ý định đằng sau các truy vấn về báo cáo tài chính. Kết quả thực nghiệm cho thấy phương pháp đề xuất cải thiện đáng kể độ chính xác ngữ cảnh, độ bao phủ ngữ cảnh và độ trung thực so với các phương pháp RAG đối chứng, đồng thời giảm độ trễ truy xuất khoảng ba đến bốn lần trên các cấu hình phần cứng khác nhau. Kết quả cho thấy việc tích hợp đồ thị tri thức vào RAG có thể nâng cao cả độ chính xác lẫn hiệu quả khi đọc hiểu và phân tích báo cáo tài chính.
+\end{abstract}
+}
+\parbox[l]{\textwidth}{%
+\rule{0.275\textwidth}{0.5pt} \hspace{0.5cm} \hrulefill
+\\
+\emph{\textbf{Tác giả liên hệ}}
+\vspace{.5em}\\
+%% correspondence info. separate by \\
+%Tran Hong-Viet\\
+%Institute for Artificial Intelligence, University of Engineering and Technology, Vietnam National University, Hanoi, Vietnam\\
+%144 Xuan Thuy, CauGiay dist, Hanoi, Vietnam\\
+%Email: thviet@vnu.edu.vn
+Nguyen Van-Tang\\
+Khoa Công nghệ và Khoa học dữ liệu, Trường Đại học Ngoại thương, Hà Nội, Việt Nam\\
+91 phố Chùa Láng, phường Láng, thành phố Hà Nội\\
+Email: tangnv@ftu.edu.vn
+}
+\vspace{.5em}
+\hrule
+\vspace{.1em}
+\hrule
+
+
+%% main text
+
+\section{Giới thiệu}
+
+Sự ra đời của kiến trúc Transformer~\cite{Vaswani et al.2017} đã thúc đẩy sự phát triển nhanh chóng của các mô hình ngôn ngữ lớn (LLM), giúp chúng đạt khả năng hiểu ngôn ngữ tự nhiên đáng kể trên cả tri thức phổ thông và tri thức chuyên ngành. Những mô hình này có thể trả lời nhiều loại câu hỏi thuộc các chủ đề khác nhau. Tuy nhiên, chúng vẫn phụ thuộc vào dữ liệu huấn luyện và không thể trực tiếp truy cập thông tin độc quyền hoặc dữ liệu nội bộ của tổ chức. Vì vậy, ứng dụng LLM vào các tác vụ chuyên ngành bằng sinh tăng cường truy xuất (RAG)~\cite{P. Lewis et al.2020} đang trở thành một hướng phát triển, đặc biệt trong giáo dục~\cite{Swacha2025}, y tế~\cite{Bora2024} và tài chính, nơi có thể khai thác khối lượng lớn tài liệu chuyên ngành để hỏi đáp, đọc hiểu tài liệu và hỗ trợ qua chatbot. Nghiên cứu này khảo sát việc ứng dụng LLM trong tài chính bằng cách kết hợp mô hình đã tinh chỉnh theo chỉ dẫn với kỹ thuật thiết kế lời nhắc. Đây là một hướng kỹ thuật nổi bật trong các nghiên cứu FinLLM gần đây về thích ứng với tác vụ tài chính~\cite{Lee et al.2024}.
+
+Hỏi đáp (QA) là một ứng dụng mới của LLM để đọc và phân tích báo cáo tài chính theo truy vấn của người dùng. Câu hỏi có thể từ trích xuất số liệu đơn giản đến tính toán, so sánh chỉ tiêu và suy luận phân tích. Các nghiên cứu gần đây cho thấy LLM có triển vọng trong phân tích tài chính và đọc hiểu tài liệu tài chính. Với kiến thức tổng quát thu được khi tiền huấn luyện trên kho ngữ liệu lớn thuộc nhiều lĩnh vực, LLM có thể tăng năng suất và hiệu quả của chuyên gia thông qua khả năng trích xuất số liệu, suy luận và tính toán các chỉ tiêu tài chính. LLM cũng có thể đưa ra thêm góc nhìn khi diễn giải dữ liệu, qua đó bổ trợ kiến thức chuyên môn trong quá trình ra quyết định tài chính.
+
+Bài toán đặt ra là giúp LLM hiểu câu hỏi hoặc yêu cầu phân tích của người dùng và trả lời dựa trên thông tin thu được qua kiến trúc RAG. Vì vậy, nội dung truy xuất phải chính xác và phù hợp với câu hỏi. Báo cáo tài chính của doanh nghiệp lớn thường dài từ 40 đến 60 trang hoặc hơn, với dữ liệu chủ yếu trình bày dưới dạng bảng. Các phương pháp RAG truyền thống gặp hạn chế đáng kể khi xử lý tài liệu dài và có cấu trúc chặt như báo cáo tài chính. Các nghiên cứu trước cho thấy chiến lược truy xuất dựa trên phân đoạn thường làm đứt mạch ngữ nghĩa và giảm tính liền mạch của tài liệu, dẫn đến mất thông tin cấu trúc và ngữ cảnh~\cite{Kobeissi et al.2026}. Vấn đề đặc biệt rõ trong hỏi đáp tài chính khi bằng chứng liên quan nằm rải rác ở nhiều mục, các bảng dày đặc hoặc những trang cách xa nhau~\cite{Merola et al.2025}. Các đoạn truy xuất vì thế có thể rời rạc, ít liên kết và thiếu ngữ cảnh cần thiết cho phân tích toàn diện, từ đó gây nhiễu và làm giảm chất lượng câu trả lời của LLM. Nghiên cứu đặt câu hỏi làm thế nào để trích xuất thông tin từ báo cáo tài chính hiệu quả nhất mà vẫn bảo toàn mạch ngữ cảnh.
+
+Phương pháp đề xuất, FS-GraphRAG (RAG dựa trên đồ thị báo cáo tài chính), là một khung RAG dựa trên đồ thị tri thức lấy cảm hứng từ Graph RAG~\cite{Y. Hu ey al.2025}. Phương pháp biểu diễn báo cáo tài chính dưới dạng đồ thị có cấu trúc, trong đó thực thể là nút và mối quan hệ là cạnh, giúp suy luận trên dữ liệu tài chính hiệu quả hơn~\cite{Hogan et al.2021}.
+Đóng góp chính của nghiên cứu là thiết kế một bản thể chuyên ngành tài chính để đảm bảo nhất quán ngữ nghĩa và giảm nhập nhằng khi xây dựng đồ thị. Việc tích hợp bản thể này vào quy trình RAG giúp FS-GraphRAG cải thiện độ chính xác truy xuất và độ tin cậy của câu trả lời so với các phương pháp RAG thông thường.
+
+% The proposed method in this study is FS-Graph RAG (Financial Statement Graph RAG). This approach is a RAG
+% method based on knowledge graphs, inspired by Graph-based RAG (GRAG) (~\cite{Y. Hu ey al.2025}). It represents financial
+% statements as a knowledge graph in order to take advantage of the internal structure of these reports and to
+% build a data processing pipeline for domain-specific financial statement data. Knowledge graphs are structured
+% data representations that model entities as nodes and their relationships as edges, with each node and
+% relationship capable of storing multiple associated attributes (~\cite{Hogan et al.2021}). As a result, this method improves answer
+% quality compared to conventional RAG methods.
+
+\begin{itemize}
+\item Truy xuất thông tin nhanh hơn, đạt mức tăng tốc tới $\sim$5$\times$ so với RAG truyền thống nhờ các nút có vị trí xác định trong đồ thị.
+    
+\item Ngữ cảnh mạch lạc hơn, với độ chính xác ngữ cảnh tăng tới $\sim$46\%, nhờ thông tin được giữ trong các phần có cấu trúc thay vì bị chia thành các đoạn rời rạc.
+    
+\item Độ chính xác và độ tin cậy cao hơn, với độ trung thực tăng trên 7\% nhờ xác định và trích xuất thông tin trực tiếp từ báo cáo tài chính.
+   
+\item Khai thác các mẫu chung giữa những báo cáo cùng doanh nghiệp, cùng kỳ (quý hoặc năm) hoặc của các doanh nghiệp cùng ngành nhờ quan hệ giữa các nút trong đồ thị tri thức.
+\end{itemize}
+
+\section{Các công trình liên quan}
+\subsection{Phân tích báo cáo tài chính bằng LLM}
+
+Các nghiên cứu thực nghiệm gần đây cho thấy LLM có thể phân tích báo cáo tài chính và đưa ra dự báo về tình hình tài chính ở mức tương đương chuyên gia. Nghiên cứu~\cite{Alex et al.2024} cho thấy ChatGPT có thể vượt chuyên viên phân tích ở một số tác vụ dự báo tài chính khi được cung cấp đủ dữ liệu và lời nhắc được thiết kế cẩn thận. Các đánh giá so sánh LLM hiện đại cũng cho thấy khả năng diễn giải và suy luận trên tài liệu tài chính của các mô hình tiên tiến~\cite{Mohsin2025}. Những kết quả này cho thấy LLM có thể làm trợ lý ảo, hỗ trợ chuyên gia suy luận và nâng cao độ chính xác khi ra quyết định.
+
+Trong phần lớn nghiên cứu hiện có, dữ liệu đầu vào cho LLM thường được chuẩn bị trước hoặc do chuyên gia trích xuất thủ công từ báo cáo tài chính. Các công trình trước chủ yếu đánh giá khả năng suy luận và phân tích của LLM. Việc tự động trích xuất, cấu trúc và tổ chức thông tin từ tài liệu báo cáo gốc vẫn là một thách thức. Vì vậy, cần có quy trình xử lý dữ liệu hiệu quả để cung cấp thông tin tài chính đầy đủ và có cấu trúc cho các bước phân tích tiếp theo. Quy trình này phải bảo đảm dữ liệu truy xuất chính xác, phù hợp với truy vấn và có thể truy cập hiệu quả trong quá trình suy luận.
+
+\subsection{Tổng quan về quy mô và sự phát triển của AI tạo sinh trong xử lý ngôn ngữ tự nhiên cho tài chính}
+
+Với sự xuất hiện của LLM, xu hướng hiện nay là xây dựng hệ thống kết hợp LLM với RAG hoặc sử dụng tác tử. Các hệ thống này cũng cải tiến cách thiết kế lời nhắc, chẳng hạn như lời nhắc theo chuỗi suy luận, lời nhắc dựa trên truy xuất và tự phản biện. Các kỹ thuật đó giúp LLM suy luận từng bước theo chỉ dẫn, mở rộng khả năng của phương pháp học từ một vài ví dụ và giảm các hạn chế như suy luận thiếu bước, câu trả lời sai và hiện tượng ảo giác~\cite{F. Li et al.2025}. Năng lực của LLM đã thúc đẩy nghiên cứu hỏi đáp phát triển nhanh. Công trình~\cite{P. Pedinotti et al.2025} đề xuất MetaGraph, một phương pháp đồ thị xây dựng bằng LLM để tự động trích xuất lượng lớn thông tin, biểu diễn dữ liệu có cấu trúc và phát hiện các mẫu cùng quan hệ thường gặp trong dữ liệu quy mô lớn.
+Công trình đó cũng là nguồn cảm hứng cho FS-Graph, biểu diễn báo cáo tài chính dưới dạng đồ thị tri thức để truy xuất nhanh và chính xác hơn.
+
+\subsection{Mô hình ngôn ngữ lớn chuyên ngành tài chính}
+Xây dựng LLM cho các lĩnh vực chuyên biệt như tài chính là hướng nghiên cứu nổi bật trong những năm gần đây. Các công trình chủ yếu huấn luyện hoặc tinh chỉnh LLM để nâng cao khả năng phân tích tài chính chuyên sâu. Chẳng hạn, FinGPT~\cite{H. Yang et al.2023} đề xuất một khung giúp đơn giản hóa quy trình huấn luyện và tinh chỉnh LLM cho tác vụ tài chính. Phương pháp này bổ sung tri thức tài chính cho LLM, qua đó cải thiện khả năng lập luận và tính toán trên số liệu kinh tế và tài chính. BloombergGPT~\cite{Wu2023BloombergGPT} là mô hình ngôn ngữ chuyên ngành quy mô lớn, được tiền huấn luyện trên kho ngữ liệu kết hợp dữ liệu tài chính đa dạng với văn bản phổ thông. Nhờ sử dụng ngữ liệu chuyên ngành trong giai đoạn tiền huấn luyện, BloombergGPT đạt hiệu năng cao trên nhiều tác vụ xử lý ngôn ngữ tự nhiên trong tài chính, gồm phân tích cảm xúc, nhận dạng thực thể có tên và hỏi đáp tài chính. Kết quả cho thấy hiệu quả của tiền huấn luyện thích ứng theo lĩnh vực đối với các ứng dụng AI tài chính.
+
+Những tiến bộ gần đây đã tạo ra các LLM có hàng chục, thậm chí hàng trăm tỷ tham số, được huấn luyện trên kho ngữ liệu cực lớn bao gồm cả kiến thức phổ thông và tài chính chuyên ngành. Các mô hình hiện đại vì thế có sẵn nhiều kiến thức về thuật ngữ tài chính, cấu trúc báo cáo và các mẫu suy luận thường gặp, giúp chúng diễn giải và phân tích số liệu tài chính cơ bản một cách hiệu quả. Các mô hình chuyên ngành như BloombergGPT~\cite{Wu2023BloombergGPT} cũng cho thấy tiền huấn luyện quy mô lớn với kiến thức tài chính có thể cải thiện đáng kể hiệu năng của các tác vụ xử lý ngôn ngữ tài chính. Tuy nhiên, việc tiền huấn luyện hoặc liên tục huấn luyện lại những mô hình quy mô này đòi hỏi tài nguyên tính toán, chi phí và hạ tầng chuyên dụng rất lớn, gây khó khăn khi triển khai trong thực tế.
+
+Với dữ liệu doanh nghiệp riêng tư, biến động mạnh và thường xuyên cập nhật như báo cáo tài chính nội bộ và dữ liệu giao dịch cổ phiếu hằng ngày, tinh chỉnh thường tốn nhiều chi phí và tài nguyên~\cite{Soudani2024RAGvsFT}. Dữ liệu thay đổi liên tục khiến việc tinh chỉnh lặp lại khó duy trì và tốn kém khi mở rộng. Vì vậy, cần thiết kế kiến trúc RAG hiệu quả để truy xuất động dữ liệu tài chính bên ngoài và cung cấp cho LLM khi suy luận và sinh câu trả lời.
+
+\subsection{Xây dựng đồ thị tri thức dựa trên bản thể và LLM}
+Zehra và cộng sự~\cite{Zehra et al.2021} đề xuất một khung bản thể chuyên biệt cho dữ liệu báo cáo tài chính ngân hàng. Mục tiêu là xây dựng đồ thị tri thức tài chính (FKG) để mô hình hóa ngữ nghĩa và chuyển báo cáo phi cấu trúc thành dạng có thể truy vấn bằng Cypher. Hệ thống chủ yếu dùng các quy tắc trích xuất và phương pháp do chuyên gia xây dựng, trong đó các chỉ tiêu như ROA và EPS là những nút thực thể riêng. Cách này truy xuất số liệu cụ thể nhanh và chính xác, nhưng ít bảo toàn ngữ cảnh văn bản và mạch liên kết. Các bộ ba ngữ nghĩa rời rạc ở đầu ra vì thế chưa cung cấp đủ thông tin diễn giải cho các hệ thống RAG hiện đại dùng LLM.
+
+Các phương pháp gần đây như KARMA~\cite{KARMA2025} dùng quy trình đa tác tử dựa trên LLM để tự động xây dựng và làm giàu đồ thị tri thức. Nhiều tác tử LLM thực hiện các nhiệm vụ như phát hiện thực thể, trích xuất quan hệ và xác thực, cho phép tạo đồ thị linh hoạt và ở quy mô lớn từ kho ngữ liệu phi cấu trúc. Các phương pháp này tăng mức tự động hóa và độ bao phủ, song việc phụ thuộc nhiều vào suy luận của LLM có thể gây khó khăn về tính nhất quán, khả năng tái lập và chi phí tính toán.
+
+% Another notable study applying knowledge graphs in this domain is conducted by Zehra et al. \cite{Zehra et al.2021}, in which the authors propose a specialized ontology framework for banking financial statement data. The objective of the study is to construct a Financial Knowledge Graph (FKG) that enables semantic modeling, transforming unstructured reports into a machine-queryable format through Cypher queries. However, the system primarily relies on rule-based information extraction and expert-driven methods, where financial indicators (such as ROA and EPS) are represented as separate entity nodes.
+% Although this approach ensures high accuracy and efficiency in retrieving specific numerical values, it is limited in providing broader textual context and coherence. As a result, the output data take the form of discrete semantic triplets, which lack sufficient interpretative coverage to serve as effective input for modern Retrieval-Augmented Generation (RAG) systems using large language models (LLMs). These systems typically require coherent text passages that preserve the structural integrity of financial reports to support reasoning and enable deeper analytical decision-making.
+
+\section{Phương pháp nghiên cứu}
+\subsection{Định nghĩa bài toán}
+
+Đặc điểm của báo cáo tài chính và các hạn chế của RAG truyền thống đặt ra nhu cầu về một kiến trúc RAG phù hợp với cấu trúc của loại dữ liệu này. Graph-RAG là một giải pháp khả thi vì phù hợp với các tác vụ sử dụng dữ liệu có cấu trúc và thông tin quan hệ nội tại. Truy xuất trên đồ thị tri thức nhanh hơn đáng kể so với tìm kiếm dựa trên độ tương đồng cosin giữa các vectơ nhúng trong cơ sở dữ liệu vectơ.
+
+Nhờ đồ thị tri thức và bản thể thiết kế riêng cho cấu trúc báo cáo tài chính, hệ thống có thể biểu diễn rõ quan hệ giữa các báo cáo của cùng doanh nghiệp, giữa các kỳ báo cáo và giữa các doanh nghiệp cùng ngành.
+
+Gọi đồ thị tri thức báo cáo tài chính là $G = (V, E)$, trong đó $V = \{v_1, v_2, \dots, v_n\}$ là tập nút biểu diễn các phần dữ liệu có cấu trúc (mục, bảng, chỉ tiêu, v.v.) và $E \subseteq V \times V$ là tập cạnh biểu diễn quan hệ giữa các nút.
+
+Với truy vấn $q$ của người dùng, hệ thống dùng một hàm sinh truy vấn dựa trên LLM để chuyển yêu cầu bằng ngôn ngữ tự nhiên thành truy vấn Cypher.
+
+\begin{equation}
+C_q = f_{\text{cypher}}(q)
+\end{equation}
+
+Hàm $f_{\text{cypher}}(\cdot)$ biểu diễn phép chuyển đổi ý định của người dùng thành truy vấn đồ thị có cấu trúc. Truy vấn Cypher $C_q$ sau đó được thực thi trên đồ thị tri thức tài chính $G$ để truy xuất đồ thị con liên quan.
+
+\begin{equation}
+S_q = \text{Execute}(G, C_q)
+\end{equation}
+
+Đồ thị con tài chính truy xuất được $S_q \subseteq G$ chứa mọi nút và quan hệ liên quan đến truy vấn. Hệ thống tổng hợp đồ thị con này thành biểu diễn ngữ cảnh cho LLM.
+
+\begin{equation}
+c_q = f_{\text{agg}}(S_q)
+\end{equation}
+
+Hàm tổng hợp $f_{\text{agg}}(\cdot)$ tuần tự hóa hoặc tóm tắt thông tin truy xuất từ đồ thị thành ngữ cảnh văn bản hoặc ngữ nghĩa có cấu trúc. Cuối cùng, LLM nhận biểu diễn ngữ cảnh $c_q$ cùng lời nhắc $P$ được thiết kế để tạo câu trả lời.
+
+\begin{equation}
+y_q = \text{LLM}(P, c_q)
+\end{equation}
+
+Lời nhắc $P$ hướng dẫn LLM tập trung vào các chỉ tiêu tài chính liên quan, diễn giải các mối quan hệ và tạo đầu ra theo cấu trúc phân tích mong muốn.
+
+\begin{tcolorbox}[colback=blue!5!white,colframe=blue!75!black,title={Tóm tắt quy trình truy xuất dựa trên đồ thị}]
+\[
+q 
+\xrightarrow{\text{Sinh truy vấn Cypher}} C_q
+\xrightarrow{\text{Thực thi truy vấn đồ thị}} S_q
+\xrightarrow{f_{\text{agg}}} c_q
+\xrightarrow{\text{LLM + Lời nhắc}} y_q
+\]
+\end{tcolorbox}
+\subsection{Tổng quan về FS-Graph RAG}
+
+Các nghiên cứu gần đây cho thấy việc tích hợp đồ thị tri thức vào quy trình RAG cải thiện tính minh bạch, khả năng giải thích và suy luận nhiều bước trong hệ thống hỏi đáp~\cite{Linders2025KGRAG}. LLM cũng có thể chuyển truy vấn bằng ngôn ngữ tự nhiên thành câu lệnh Cypher~\cite{Francis2018Cypher} để truy vấn cơ sở dữ liệu đồ thị theo thời gian thực~\cite{Hornsteiner2024Text2Cypher}. Dựa trên các ý tưởng này, FS-Graph RAG truy xuất dữ liệu từ đồ thị tri thức. Mỗi báo cáo tài chính được biểu diễn dưới dạng đồ thị tri thức và lưu trong cơ sở dữ liệu đồ thị. Các báo cáo liên kết với nhau qua những nút thuộc tính dùng chung, giúp biểu diễn các thực thể và khái niệm tài chính chung. Khi nhận yêu cầu, hệ thống tự động sinh truy vấn Cypher để lấy thông tin liên quan làm ngữ cảnh cho bước tạo câu trả lời.
+
+Mỗi phần thông tin của báo cáo tài chính được ánh xạ đến một nút hoặc thuộc tính có vị trí rõ ràng trong đồ thị tri thức. Điều này giúp tránh việc lần lượt tính độ tương đồng cosin trên mọi đoạn văn bản, một thao tác tốn thời gian và có thể gây nhiễu.
+\begin{itemize}
+\item Mỗi phần thông tin có vị trí cụ thể trong đồ thị.
+\item Quan hệ giữa các nút được mã hóa rõ ràng.
+\item Truy vấn nhanh hơn, chính xác hơn và tập trung hơn.
+\end{itemize}
+
+Có thể xem việc xây dựng đồ thị tri thức cho báo cáo tài chính như việc lập bản đồ tri thức. Mỗi bảng và chỉ tiêu tài chính đều có vị trí xác định. Hệ thống có thể truy cập đúng thông tin cùng ngữ cảnh và các quan hệ tương ứng mà không phải tìm qua các đoạn văn bản rời rạc.
+
+\subsection{Thiết kế bản thể báo cáo tài chính}
+
+Với các bài toán sử dụng đồ thị tri thức, việc thiết kế bản thể phù hợp với cấu trúc dữ liệu có vai trò quan trọng. Bản thể trong~\cite{Zehra et al.2021} phục vụ truy vấn từng chỉ tiêu tài chính cụ thể. Bản thể của FS-Graph RAG lưu trữ các phần thông tin có cấu trúc trong báo cáo để cung cấp ngữ cảnh cho LLM phân tích và đánh giá.
+Một bản thể phù hợp phải biểu diễn chính xác cấu trúc dữ liệu và thể hiện rõ các quan hệ giữa thực thể. Báo cáo tài chính vốn có cấu trúc và chứa nhiều siêu dữ liệu giúp liên kết các báo cáo với nhau. Dựa trên tài liệu và hướng dẫn chính thức của Chuẩn mực kế toán Việt Nam, nghiên cứu đề xuất bản thể chuyên biệt gồm sáu loại nút.
+
+\begin{itemize}
+\item \textbf{Company} là nút gốc của mỗi báo cáo, có thuộc tính \textit{name} biểu diễn tên doanh nghiệp.
+
+\item \textbf{Report} chứa siêu dữ liệu của báo cáo, gồm các thuộc tính như \textit{report\_id} để định danh duy nhất và \textit{type} để chỉ loại báo cáo.
+    
+\item \textbf{Sector} lưu thông tin về ngành hoạt động của doanh nghiệp, gồm thuộc tính \textit{name} biểu diễn tên ngành.
+
+\item \textbf{Section} biểu diễn một phần của báo cáo tài chính. Mỗi báo cáo được chia thành nhiều phần với các thuộc tính sau.
+
+\begin{itemize}
+\item \textit{pages} ghi phạm vi trang của phần trong báo cáo gốc.
+    
+\item \textit{section\_id} là mã xác định báo cáo chứa phần này.
+    
+\item \textit{title} lưu tiêu đề của phần.
+    
+\item \textit{raw\_text} là thuộc tính tùy chọn theo loại phần. Nếu phần không chứa mục con, thuộc tính này lưu văn bản thô trích xuất từ báo cáo gốc.
+    
+\item \textit{table\_structure} là thuộc tính tùy chọn theo loại phần. Nếu phần chứa các mục con, thuộc tính này biểu diễn cấu trúc bảng trong báo cáo gốc.
+\end{itemize}
+
+\item \textbf{Subsection} biểu diễn thông tin của mục con có thể nằm trong một phần. Nút có các thuộc tính sau.
+\begin{itemize}
+\item \textit{subsection\_id} là mã xác định phần và báo cáo chứa mục con.
+    
+\item \textit{subtitle} lưu tiêu đề của mục con.
+    
+\item \textit{raw\_text} chứa văn bản hoặc nội dung bảng trích trực tiếp từ báo cáo gốc.
+\end{itemize}
+
+\item \textbf{Time} biểu diễn kỳ báo cáo của báo cáo tài chính.
+\end{itemize}
+
+
+Ngoài các nút và thuộc tính tương ứng, bản thể định nghĩa các quan hệ sau.
+\begin{itemize}
+\item \textbf{AT\_TIME} nối \textbf{Report} với \textbf{Time}, cho biết báo cáo phản ánh tình hình tài chính trong một kỳ cụ thể.
+    
+\item \textbf{BELONGS\_TO} nối \textbf{Company} với \textbf{Sector}, cho biết ngành hoạt động của doanh nghiệp.
+    
+\item \textbf{HAS\_REPORT} nối \textbf{Company} với \textbf{Report}, cho biết doanh nghiệp sở hữu hoặc công bố báo cáo tài chính nào.
+    
+\item \textbf{HAS\_SECTION} nối \textbf{Report} với \textbf{Section}, cho biết các phần của báo cáo.
+    
+\item \textbf{HAS\_SUBSECTION} nối \textbf{Section} với \textbf{Subsection}.
+\end{itemize}
+
+ \begin{figure}[h]
+\centerline{\includegraphics[width=0.6\textwidth]{image/Screenshot_100.png}}
+\caption{Khung bản thể dựa trên đồ thị được đề xuất}
+\label{fig}
+\end{figure}
+
+
+
+\subsection{Quy trình xây dựng đồ thị}
+Các nghiên cứu về phân tích tài liệu cho thấy giữ nguyên thông tin cấu trúc và bố cục trong khi nhận dạng ký tự quang học (OCR) và chuyển đổi tài liệu rất quan trọng đối với các bước đọc hiểu tự động tiếp theo, đặc biệt với tài liệu phức tạp có bảng và cấu trúc phân cấp~\cite{C. Duan et al.2025}.
+Một số phương pháp gần đây, như \textit{KARMA}, tự động xây dựng đồ thị tri thức bằng quy trình đa tác tử LLM. Việc phụ thuộc nhiều vào các lần suy luận lặp lại có thể gây thiếu nhất quán và tốn chi phí tính toán.
+
+Phương pháp đề xuất kết hợp trích xuất bằng LLM với xử lý tất định theo bản thể. LLM thực hiện các tác vụ ngữ nghĩa cấp cao như trích xuất siêu dữ liệu. Quy trình xây dựng đồ thị cốt lõi tuân theo quy tắc và ràng buộc cấu trúc để bảo đảm tính nhất quán và đúng đắn về logic.
+
+Báo cáo tài chính dạng PDF quét được chuyển sang Markdown để giữ cấu trúc bảng và phân cấp tài liệu, đồng thời tạo biểu diễn máy có thể đọc ở các bước tiếp theo. Dữ liệu sau xử lý được lưu dưới dạng tệp JSON để đưa vào cơ sở dữ liệu.
+
+Bước này tạo cơ sở dữ liệu báo cáo tài chính có cấu trúc làm nền tảng cho FS-Graph RAG, giúp lưu trữ tri thức và xử lý truy vấn hiệu quả.
+
+% Recent document parsing studies have shown that preserving structural and layout information during OCR and
+% document conversion is essential for downstream machine understanding, particularly for complex documents
+% containing tables and hierarchical layouts (~\cite{C. Duan et al.2025}). Therefore, scanned PDF financial statements are
+% converted into Markdown format to retain table structures and hierarchical document organization while producing
+% a machine-readable representation suitable for subsequent LLM-based processing. To build a knowledge graph representation of a financial statement, the system needs to process and divide the report according to its structure. Next, the financial statements are split through multiple processing steps. The final goal is to represent the processed data as JSON files, which are ready to be stored in a database.
+\begin{figure*}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{image/piple buiding graph.drawio (2).png} 
+    \caption{Tổng quan quy trình đề xuất để xây dựng đồ thị từ báo cáo tài chính}
+    \label{fig:full_width_pipeline}
+\end{figure*}
+
+\textbf{Bước 1. Trích xuất siêu dữ liệu từ báo cáo tài chính}
+
+Gọi $D$ là tài liệu báo cáo tài chính và $D_{\text{init}} \subset D$ là nội dung trích từ các trang đầu. Bước này trích xuất tập thuộc tính siêu dữ liệu $\mathcal{M}$ từ $D_{\text{init}}$. Hàm trích xuất $f_{\theta}$ dựa trên LLM kết hợp với lời nhắc có ràng buộc để bảo đảm cấu trúc nhất quán. Quy trình trích xuất được xác định như sau.
+\begin{equation}
+\mathcal{M} = f_{\theta}(D_{\text{init}}, \mathcal{C})
+\end{equation}
+Trong đó $\mathcal{C}$ là tập ràng buộc gồm lược đồ định trước và tập giá trị cố định được phép sử dụng.
+
+Tập siêu dữ liệu thu được có dạng
+\begin{equation}
+\mathcal{M} = \{ m_1, m_2, m_3, m_4 \}
+\end{equation}
+với các thành phần sau.
+\begin{itemize}
+\item $m_1$ biểu thị tên doanh nghiệp.
+\item $m_2$ biểu thị ngành.
+\item $m_3$ biểu thị loại báo cáo.
+\item $m_4$ biểu thị kỳ báo cáo.
+\end{itemize}
+
+Cách biểu diễn này bảo đảm siêu dữ liệu trích xuất từ các báo cáo khác nhau có cấu trúc nhất quán và hợp lệ về ngữ nghĩa.
+
+\textbf{Bước 2. Gán nhãn trang}
+
+Mỗi trang được gán nhãn theo thành phần tương ứng trong cấu trúc chuẩn của báo cáo tài chính Việt Nam. Báo cáo thường gồm bảng cân đối kế toán, báo cáo kết quả hoạt động kinh doanh, báo cáo lưu chuyển tiền tệ và thuyết minh báo cáo tài chính. Một số phần tùy chọn gồm báo cáo của ban giám đốc, báo cáo soát xét và báo cáo kiểm toán.
+
+Do khác biệt về chuẩn mực báo cáo, tình trạng kiểm toán và yêu cầu riêng của từng ngành, các thành phần có thể khác nhau về sự hiện diện, thứ tự và tên gọi. Các phần có cùng ý nghĩa cũng có thể dùng thuật ngữ hoặc định dạng khác nhau, làm việc gán nhãn phức tạp hơn.
+
+Vì vậy, cần một cơ chế gán nhãn linh hoạt để xác định chính xác thành phần báo cáo của từng trang và duy trì tính nhất quán trên nhiều loại tài liệu. Cơ chế này phải xử lý được cả biến thể cấu trúc lẫn sự nhập nhằng ngữ nghĩa.
+
+% Each page in a financial statement is assigned a label corresponding to its report component, based on the standardized structure of financial statements in Vietnam. A financial report typically consists of multiple components, including the Balance Sheet, Income Statement, Cash Flow Statement, and Notes to the Financial Statements, along with several optional sections such as Management Reports, Review Reports, and Audit Reports.
+
+% Due to variations in reporting standards, audit status, and industry-specific requirements, the presence and naming of these components may differ across reports. Therefore, a robust labeling mechanism is required to identify the correct report component for each page.
+
+Gọi $L = \{l_1, l_2, \dots, l_n\}$ là tập các dòng của một trang và $Labels = \{\text{label}_1, \dots, \text{label}_m\}$ là tập nhãn có thể có của các thành phần báo cáo, bao gồm tên chuẩn và biến thể.
+
+Với mỗi dòng $l_i \in L$, hệ thống tính điểm tương đồng với mỗi nhãn $\text{label}_j$ bằng hàm $\mathrm{sim}(l_i, \text{label}_j)$, chẳng hạn độ tương đồng cosin trong không gian vectơ nhúng. Hệ thống áp dụng thêm quy tắc đối sánh cụm từ để cộng điểm khi $\text{label}_j$ xuất hiện nguyên văn trong $l_i$.
+
+Dòng tiêu đề tối ưu $l^*$ được xác định như sau.
+\begin{equation}
+l^* = \arg\max_{l_i \in L} \max_{\text{label}_j \in Labels} \mathrm{sim}(l_i, \text{label}_j)
+\end{equation}
+
+Sau đó, nhãn tương ứng của trang được gán theo công thức
+\begin{equation}
+\text{label}^* = \arg\max_{\text{label}_j \in Labels} \mathrm{sim}(l^*, \text{label}_j)
+\end{equation}
+
+Nếu điểm tương đồng cao nhất thấp hơn ngưỡng định trước, trang được gán nhãn rỗng.
+\begin{equation}
+\text{label}^* =
+\begin{cases}
+\text{None}, & \text{nếu } \max \mathrm{sim} < \tau \\
+\text{label}^*, & \text{trong các trường hợp còn lại}
+\end{cases}
+\end{equation}
+
+Tập $Labels$ chứa cả nhãn chuẩn và các biến thể tên gọi. Mọi nhãn nhận diện được sau đó được ánh xạ về tập nhãn chuẩn để duy trì tính nhất quán giữa các báo cáo.
+Chẳng hạn, các tiêu đề \textit{“Báo cáo kết quả hoạt động”} và \textit{“Kết quả hoạt động sản xuất kinh doanh”} đều được chuẩn hóa thành nhãn \textit{“Báo cáo kết quả hoạt động kinh doanh”}.
+
+\textbf{Ràng buộc cấu trúc theo quy tắc.} Ngoài đối sánh theo độ tương đồng, hệ thống dùng các quy tắc cấu trúc chuyên ngành để tăng độ chính xác gán nhãn. Phần \textit{“Thuyết minh báo cáo tài chính”} thường ở cuối báo cáo nên nhãn này không được xét trên các trang đầu.
+
+Khi xác định một trang thuộc phần thuyết minh, hệ thống mặc định gán cùng nhãn cho mọi trang sau đó. Ràng buộc tất định này giảm gán nhãn sai ở các trang đầu và cải thiện hiệu quả tính toán bằng cách bỏ qua các phép tính độ tương đồng không cần thiết.
+
+Thuật toán~\ref{alg:label_page} tóm tắt quy trình gán nhãn.
+
+\begin{algorithm}[H]
+\caption{Gán nhãn trang theo độ tương đồng và ràng buộc theo quy tắc}
+\label{alg:label_page}
+
+\KwIn{Tập dòng $L = \{l_1, \dots, l_n\}$, tập nhãn $Labels = \{\text{label}_1, \dots, \text{label}_m\}$, chỉ số trang $p$, loại báo cáo $R$}
+\KwOut{Nhãn trang $\text{label}^*$}
+
+\BlankLine
+$max\_score \gets 0$\;
+$\text{label}^* \gets \text{None}$\;
+$l^* \gets \emptyset$\;
+
+\BlankLine
+\For{mỗi $l \in L$}{
+    $l \gets \textsc{Normalize}(l)$\;
+    
+    \If{$l$ khớp mẫu cần loại trừ}{
+        \textbf{continue}\;
+        \myend\ \textbf{if}
+    }
+
+    \If{$l = R$ \textbf{và} $p \neq 0$}{
+        \textbf{continue}\;
+        \myend\ \textbf{if}
+    }
+
+    \For{mỗi $\text{label}_j \in Labels$}{
+        $score \gets \mathrm{sim}(l, \text{label}_j)$\;
+        
+        \If{$\text{label}_j$ xuất hiện trong $l$}{
+            $score \gets score + \delta$\;
+            \myend\ \textbf{if}
+        }
+
+        \If{$score > max\_score$}{
+            $max\_score \gets score$\;
+            $\text{label}^* \gets \text{label}_j$\;
+            $l^* \gets l$\;
+            \myend\ \textbf{if}
+        }
+        \myend\ \textbf{for}
+    }
+    \myend\ \textbf{for}
+}
+
+
+\tcp{Áp dụng ngưỡng}
+\If{$max\_score < \tau$}{
+    $\text{label}^* \gets \text{None}$\;
+    \myend\ \textbf{if}
+}
+
+\BlankLine
+\tcp{Áp dụng ràng buộc cấu trúc}
+\If{$p < p_{min}$ \textbf{và} $\text{label}^* = \text{“Notes”}$}{
+    $\text{label}^* \gets \text{None}$\;
+    \myend\ \textbf{if}
+}
+
+\If{$\text{label}^* = \text{``Notes''}$}{
+    Gán nhãn \text{“Notes”} cho tất cả các trang sau đó\;
+    \myend\ \textbf{if}
+}
+
+\Return $\text{label}^*$\;
+\end{algorithm}
+
+
+
+\textbf{Bước 3. Chuẩn hóa trang}
+
+Sau khi gán nhãn cho tất cả các trang, hệ thống chuẩn hóa để nhóm chúng thành các phần có nội dung liền mạch. Gọi dãy trang là $\{p_1, p_2, \dots, p_T\}$ với các nhãn tương ứng $\{\text{label}_1, \dots, \text{label}_T\}$.
+
+Mục tiêu là tạo tập các phần $\mathcal{S} = \{S_1, S_2, \dots, S_K\}$, trong đó mỗi phần $S_k$ gồm các trang liên tiếp có cùng chức năng về ngữ nghĩa.
+
+Hệ thống áp dụng các quy tắc tất định sau.
+
+\begin{itemize}
+\item Các trang được gán nhãn \textit{Báo cáo của Hội đồng quản trị}, \textit{Báo cáo soát xét} và \textit{Báo cáo kiểm toán} được nhóm vào phần \textit{Giới thiệu} vì chúng thường xuất hiện ở đầu và cung cấp ngữ cảnh chung.
+
+\item Trang mang nhãn \textit{None} được xếp vào cùng phần với trang có nhãn gần nhất đứng trước đó.
+\begin{equation}
+S(p_i) = S(p_{i-1}), \quad \text{nếu } \text{label}_i = \text{None}
+\end{equation}
+
+\item Các trang mang nhãn \textit{None} xuất hiện ở đầu tài liệu, khi chưa có phần nào trước đó, mặc định thuộc phần \textit{Giới thiệu}.
+\end{itemize}
+
+Bước chuẩn hóa bảo đảm tính liền mạch của cấu trúc và giảm phân mảnh do thiếu nhãn hoặc nhãn chưa chắc chắn.
+
+\medskip
+\textbf{Bước 4. Chia các phần thành mục con}
+
+Để nâng cao chất lượng truy xuất và cung cấp ngữ cảnh mạch lạc cho LLM suy luận, mỗi phần được chia tiếp thành các đơn vị ngữ nghĩa nhỏ hơn gọi là mục con.
+
+Với mỗi phần $S_k$, tập tiêu đề mục con ứng viên được định trước như sau.
+\begin{equation}
+SubTitle = \{s_1, s_2, \dots, s_K\}
+\end{equation}
+
+Hệ thống xác định ranh giới mục con bằng cách đối sánh các dòng trong $S_k$ với phần tử trong $SubTitle$, kết hợp độ tương đồng ngữ nghĩa và đối sánh theo quy tắc. Mỗi tiêu đề phát hiện được $s_i$ là điểm bắt đầu của một mục con.
+
+Về hình thức, mục con $sub_i$ được định nghĩa như sau.
+\begin{equation}
+sub_i = \{l \mid l \in S_k, \; s_i \leq l < s_{i+1} \}
+\end{equation}
+
+Với mục con đầu tiên $s_1$, các dòng đứng trước được xem là thông tin đầu mục, chẳng hạn tiêu đề bảng, đơn vị tính hoặc ghi chú giải thích, và được gắn với $sub_1$ để giữ ngữ cảnh cấu trúc.
+
+Việc phân đoạn theo cấp phần và mục con giúp truy xuất chính xác hơn, đồng thời giữ các liên kết ngữ nghĩa giữa tiêu đề, dữ liệu bảng và chỉ tiêu tài chính để nâng cao hiệu quả suy luận.
+
+
+\textbf{Bước 5. Lưu thông tin đã xử lý dưới dạng JSON}
+
+Để xây dựng đồ thị tri thức và hỗ trợ các bước xử lý tiếp theo, hệ thống chuẩn hóa thông tin trích từ báo cáo tài chính rồi tổ chức thành cấu trúc JSON phân cấp. Cấu trúc này phản ánh trực tiếp quan hệ ngữ nghĩa giữa báo cáo, các phần và các mục con.
+
+Ở cấp cao nhất, mỗi báo cáo là một đối tượng \textit{Report} gồm hai thành phần chính. \textit{Metadata} lưu thông tin chung của báo cáo, còn danh sách \textit{sections} lưu các phần tương ứng.
+
+Mỗi \textit{Section} gồm tiêu đề, danh sách số trang, nội dung thô và cấu trúc bảng nếu có các \textit{subsections}. Cấu trúc này giữ ngữ cảnh và giúp ánh xạ thông tin sang đồ thị tri thức cũng như trích xuất dữ liệu có cấu trúc.
+ \begin{figure}[H]
+\centerline{\includegraphics[width=0.5\textwidth]{image/Structure_Finance_Statement.png}}
+\caption{Cấu trúc JSON của dữ liệu báo cáo tài chính}
+\label{fig}
+\end{figure}
+% \begin{figure}[H]
+% \centering
+% \begin{forest}
+% for tree={
+%     grow'=east,
+%     draw,
+%     rounded corners,
+%     edge={-latex},
+%     align=left,
+%     parent anchor=east,
+%     child anchor=west,
+%     anchor=west,
+%     l sep=4pt,
+%     s sep=2pt,
+% }
+% [Report
+%     [Metadata
+%         [Company]
+%         [Type]
+%         [Times]
+%         [Sector]
+%     ]
+%     [Sections
+%         [Title]
+%         [Pages]
+%         [Raw\_text]
+%         [Table\_structure (optional)]
+%         [Subsections (optional)
+%             [Subtitle]
+%             [Raw\_text]
+%         ]
+%     ]
+% ]
+% \end{forest}
+% \caption{JSON Structure of financial statement Data}
+% \label{fig:json_structure}
+% \end{figure}
+
+\textbf{Bước 6. Lưu trong cơ sở dữ liệu đồ thị}
+
+Cuối cùng, hệ thống ánh xạ dữ liệu JSON vào đồ thị tri thức tương ứng theo bản thể đề xuất, trong đó xác định các thực thể, thuộc tính và quan hệ thuộc lĩnh vực tài chính.
+
+\subsection{FS-Graph RAG: Truy xuất dựa trên đồ thị cho hỏi đáp}
+
+Sau khi xây dựng cơ sở dữ liệu đồ thị cho báo cáo tài chính, hệ thống dùng cơ sở dữ liệu này để hỗ trợ hỏi đáp bằng \textit{Graph-RAG}.
+
+Đầu vào của hệ thống là cặp \textit{(báo cáo tài chính, yêu cầu)}. Với báo cáo chưa được xử lý, hệ thống thực hiện OCR bằng dịch vụ LlamaCloud~\cite{LlamaIndex.2024}, sau đó trích xuất cấu trúc, chuẩn hóa dữ liệu và xây dựng đồ thị tri thức như phần trước đã trình bày. Đồ thị báo cáo tài chính (FS-Graph) thu được được lưu trong cơ sở dữ liệu đồ thị. Với báo cáo đã xử lý, hệ thống dùng lại đồ thị hiện có để tiết kiệm thời gian truy vấn.
+
+
+
+Khi nhận yêu cầu, hệ thống dùng LLM để phân tích ý định và hướng dẫn mô hình bằng lời nhắc có chỉ dẫn. Mô hình xác định loại dữ liệu cần truy xuất, định vị dữ liệu tương ứng trong đồ thị tri thức và tạo đầu ra theo cấu trúc yêu cầu. Từ kết quả này, hệ thống tạo truy vấn \textit{Cypher} để lấy chính xác dữ liệu quan hệ cần cho câu trả lời.
+
+Cuối cùng, hệ thống đưa dữ liệu có cấu trúc trích từ đồ thị cùng yêu cầu ban đầu vào LLM để tạo câu trả lời. Việc dùng dữ liệu có cấu trúc từ đồ thị giúp tăng độ chính xác và giảm đáng kể hiện tượng ảo giác.
+
+ \begin{figure}[htbp]
+\centerline{\includegraphics[width=0.7\textwidth]{image/pipeline full.drawio.png}}
+\caption{Tổng quan quy trình truy xuất để trả lời yêu cầu của người dùng}
+\label{fig}
+\end{figure}
+
+Quy trình tổng thể chỉ tốn nhiều thời gian đối với báo cáo chưa xử lý. Truy xuất nhanh hơn đáng kể so với RAG thông thường vì hệ thống tìm kiếm theo cấu trúc phân cấp từ trên xuống. Việc chuyển báo cáo dài thành vectơ nhúng cũng tốn thời gian, nhất là khi không có GPU.
+
+\section{Thực nghiệm}
+Phần này đánh giá phương pháp truy xuất theo độ chính xác truy xuất, mức độ đầy đủ của ngữ cảnh, độ trễ truy xuất và chất lượng bằng chứng dùng để sinh câu trả lời. Thực nghiệm so sánh bốn chiến lược truy xuất gồm Basic RAG, tìm kiếm lai kết hợp xếp hạng lại~\cite{M. Mortaheb et al.2025}, PageIndex và FS-Graph RAG.
+
+Phép so sánh phân tích sự đánh đổi giữa truy xuất thông thường, lập chỉ mục theo trang và truy xuất dựa trên đồ thị trong hỏi đáp tài chính. Thực nghiệm dùng cả mô hình ngôn ngữ nhỏ (SLM) và mô hình ngôn ngữ lớn (LLM) để khảo sát liệu truy xuất có cấu trúc và giàu ngữ nghĩa có thu hẹp chênh lệch hiệu năng giữa hai nhóm mô hình hay không.
+
+Bộ dữ liệu đánh giá gồm 500 cặp câu hỏi--câu trả lời xây dựng từ báo cáo tài chính quý IV năm 2024 của bốn doanh nghiệp Việt Nam. Các báo cáo được lập theo quy định kế toán và chuẩn mực báo cáo tài chính của Việt Nam. Bộ dữ liệu được tạo bằng Gemini-2.5-Pro dưới sự giám sát của con người để bảo đảm tính chính xác và nhất quán với tài liệu nguồn.
+
+Để tăng độ đa dạng và độ bao phủ, mỗi báo cáo được chia thủ công thành các phần nhất quán về ngữ nghĩa trước khi tạo câu hỏi. Câu hỏi bao gồm nhiều mức độ phức tạp, từ trích xuất thông tin trực tiếp và tra cứu số liệu đến tính tỷ số tài chính, so sánh giữa các kỳ và suy luận phân tích nhiều bước. Người đánh giá kiểm tra tất cả các cặp câu hỏi--câu trả lời để bảo đảm tính chính xác, loại bỏ điểm nhập nhằng và giữ nhất quán với dữ liệu trong báo cáo.
+
+
+\subsection{So sánh câu trả lời của hệ thống với câu trả lời của chuyên gia}
+
+Nghiên cứu đối chiếu câu trả lời do LLM tạo bằng FS-Graph với báo cáo phân tích do con người lập cho cùng các câu hỏi về một báo cáo tài chính. Kết quả cho thấy LLM có thể tính chính xác các chỉ tiêu tài chính chủ chốt ở mức tương đương với phân tích của con người và đưa ra nhận định phù hợp với đánh giá của chuyên gia về tình hình tài chính doanh nghiệp.
+
+\subsection{Đánh giá bằng các chỉ số định lượng}
+
+Với mỗi câu hỏi trong bộ dữ liệu, LLM trả lời dựa trên báo cáo tài chính gốc. Hệ thống tìm thông tin liên quan bằng quy trình xử lý dữ liệu đã mô tả và dùng thông tin đó để sinh câu trả lời. Phép đánh giá đối chiếu câu trả lời của hệ thống với câu trả lời tham chiếu trong bộ dữ liệu. Các chỉ số sau được lấy từ khung đánh giá hệ thống RAG, RAGAS~\cite{S. Es et al.2023}.
+
+\textbf{Độ trung thực (Faithfulness)} đo mức độ câu trả lời dựa trực tiếp vào ngữ cảnh được cung cấp, qua đó phản ánh khả năng tránh ảo giác của hệ thống.
+Để tính độ trung thực, \textit{RAGAS} dùng một LLM tách câu trả lời $A$ thành tập các mệnh đề đơn $\{s_i\}$. Một LLM khác kiểm tra xem từng mệnh đề $s_i$ có thể suy ra trực tiếp từ ngữ cảnh $C$ hay không.
+Điểm độ trung thực là tỷ số giữa số mệnh đề có thể suy ra từ ngữ cảnh và tổng số mệnh đề trong câu trả lời.
+\begin{center}
+\begin{equation}
+F = \frac{|V|}{|S|}
+\end{equation}
+\end{center}
+Trong đó
+\begin{itemize}
+\item $|V|$ là số mệnh đề có thể suy ra từ ngữ cảnh.
+\item $|S|$ là tổng số mệnh đề.
+\end{itemize}
+
+\textbf{Độ liên quan của câu trả lời (Answer Relevancy)} đo mức độ phù hợp giữa câu hỏi và câu trả lời. Trong \textit{RAGAS}, LLM sinh $n$ câu hỏi từ câu trả lời sao cho mỗi câu hỏi có thể được giải đáp bằng chính câu trả lời đó. Sau đó, độ tương đồng cosin được dùng để đo độ tương đồng ngữ nghĩa giữa câu hỏi gốc và các câu hỏi đã sinh.
+
+
+\begin{equation}
+AR = \frac{1}{N}\sum_{i=1}^{n}sim(q,q_i)
+\end{equation}
+
+\textbf{Độ chính xác ngữ cảnh (Context Precision)} cho biết đoạn ngữ cảnh phù hợp nhất có được xếp ở đầu tập nội dung truy xuất hay không. Chỉ số thường được tính theo độ chính xác trong $k$ kết quả đầu, precision@$k$~\cite{C. Sarmiento et al.2025}.
+
+
+\begin{equation}
+CP = \frac{\sum_{K-1}^{K}(Precision@K\times v_k)}{r_k}
+\end{equation}
+Trong đó
+\begin{itemize}
+\item $v_k$ là mức độ phù hợp của đoạn ở vị trí $k$, có giá trị từ 0 đến 1.
+\item $r_K$ là tổng số đoạn phù hợp trong tập các đoạn đã chọn.
+\end{itemize}
+\begin{equation}
+Precision@K = \frac{TruePositive@k}{TruePositive@k + FalsePositive@k}
+\end{equation}
+
+\textbf{Độ bao phủ ngữ cảnh (Context Recall)} cho biết hệ thống truy xuất được bao nhiêu đoạn phù hợp để trả lời câu hỏi, dựa trên câu trả lời mẫu. Điểm càng cao thì quá trình truy xuất càng chính xác. Để tính chỉ số, hệ thống tạo các mệnh đề từ câu trả lời mẫu và dùng LLM kiểm tra bao nhiêu mệnh đề xuất hiện trong ngữ cảnh truy xuất $C$~\cite{C. Sarmiento et al.2025}.
+
+
+\begin{equation}
+CR= \frac{num(S_i \text{ trong } C)\ }{num(S_i)}
+\end{equation}
+
+\textbf{Điểm do LLM chấm (LLM Rank)} dùng Gemini-2.5-Pro để chấm từng cặp câu hỏi--câu trả lời từ 1 đến 5, dựa trên mức độ đúng với câu hỏi và bám sát ngữ cảnh. Điểm 5 tương ứng với câu trả lời hoàn toàn chính xác, còn điểm 1 là mức thấp nhất.
+
+\subsection{Kết quả đánh giá}
+
+Điểm báo cáo được tính bằng cách lấy trung bình từng chỉ số trên toàn bộ các cặp câu hỏi--câu trả lời rồi chuẩn hóa về khoảng từ 0 đến 1. Thực nghiệm dùng gpt-oss-120b cho cấu hình LLM và Qwen-3-8B~\cite{Qwen3Team2025} cho cấu hình SLM. Bốn chiến lược truy xuất được so sánh là Basic RAG, tìm kiếm lai kết hợp xếp hạng lại, PageIndex và FS-Graph RAG.
+
+Bảng~\ref{tab:overall_results} trình bày hiệu năng chung trên toàn bộ 500 câu hỏi đánh giá. FS-Graph RAG đạt kết quả tốt nhất ở phần lớn chỉ số. Cụ thể, phương pháp đề xuất đạt độ chính xác ngữ cảnh (0.83) và độ bao phủ ngữ cảnh (0.65) cao nhất. Biểu diễn dựa trên đồ thị giúp xác định thông tin phù hợp và giữ bằng chứng ngữ cảnh cần cho hỏi đáp tài chính. So với Basic RAG, FS-Graph RAG tăng độ trung thực từ 0.65 lên 0.72 và gần như tăng gấp đôi độ bao phủ ngữ cảnh, từ 0.33 lên 0.65.
+
+\begin{table*}[htbp]
+\centering
+\caption{So sánh hiệu năng trên toàn bộ 500 câu hỏi tài chính}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phương pháp}
+& \textbf{\shortstack{Độ trung\\thực}}
+& \textbf{\shortstack{Độ liên quan\\của câu trả lời}}
+& \textbf{\shortstack{Độ chính xác\\ngữ cảnh}}
+& \textbf{\shortstack{Độ bao phủ\\ngữ cảnh}} \\
+\hline
+Basic RAG
+& 0.65
+& 0.19
+& 0.45
+& 0.33 \\
+\hline
+Tìm kiếm lai + xếp hạng lại
+& 0.60
+& \textbf{0.34}
+& 0.78
+& 0.50 \\
+\hline
+PageIndex
+& 0.57
+& 0.29
+& 0.69
+& 0.44 \\
+\hline
+\textbf{FS-Graph RAG (đề xuất)}
+& \textbf{0.72}
+& \textbf{0.34}
+& \textbf{0.83}
+& \textbf{0.65} \\
+\hline
+\end{tabular}
+\label{tab:overall_results}
+\end{table*}
+
+Để khảo sát ảnh hưởng của độ phức tạp, Bảng~\ref{tab:nonhard_results} trình bày kết quả sau khi loại các câu hỏi suy luận khó. FS-Graph RAG vẫn vượt các phương pháp đối chứng ở các chỉ số ngữ cảnh, với độ chính xác 0.86 và độ bao phủ 0.71. Kết quả cho thấy cấu trúc đồ thị đặc biệt hiệu quả khi thông tin cần thiết có thể liên kết trực tiếp qua các thực thể và quan hệ tài chính đã được biểu diễn tường minh.
+
+\begin{table*}[htbp]
+\centering
+\caption{So sánh hiệu năng trên tập câu hỏi sau khi loại câu khó}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phương pháp}
+& \textbf{\shortstack{Độ trung\\thực}}
+& \textbf{\shortstack{Độ liên quan\\của câu trả lời}}
+& \textbf{\shortstack{Độ chính xác\\ngữ cảnh}}
+& \textbf{\shortstack{Độ bao phủ\\ngữ cảnh}} \\
+\hline
+Basic RAG
+& 0.73
+& 0.23
+& 0.51
+& 0.41 \\
+\hline
+Tìm kiếm lai + xếp hạng lại
+& 0.71
+& \textbf{0.37}
+& 0.80
+& 0.60 \\
+\hline
+PageIndex
+& 0.61
+& 0.30
+& 0.70
+& 0.47 \\
+\hline
+\textbf{FS-Graph RAG (đề xuất)}
+& \textbf{0.73}
+& 0.34
+& \textbf{0.86}
+& \textbf{0.71} \\
+\hline
+\end{tabular}
+\label{tab:nonhard_results}
+\end{table*}
+
+Độ liên quan của câu trả lời tương đối thấp ở tất cả các phương pháp, chủ yếu do cách tính của RAGAS. Chỉ số dựa vào độ tương đồng ngữ nghĩa giữa câu hỏi gốc và các câu hỏi sinh tự động từ câu trả lời. Vì vậy, các câu trả lời chính xác về dữ kiện vẫn có thể nhận điểm tương đối thấp nếu chứa giải thích bổ sung, hướng lập luận khác hoặc thêm bằng chứng tài chính. Hạn chế này rõ hơn trong hỏi đáp tài chính tiếng Việt, nơi thường xuyên có suy luận số học và thuật ngữ chuyên ngành.
+
+Để khảo sát liệu chất lượng truy xuất cao có bù đắp được hạn chế của mô hình nhỏ hơn hay không, nghiên cứu lặp lại thực nghiệm với Qwen-3-8B. Kết quả trong Bảng~\ref{tab:slm_results} cho thấy FS-Graph RAG đạt điểm cao nhất ở mọi chỉ số. Truy xuất có cấu trúc cải thiện rõ rệt chất lượng câu trả lời ngay cả khi dùng mô hình nhẹ. Kết quả cũng gợi ý rằng chất lượng truy xuất có thể quan trọng hơn kích thước mô hình trong các tác vụ trích xuất thông tin và tính toán tài chính.
+
+\begin{table*}[htbp]
+\centering
+\caption{So sánh hiệu năng khi dùng Qwen-3-8B}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Phương pháp}
+& \textbf{\shortstack{Độ trung\\thực}}
+& \textbf{\shortstack{Độ liên quan\\của câu trả lời}}
+& \textbf{\shortstack{Độ chính xác\\ngữ cảnh}}
+& \textbf{\shortstack{Độ bao phủ\\ngữ cảnh}} \\
+\hline
+Basic RAG
+& 0.52
+& 0.29
+& 0.51
+& 0.42 \\
+\hline
+Tìm kiếm lai + xếp hạng lại
+& 0.49
+& 0.27
+& 0.46
+& 0.38 \\
+\hline
+\textbf{FS-Graph RAG (đề xuất)}
+& \textbf{0.71}
+& \textbf{0.36}
+& \textbf{0.77}
+& \textbf{0.62} \\
+\hline
+\end{tabular}
+\label{tab:slm_results}
+\end{table*}
+
+Bảng~\ref{tab:response_time_nested} trình bày thời gian phản hồi trung bình tính từ lúc hệ thống nhận truy vấn tới khi trả câu trả lời cuối cùng. Để so sánh công bằng, phép đo chỉ tính độ trễ suy luận trực tuyến. Các bước tiền xử lý ngoại tuyến gồm phân tích tài liệu, phân đoạn, tính vectơ nhúng, lập chỉ mục vectơ, xây dựng bản thể và tạo đồ thị chỉ được thực hiện một lần khi nạp dữ liệu và kết quả được lưu để truy xuất về sau.
+
+FS-Graph RAG có độ trễ phản hồi thấp hơn RAG truyền thống trong các cấu hình được khảo sát. Dù có thể truy xuất vectơ hiệu quả, hệ thống RAG truyền thống thường cần xếp hạng lại nhiều đoạn ứng viên trước khi sinh câu trả lời. Khung đề xuất truy xuất trực tiếp qua các quan hệ ngữ nghĩa trong đồ thị tri thức nên giảm chi phí truy xuất và bỏ qua bước xếp hạng lặp lại. Vì vậy, suy luận của mô hình ngôn ngữ chiếm phần lớn thời gian phản hồi, còn bước truy xuất chỉ chiếm tỷ lệ nhỏ.
+
+\begin{table}[htbp]
+\centering
+\caption{Thời gian phản hồi trung bình (giây) theo độ khó của câu hỏi}
+\begin{tabular}{|l|cc|cc|}
+\hline
+\textbf{Phương pháp}
+& \multicolumn{2}{c|}{\textbf{CPU}}
+& \multicolumn{2}{c|}{\textbf{GPU}} \\
+\cline{2-5}
+& \textbf{Dễ} & \textbf{Khó}
+& \textbf{Dễ} & \textbf{Khó} \\
+\hline
+RAG truyền thống
+& 35 & 111
+& 18 & 44 \\
+\hline
+\textbf{FS-Graph RAG (đề xuất)}
+& \textbf{7} & \textbf{16}
+& \textbf{7} & \textbf{16} \\
+\hline
+\end{tabular}
+\label{tab:response_time_nested}
+\end{table}
+
+
+\FloatBarrier
+\begin{figure}[H]
+    \centering
+    %\includegraphics[width=0.8\textwidth]{image/1phan bctc.png}
+    \includegraphics[width=0.8\textwidth]{image/example.png}
+    \caption{Một đoạn trích từ báo cáo tài chính (đã dịch từ tiếng Việt sang tiếng Anh)}
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\FloatBarrier
+\section{Thảo luận}
+
+\subsection{Thiết kế bản thể và khả năng khái quát hóa}
+
+Một mục tiêu thiết kế chính là xây dựng bản thể có tính khái quát mà vẫn giữ đặc trưng cấu trúc của báo cáo tài chính. Các đồ thị tri thức phục vụ truy vấn số liệu thường nhắm đến việc tìm từng dữ kiện. Bản thể đề xuất tập trung biểu diễn cách tổ chức ngữ nghĩa của báo cáo qua các thực thể như doanh nghiệp, ngành, kỳ báo cáo, loại báo cáo, phần và mục con.
+
+Việc tạo cạnh riêng cho từng giá trị số sẽ biến đồ thị thành một cơ sở dữ liệu số lớn và làm giảm lợi ích của suy luận trên đồ thị. Bản thể đề xuất đóng vai trò lớp chỉ mục ngữ nghĩa, tổ chức báo cáo theo cấu trúc vốn có và các quan hệ ngữ cảnh.
+
+Thiết kế này hỗ trợ các tình huống truy xuất phức tạp hơn, gồm so sánh doanh nghiệp, phân tích cấp ngành, đánh giá giữa các kỳ và truy xuất trên nhiều báo cáo. Việc mô hình hóa tường minh các quan hệ thời gian, tổ chức và chuyên ngành cung cấp nền tảng linh hoạt cho phân tích tài chính mà không phải định nghĩa thủ công quan hệ cho từng trường số liệu.
+
+\subsection{Thách thức khi đánh giá hệ thống phân tích tài chính}
+
+Đánh giá hệ thống hỏi đáp trên báo cáo tài chính vẫn là một thách thức, đặc biệt trong bối cảnh Việt Nam. Theo hiểu biết của nhóm tác giả, hiện chưa có bộ chuẩn công khai gồm báo cáo tài chính tiếng Việt và các cặp câu hỏi--câu trả lời phân tích được chuyên gia xác thực.
+
+Do đó, nhiều bộ dữ liệu hỏi đáp tài chính hiện có khó áp dụng trực tiếp. Chẳng hạn, FinQA tập trung vào suy luận trên bảng và thường cung cấp sẵn ngữ cảnh cùng câu trả lời tham chiếu. Trong thực tế, phân tích tài chính đòi hỏi tìm thông tin trong báo cáo dài, tổng hợp bằng chứng từ nhiều phần và suy luận trên những câu hỏi mở.
+
+Nhiều câu hỏi phân tích trong bộ dữ liệu vì thế có thể có nhiều câu trả lời hợp lý. Các chuyên gia có thể đi đến những kết luận khác nhau dù dựa trên cùng bằng chứng. Các chỉ số trong nghiên cứu chủ yếu đo hiệu quả truy xuất, mức độ đầy đủ của ngữ cảnh và tính nhất quán của câu trả lời, trong khi chất lượng phân tích cần cách đánh giá riêng.
+
+Cần tính đến hạn chế này khi diễn giải kết quả. Điểm truy xuất cao cho thấy mô hình nhận được thông tin liên quan. Để xác định độ đúng của các nhận định tài chính phức tạp, cần có khung đánh giá của chuyên gia. Hiện chưa có khung như vậy cho phân tích báo cáo tài chính tiếng Việt.
+
+\subsection{Phạm vi nghiên cứu và ứng dụng thực tiễn}
+
+Mục tiêu chính của nghiên cứu là đề xuất khung tổ chức, truy xuất và cung cấp thông tin ngữ cảnh từ báo cáo tài chính tiếng Việt. Một hệ thống tư vấn tài chính hoàn chỉnh nằm ngoài phạm vi nghiên cứu.
+
+FS-Graph có thể làm hạ tầng cho các hệ thống thông minh như RAG, AI tác tử và các nền tảng phân tích tài chính đa tác tử. Trong các hệ thống này, đồ thị tri thức quản lý ngữ cảnh và cung cấp căn cứ để mô hình ngôn ngữ nhận đủ bằng chứng liên quan, có thể truy về nguồn trước khi suy luận.
+
+Nghiên cứu tập trung vào báo cáo tài chính tiếng Việt, song quy trình có thể áp dụng cho các loại báo cáo có cấu trúc khác bằng cách điều chỉnh lược đồ bản thể theo đặc điểm tài liệu. Ví dụ gồm báo cáo phát triển bền vững, báo cáo thường niên, hồ sơ công bố theo quy định, báo cáo nội bộ và các bộ tài liệu chuyên ngành khác.
+
+Đóng góp của công trình là một khung tổng quát để tổ chức tri thức theo ngữ cảnh, có thể làm nền tảng cho các ứng dụng như chatbot tài chính.
+
+\subsection{Hạn chế của quy trình xây dựng đồ thị tri thức}
+Quy trình xây dựng đồ thị đã được kiểm chứng qua nhiều thực nghiệm trên báo cáo tài chính Việt Nam và cho hiệu năng ổn định ở các tác vụ tiếp theo. Nghiên cứu tập trung vào hiệu quả truy xuất và hỏi đáp, nên chưa khảo sát các chỉ số cấp thành phần như độ chính xác, độ bao phủ và F1 cho bước ánh xạ bản thể và tạo đồ thị. Các đánh giá này có thể giúp hiểu sâu hơn về quy trình xây dựng đồ thị trong nghiên cứu sau.
+
+
+\section{Kết luận}
+Bài báo đề xuất phương pháp dựa trên đồ thị tri thức để hỗ trợ đọc hiểu và phân tích báo cáo tài chính. Phương pháp khai thác cấu trúc nội tại của báo cáo để tổ chức và truy xuất thông tin hiệu quả.
+
+Kết quả thực nghiệm cho thấy FS-Graph RAG vượt các phương pháp đối chứng, đặc biệt ở các chỉ số truy xuất và suy luận chính. Cải thiện rõ nhất là độ chính xác ngữ cảnh, đạt 0.95, tăng tương đối 46.2\% so với phương pháp tìm kiếm lai kết hợp xếp hạng lại (0.65). Điều này cho thấy khả năng truy xuất thông tin tài chính chính xác và phù hợp cao hơn.
+
+Độ bao phủ ngữ cảnh đạt 0.82, tăng khoảng 54.7\% so với Basic RAG (0.53), cho thấy phương pháp thu thập được ngữ cảnh đầy đủ hơn từ báo cáo tài chính. FS-Graph RAG cũng đạt độ trung thực cao nhất là 0.90, hơn phương pháp đối chứng tốt nhất 7.1\%, cho thấy câu trả lời đáng tin cậy hơn và nhất quán hơn với dữ kiện.
+Phương pháp đạt điểm do LLM chấm cao nhất là 4.30, hơn phương pháp đối chứng tốt nhất 4.9\%, cho thấy chất lượng phân tích được cải thiện. Kết quả làm rõ lợi ích của việc tích hợp đồ thị tri thức có cấu trúc vào RAG để tăng độ chính xác truy xuất và khả năng hiểu ngữ cảnh.
+
+FS-Graph RAG cải thiện hiệu quả tính toán so với RAG truyền thống trên cả CPU và GPU. Trên CPU, phương pháp nhanh hơn khoảng $5\times$ với câu hỏi dễ và gần $7\times$ với câu hỏi phức tạp hơn.
+
+Trên GPU, phương pháp giảm thời gian phản hồi với mức tăng tốc khoảng $2.5\times$ đến $2.8\times$ so với đối chứng. Việc giảm độ trễ đồng thời duy trì chất lượng phân tích giúp phương pháp phù hợp với ứng dụng phân tích tài chính thực tế.
+
+Phương pháp có thể làm nền tảng để xây dựng chatbot có khả năng đọc hiểu và phân tích báo cáo tài chính.
+
+Phương pháp còn một số hạn chế.
+\begin{itemize}
+\item   
+Bản thể do nhóm tác giả tự định nghĩa nên có thể chưa phù hợp với toàn bộ lĩnh vực tài chính nói chung và phân tích báo cáo tài chính nói riêng.
+\item   
+Quy trình nhận diện phần và mục con vẫn có thể mắc lỗi, ảnh hưởng đến độ tin cậy của đồ thị tri thức dựng từ báo cáo.
+\item   
+Hiệu quả của phương pháp có thể phụ thuộc vào chất lượng dịch vụ OCR của bên thứ ba.
+\item   
+LLM có thể khó định vị đúng phần hoặc mục con khi câu hỏi liên quan đến thông tin ít gặp, nằm ngoài kiến thức của mô hình. Khi đó, truy vấn có thể thiếu chính xác và ngữ cảnh thu được có thể không đủ để trả lời.
+\item   
+LLM chưa khai thác hết thông tin trong thuyết minh báo cáo tài chính. Phần này thường dài và ít cấu trúc hơn các phần khác. Khi câu hỏi đòi hỏi phân tích sâu dựa trên thông tin bổ sung trong thuyết minh, hệ thống cần dùng tìm kiếm lai để lấy thông tin cần thiết.
+\end{itemize}
+
+Các hướng phát triển gồm cải thiện lược đồ đồ thị tri thức, xây dựng hệ thống OCR chuyên cho báo cáo tài chính, triển khai quy trình xử lý dựa trên đồ thị trong phần mềm thực tế và tinh chỉnh LLM hoặc SLM để cải thiện khả năng hỏi đáp. Nghiên cứu tiếp theo có thể khảo sát xử lý đa luồng, so sánh báo cáo của các doanh nghiệp cùng ngành và phân tích tình hình tài chính của một doanh nghiệp qua nhiều kỳ. Một hướng khác là tích hợp hệ thống đa tác tử, trong đó mỗi tác tử chuyên trách một vai trò phân tích để xác định dữ liệu chính xác hơn và hỗ trợ phân tích chuyên sâu.
+
+\section*{Lời cảm ơn}
+\label{}
+Nghiên cứu được Trường Đại học Ngoại thương tài trợ theo chương trình nghiên cứu mã số FTURP02-2026-08.
+
+%\section*{FUNDING INFORMATION (mandatory)}
+%\label{}
+%This section should describe sources of funding agency that have supported the work. Authors should state how the research described in their article was funded, including grant numbers if applicable. Include the following (or similar) statement if there is no funding involved: Authors state no funding involved.
+
+\section*{Tuyên bố về đóng góp của tác giả (bắt buộc)}
+\label{}
+\begin{table}[H]
+    \centering
+    \selectfont
+    \begin{tabular}{lcccccccccccccc}
+        \hline
+        \textbf{T?n t?c gi?}\quad\quad\quad\quad\quad\quad & \cellcolor[HTML]{D8F0F8}\textbf{C} & \cellcolor[HTML]{D8F0F8}\textbf{M} & \textbf{So} & \textbf{Va} & \cellcolor[HTML]{D8F0F8}\textbf{Fo} & \cellcolor[HTML]{D8F0F8}\textbf{I} & \textbf{R} & \textbf{D} & \cellcolor[HTML]{FDE9D9}\textbf{O} & \cellcolor[HTML]{FDE9D9}\textbf{E} & \textbf{Vi} & \textbf{Su} & \textbf{P} & \textbf{Fu} \\
+        \hline
+        Tran Hong-Viet & \cellcolor[HTML]{D8F0F8}\checkmark & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & \checkmark & \cellcolor[HTML]{D8F0F8}\checkmark &\cellcolor[HTML]{D8F0F8} \ &  & \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark &\cellcolor[HTML]{FDE9D9} \checkmark &  &\checkmark  & \checkmark &  \\
+        Nguyen Duc-Anh & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & &\checkmark \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark & \checkmark & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark & \checkmark & \checkmark &  &  \\
+        Do Thi Thanh-Tam & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9}\checkmark &  & \checkmark &  &  \\
+        Nguyen Phuong-Thai& \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  & \checkmark &\cellcolor[HTML]{FDE9D9} \checkmark & \cellcolor[HTML]{FDE9D9} & \checkmark & \checkmark &  &  \\        
+        Nguyen Van-Tang & \cellcolor[HTML]{D8F0F8}\checkmark &\cellcolor[HTML]{D8F0F8}  & \checkmark & \checkmark & \cellcolor[HTML]{D8F0F8} & \cellcolor[HTML]{D8F0F8}\checkmark &  &  & \cellcolor[HTML]{FDE9D9}\checkmark &\cellcolor[HTML]{FDE9D9}  &  &  & \checkmark & \checkmark\\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section*{Tuyên bố về xung đột lợi ích (bắt buộc)}
+\label{}
+Các tác giả tuyên bố không có xung đột lợi ích.
+
+% \section*{INFORMED CONSENT (if applicable)}
+% \label{}
+% The protection of privacy is a legal right that must not be breached without individual informed consent. In cases where the identification of personal information is necessary for scientific reasons, authors should obtain full documentation of informed consent, including written permission from the patient prior to inclusion in the study. Incorporate the following (or a similar) statement: We have obtained informed consent from all individuals included in this study.
+
+% \section*{ETHICAL APPROVAL (if applicable)}
+% \label{}
+% When papers talk about using people or animals, authors should make it clear that the research followed all national rules and institutional policies, and it was approved by the authors' institutional review board or a similar committee. The Helsinki Declaration's tenets must guide all investigations involving human subjects. Authors must also identify the committee or review board approving the experiments and provide a statement indicating approval of the research. Incorporate the following (or a similar) statement: The research related to human use has been complied with all the relevant national regulations and institutional policies in accordance with the tenets of the Helsinki Declaration and has been approved by the authors' institutional review board or equivalent committee; or: The research related to animal use has been complied with all the relevant national regulations and institutional policies for the care and use of animals.
+
+\section*{Dữ liệu sẵn có (bắt buộc)}
+\label{}
+\begin{itemize}[topsep=0.3ex, itemsep=0.3ex, parsep=0.2ex]
+\item[-] Dữ liệu phục vụ nghiên cứu gồm các báo cáo tài chính công khai của doanh nghiệp Việt Nam trên nền tảng thông tin tài chính CafeF tại https://cafef.vn~.
+\item[-] Bộ dữ liệu đánh giá được xây dựng và sử dụng trong nghiên cứu được công bố tại
+
+https://huggingface.co/datasets/phuongkhanh123/Financial\_Statement\_QA\_Dataset
+    % \item[-] The data that support the findings of this study are available on request from the corresponding author, [initials: AB]. The data, which contain information that could compromise the privacy of research participants, are not publicly available due to certain restrictions.
+    % \item[-] Derived data supporting the findings of this study are available from the corresponding author [initials: AB] on request.
+    % \item[-] The data that support the findings of this study are available from [third party]. Restrictions apply to the availability of these data, which were used under license for this study. Data are available [from the authors / at URL] with the permission of [third party].
+    % \item[-] The authors confirm that the data supporting the findings of this study are available within the article [and/or its supplementary materials].
+    % \item[-] The data that support the findings of this study are available from the corresponding author, [initials: AB], upon reasonable request.
+    % \item[-] Data availability is not applicable to this paper as no new data were created or analyzed in this study.
+\end{itemize}
+\section*{Mã nguồn sẵn có}
+\label{}
+\begin{itemize}[topsep=0.3ex, itemsep=0.3ex, parsep=0.2ex]
+\item[-] Hệ thống chatbot minh họa được phát triển theo khung đề xuất và công bố tại https://github.com/anhduc1234567/Djago-system-for-FinQA-VietNamese-financial-reports-.git.
+
+\end{itemize}
+
+
+\raggedbottom
+\bibliographystyle{IEEEtran}
+\begin{thebibliography}{99}
+\footnotesize
+\setlength{\itemsep}{0pt} 
+
+\bibitem{Vaswani et al.2017} 
+A. Vaswani, N. Shazeer, N. Parmar, J. Uszkoreit, L. Jones, A. N. Gomez, Ł. Kaiser, and I. Polosukhin, “Attention Is All You Need,” in \textit {Advances in Neural Information Processing Systems 30 (NeurIPS 2017)}, 2017, pp. 5998–6008. doi:10.5555/3295222.3295349.
+
+\bibitem{P. Lewis et al.2020}  P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. Küttler, M. Lewis, W.-t. Yih, T. Rocktäschel, S. Riedel, and D. Kiela, “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in \textit {Advances in Neural Information Processing Systems (NeurIPS)}, 2020. arXiv:2005.11401.
+
+\bibitem{Swacha2025}
+J. Swacha and M. Gracel, “RAG Chatbots for Education: A Survey of Applications,” \textit{Applied Sciences}, vol. 15, no. 8, 2025. doi:10.3390/app15084234.
+
+\bibitem{Bora2024}
+A. Bora and H. Cuayáhuitl, “Systematic Analysis of Retrieval-Augmented Generation-Based LLMs for Medical Chatbot Applications,” \textit{Machine Learning and Knowledge Extraction}, vol. 6, no. 4, 2024. doi:10.3390/make6040116.
+
+\bibitem{Lee et al.2024}
+J. Lee, N. Stevens, S. C. Han, and M. Song,
+“A Survey of Large Language Models in Finance (FinLLMs),”
+arXiv preprint arXiv:2402.02315, 2024. [Online]. Available: https://arxiv.org/abs/2402.02315
+
+\bibitem{Kobeissi et al.2026}
+A. Kobeissi and P. Langlais,
+“Decomposing Retrieval Failures in RAG for Long-Document Financial Question Answering,”
+arXiv preprint arXiv:2602.17981, 2026. doi:10.48550/arXiv.2602.17981.
+
+\bibitem{Merola et al.2025}
+C. Merola and J. Singh,
+“Reconstructing Context: Evaluating Advanced Chunking Strategies for Retrieval-Augmented Generation,”
+arXiv preprint arXiv:2504.19754, 2025.
+
+
+\bibitem{Y. Hu ey al.2025} Y. Hu, Z. Lei, Z. Zhang, B. Pan, C. Ling, and L. Zhao, “Graph Retrieval-Augmented Generation,” in \textit {Findings of the Association for Computational Linguistics: NAACL 2025}, Albuquerque, NM, USA, 2025, pp. 4145–4157. doi:10.18653/v1/2025.findings-naacl.232.
+
+\bibitem{Hogan et al.2021}
+A. Hogan, E. Blomqvist, M. Cochez, C. D’Amato, G. D. Melo, C. Gutierrez,
+S. Kirrane, J. E. L. Gayo, R. Navigli, S. Neumaier, et al.,
+“Knowledge Graphs,”
+in \textit{ACM Computing Surveys}, vol. 54, no. 4, 2021, pp. 1–37.
+
+\bibitem{Alex et al.2024} Alex G. Kim, M. Muhn, and V. V. Nikolaev, 
+``Financial statement analysis with large language models,'' 
+\textit{arXiv preprint arXiv:2407.17866}, 2024.
+\
+\bibitem{Mohsin2025}
+M. T. Mohsin,
+“Evaluating Large Language Models (LLMs) in Financial NLP: A Comparative Study on Financial Report Analysis,”
+arXiv preprint arXiv:2507.22936, 2025.
+
+\bibitem{F. Li et al.2025}F. Li, P. Fang, Z. Shi, A. Khan, F. Wang, W. Wang, X. Zhang, and Y. Cui, “CoT‑RAG: Integrating Chain of Thought and Retrieval‑Augmented Generation to Enhance Reasoning in Large Language Models,” in \textit {Findings of the Association for Computational Linguistics: EMNLP 2025}, Suzhou, China, 2025, pp. 3119–3171.
+
+\bibitem{P. Pedinotti et al.2025} P. Pedinotti, P. Baumann, N. Jessurun, L. Barrett, and E. Santus, “Prompting the Market? A Large-Scale Meta-Analysis of GenAI in Finance NLP (2022–2025),” \textit {CoRR}, arXiv:2509.09544, 2025.
+
+\bibitem{H. Yang et al.2023}H. Yang, X.-Y. Liu, and C. D. Wang, “FinGPT: Open-Source Financial Large Language Models,” \textit {arXiv preprint} arXiv:2306.06031, 2023. 
+
+\bibitem{Wu2023BloombergGPT}
+S. Wu, O. ˙Irsoy, S. Lu, V. Dabravolski, M. Dredze, S. Gehrmann, P. Kambadur, D. Rosenberg, and G. Mann,
+“BloombergGPT: A Large Language Model for Finance,”
+arXiv preprint arXiv:2303.17564, 2023.
+
+\bibitem{Soudani2024RAGvsFT}
+H. Soudani, E. Kanoulas, and F. Hasibi,
+“Fine Tuning vs. Retrieval Augmented Generation for Less Popular Knowledge,”
+arXiv preprint arXiv:2403.01432, 2024.
+
+
+\bibitem{KARMA2025}
+M. Hornsteiner, M. Kreussel, C. Steindl, F. Ebner, P. Empl, and S. Schönig, “KARMA: Leveraging Multi-Agent LLMs for Automated Knowledge Graph Enrichment,” \textit{Future Internet}, vol. 16, no. 12, 2024. doi:10.3390/fi161204xx.
+
+\bibitem{C. Duan et al.2025}
+C. Duan, “Accelerating End-to-End PDF to Markdown Conversion Through Assisted Generation,”
+in \textit{Natural Language Processing and Information Systems (NLDB 2025)}, Lecture Notes in Computer Science, vol. 15836, Springer, Cham, 2025. doi:10.1007/978-3-031-97141-9\_3.
+
+\bibitem{Linders2025KGRAG}
+J. Linders and J. M. Tomczak,
+“Knowledge graph-extended retrieval augmented generation for question answering,”
+Applied Intelligence, vol. 55, no. 17, pp. 1102, 2025.
+doi:10.1007/s10489-025-06885-5.
+
+\bibitem{Francis2018Cypher}
+N. Francis, A. Green, P. Guagliardo, L. Libkin, T. Lindaaker, V. Marsault, S. Plantikow, M. Rydberg, P. Selmer, and A. Taylor,
+“Cypher: An Evolving Query Language for Property Graphs,”
+in \textit{Proceedings of the 2018 International Conference on Management of Data (SIGMOD ’18)},
+ACM, 2018, pp. 1433–1445. doi:10.1145/3183713.3190657.
+
+\bibitem{Hornsteiner2024Text2Cypher}
+M. Hornsteiner, M. Kreussel, C. Steindl, F. Ebner, P. Empl, and S. Schönig,
+“Real-Time Text-to-Cypher Query Generation with Large Language Models for Graph Databases,”
+\textit{Future Internet}, vol. 16, no. 12, p. 438, 2024.
+doi:10.3390/fi16120438.
+
+\bibitem{Zehra et al.2021}
+S. Zehra, S. F. Mohsin, S. Wasi, S. I. Jami, M. S. Siddiqui, and M. K.-U.-R. R. Syed, 
+“Financial Knowledge Graph Based Financial Report Query System,” 
+in \textit{IEEE Access}, vol. 9, 2021, pp. 69766–69778. doi:10.1109/ACCESS.2021.3077916.
+
+
+
+
+\bibitem{J. Memon et al.2020} J. Memon, M. Sami, and R. A. Khan, “Handwritten Optical 
+Character Recognition (OCR): A Comprehensive Systematic Literature Review,” arXiv:2001.00139, 2020.
+
+\bibitem{LlamaIndex.2024} LlamaIndex, “Introducing LlamaCloud and LlamaParse,” Feb. 20, 2024. [Online]. Available: https://docs.llamaindex.ai/… [Accessed: 22-Dec-2025].
+
+\bibitem{M. Mortaheb et al.2025}  M. Mortaheb, M. A. A. Khojastepour, S. T. Chakradhar, and S. Ulukus, “Re-ranking the Context for Multimodal Retrieval Augmented Generation,” \textit {CoRR}, arXiv:2501.04695, 2025. doi:10.48550/arXiv.2501.04695
+
+\bibitem{S. Es et al.2023} S. Es, J. James, L. Espinosa-Anke, and S. Schockaert, “RAGAS: Automated Evaluation of Retrieval Augmented Generation,” \textit {arXiv preprint} arXiv:2309.15217, 2023.
+
+\bibitem{C. Sarmiento et al.2025} C. Sarmiento and E. J. M. Lauría,
+``Investigating flavors of RAG for applications in college chatbots,''
+in \textit{Proc. 17th Int. Conf. Computer Supported Education (CSEDU)},
+2025, pp. 421--428.
+
+\bibitem{BKC2024Q4}
+Bac Kan Mineral Joint Stock Company, “Q4 2024 Financial Results,” accessed 2026. [Online].
+Available: \url{https://backanco.com/Tin/Bao-cao-tai-chinh/Bao-cao-Tai-chinh-Quy-IV-nam-2024.html?ID=9481}
+
+\bibitem{TT200_2014}
+Ministry of Finance of Vietnam, “Circular 200/2014/TT-BTC,” 2014. [Online].
+Available: \url{https://thuvienphapluat.vn/van-ban/Doanh-nghiep/Thong-tu-200-2014-TT-BTC-huong-dan-Che-do-ke-toan-Doanh-nghiep-263599.aspx}
+
+\bibitem{Gemini2025}
+Google DeepMind, “Gemini 2.5: Pushing the Frontier with Advanced Reasoning, Multimodality, Long Context, and Next Generation Agentic Capabilities,” 
+arXiv:2507.06261, 2025. doi:10.48550/arXiv.2507.06261.
+
+\bibitem{Qwen3Team2025}
+Qwen Team, “Qwen3 Technical Report,” arXiv:2505.09388, 2025. doi:10.48550/arXiv.2505.09388.
+
+\end{thebibliography}
+
+\clearpage % <--- CHỐT TRANG TẠI ĐÂY
+\flushbottom % <--- SANG TRANG MỚI RỒI MỚI BẬT LẠI TÍNH NĂNG KÉO DÃN
+
+
+
+
+\appendix
+\section*{Thiết kế lời nhắc}
+Hệ thống triển khai sử dụng lời nhắc tiếng Việt. Trong bài báo gốc, các lời nhắc dưới đây được dịch sang tiếng Anh để trình bày.
+\begin{figure}[H]
+\centering
+\sloppy
+\begin{tcolorbox}[
+  colback=gray!5,
+  colframe=black,
+  width=\textwidth,
+  boxrule=0.5pt,
+  arc=1mm,
+  fontupper=\ttfamily\footnotesize,
+  title={Lời nhắc trích xuất siêu dữ liệu từ báo cáo tài chính}
+]
+Dựa trên thông tin dưới đây của báo cáo tài chính, hãy trả lời các câu hỏi sau.
+
+- Tên doanh nghiệp là gì?\\
+- Tiêu đề chung của báo cáo là gì?\\
+- Kỳ hoặc ngày báo cáo là khi nào?\\
+- Doanh nghiệp thuộc ngành nào?
+
+Thông tin trang đầu: {pages1}
+
+- Chỉ trả về thông tin được yêu cầu, phân cách bằng dấu phẩy.\\
+- Không giải thích.\\
+- Không thêm ghi chú hoặc nhận xét.\\
+- Trả kết quả theo đúng thứ tự và định dạng sau.\\
+
+company\_name, report\_title, reporting\_period, industry
+
+- Ngành của doanh nghiệp phải thuộc một trong 12 nhóm sau.\\
+
+1. Năng lượng\\
+2. Nguyên vật liệu\\
+3. Công nghiệp\\
+4. Hàng tiêu dùng thiết yếu\\
+5. Hàng tiêu dùng không thiết yếu\\
+6. Chăm sóc sức khỏe\\
+7. Chứng khoán\\
+8. Công nghệ thông tin\\
+9. Viễn thông và truyền thông\\
+10. Tiện ích\\
+11. Bất động sản\\
+12. Ngân hàng
+
+- Kỳ báo cáo phải khớp một trong sáu định dạng sau. Trả về ở dạng đơn giản nhất, chẳng hạn Q1 [Year].
+
+- Q1 [Year] (Kỳ 3 tháng, từ 01/01 đến 31/03)\\
+- Q2 [Year] (Kỳ 3 tháng, từ 01/04 đến 30/06)\\
+- Half-Year [Year] (Kỳ 6 tháng, từ 01/01 đến 30/06)\\
+- Q3 [Year] (Kỳ 3 tháng, từ 01/07 đến 30/09)\\
+- Q4 [Year] (Kỳ 3 tháng, từ 01/10 đến 31/12)\\
+- Full Year [Year] (Kỳ 12 tháng, từ 01/01 đến 31/12)\\
+
+- Không thêm lời dẫn.\\
+- Trả lời ngay và chỉ đưa ra kết quả.\\
+- Sửa lỗi chính tả theo quy tắc tiếng Việt nếu cần.
+\end{tcolorbox}
+\fussy
+\end{figure}
+
+\sloppy
+\begin{tcolorbox}[
+  breakable, % <--- THÊM LỆNH NÀY ĐỂ CHO PHÉP HỘP CẮT SANG TRANG MỚI
+  colback=gray!5,
+  colframe=black,
+  width=\textwidth,
+  boxrule=0.5pt,
+  arc=1mm,
+  fontupper=\ttfamily\footnotesize,
+  title={Lời nhắc xác định thông tin cần truy xuất để trả lời câu hỏi}
+]
+Bạn là trợ lý tài chính chuyên đọc và phân tích BÁO CÁO TÀI CHÍNH.
+
+Hãy chọn các phần và mục con phù hợp nhất với câu hỏi của người dùng để truy vấn cơ sở dữ liệu đồ thị.
+
+Việc chọn đúng phần và mục con giúp truy xuất dữ liệu cần thiết để trả lời chính xác câu hỏi.
+
+Câu hỏi của người dùng: {user\_question}
+
+Kết hợp kiến thức tài chính với hướng dẫn và quy tắc dưới đây để xác định các phần và mục con chứa thông tin cần thiết. Trả về lựa chọn phù hợp nhất.
+
+Tuân thủ các quy tắc sau.
+
+1. Chỉ sử dụng các phần và mục con trong hướng dẫn. Các mục có nhãn (section) là phần, các mục có nhãn (subsection) là mục con.
+
+Không thêm phần hoặc mục con ngoài danh sách trong bất kỳ trường hợp nào.
+
+2. Chỉ chọn những mục thực sự cần thiết để đưa vào lời nhắc cho LLM, theo các quy tắc sau.
+
+- Nếu chọn 1 phần, không giới hạn số mục con.\\
+- Nếu chọn 2 phần, mỗi phần có tối đa 3 mục con.\\
+- Nếu chọn từ 3 đến 4 phần, chỉ một phần được có 2 mục con. Các phần còn lại chỉ có 1 mục con.\\
+
+3. Ưu tiên thông tin từ BẢNG CÂN ĐỐI KẾ TOÁN, BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH và BÁO CÁO LƯU CHUYỂN TIỀN TỆ.
+Hạn chế dùng THUYẾT MINH BÁO CÁO TÀI CHÍNH, trừ khi câu hỏi liên quan đến thông tin chung của doanh nghiệp hoặc báo cáo, như tên doanh nghiệp, ngành, mã chứng khoán, loại báo cáo hoặc kỳ báo cáo.
+
+4. Cấu trúc đầu ra.\\
+Không giải thích hoặc thêm lời dẫn.\\
+Không đánh số trước mỗi phần hoặc mục con.\\
+Nếu dùng thuyết minh báo cáo tài chính, hãy chọn từ khóa phù hợp để tìm thông tin liên quan đến câu hỏi.
+
+Định dạng trả về
+
+phần1: mụccon1, mụccon2,... ; phần2: mụccon1, mụccon2,... ; THUYẾT MINH BÁO CÁO TÀI CHÍNH: từkhóa1, từkhóa2,...
+
+5. Sử dụng cấu trúc báo cáo tài chính phù hợp với ngành hoạt động.\\
+Dựa vào nội dung mô tả dưới đây để chọn phần và mục con phù hợp nhất với câu hỏi.
+
+Hướng dẫn chi tiết cách chọn phần và mục con
+
+Áp dụng cho doanh nghiệp NGOÀI NGÀNH NGÂN HÀNG.
+
+0. Giới thiệu (section)\\
+    Mô tả. Thông tin ở đầu báo cáo, gồm BÁO CÁO CỦA BAN GIÁM ĐỐC, BÁO CÁO SOÁT XÉT BÁO CÁO TÀI CHÍNH và BÁO CÁO KIỂM TOÁN nếu có.
+
+1. BẢNG CÂN ĐỐI KẾ TOÁN (section)\\
+    1.1 TÀI SẢN NGẮN HẠN (subsection)\\
+    1.2 TÀI SẢN DÀI HẠN (subsection)\\
+    1.3 NỢ PHẢI TRẢ (subsection)\\
+    1.4 VỐN CHỦ SỞ HỮU (subsection)
+
+2. BÁO CÁO KẾT QUẢ HOẠT ĐỘNG KINH DOANH (section)
+
+    2.1 DOANH THU BÁN HÀNG VÀ CUNG CẤP DỊCH VỤ (subsection)\\
+        Mô tả. Bao gồm các chỉ tiêu sau.\\
+        1. Doanh thu bán hàng và cung cấp dịch vụ\\
+        2. Các khoản giảm trừ doanh thu\\
+        3. Doanh thu thuần về bán hàng và cung cấp dịch vụ (10 = 01 - 02)\\
+        4. Giá vốn hàng bán\\
+        5. Lợi nhuận gộp về bán hàng và cung cấp dịch vụ (20 = 10 - 11)\\
+        Hoặc các chỉ tiêu tương đương.\\
+
+    2.2 DOANH THU HOẠT ĐỘNG TÀI CHÍNH (subsection)\\
+        Mô tả. Bao gồm các chỉ tiêu sau.\\
+        6. Doanh thu hoạt động tài chính\\
+        7. Chi phí tài chính, trong đó có chi phí lãi vay\\
+        8. Chi phí bán hàng\\
+        9. Chi phí quản lý doanh nghiệp\\
+        10. Lợi nhuận thuần từ hoạt động kinh doanh (30 = 20 + (21 - 22) - (25 + 26))
+        Hoặc các chỉ tiêu tương đương.
+
+    2.3 THU NHẬP KHÁC (subsection)\\
+        Mô tả. Bao gồm các chỉ tiêu còn lại, chẳng hạn các chỉ tiêu sau.\\
+        11. Thu nhập khác\\
+        12. Chi phí khác\\
+        13. Lợi nhuận khác (40 = 31 - 32)\\
+        14. Tổng lợi nhuận kế toán trước thuế (50 = 30 + 40)\\
+        15. Chi phí thuế thu nhập doanh nghiệp hiện hành\\
+        16. Chi phí thuế thu nhập doanh nghiệp hoãn lại\\
+        17. Lợi nhuận sau thuế thu nhập doanh nghiệp (60 = 50 - 51 - 52)\\
+        18. Lãi cơ bản trên cổ phiếu (*)\\
+        19. Lãi suy giảm trên cổ phiếu (*)\\
+
+        Mọi thông tin về LỢI NHUẬN nằm trong mục này.
+
+3. BÁO CÁO LƯU CHUYỂN TIỀN TỆ (section)\\
+    3.1 LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG KINH DOANH (subsection)\\
+    3.2 LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG ĐẦU TƯ (subsection)\\
+    3.3 LƯU CHUYỂN TIỀN TỪ HOẠT ĐỘNG TÀI CHÍNH (subsection)
+
+4. THUYẾT MINH BÁO CÁO TÀI CHÍNH (section)
+\end{tcolorbox}
+\fussy
+% \section*{Financial }
+
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=\textwidth]{image/do thi bctc.png} 
+%     \caption{Graph of a Financial Statement in the Database}
+%     \label{fig:full_width_pipeline}
+% \end{figure}
+\section*{Nghiên cứu trường hợp về đọc hiểu báo cáo tài chính}
+Để minh họa hiệu năng của mô hình, nhóm tác giả trình bày một ví dụ định tính về tác vụ phân tích tài chính. Tương tác ban đầu diễn ra bằng tiếng Việt và sau đó được dịch sang tiếng Anh để đưa vào bài báo gốc.
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/Gemini_Generated_Image_d2cxhwd2cxhwd2cx.png} 
+    \caption{Các cặp câu hỏi--câu trả lời do hệ thống FS-Graph RAG tạo}
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{image/human_analysis.png} 
+    \caption{Câu trả lời do chuyên gia phân tích}
+    \label{fig:full_width_pipeline}
+\end{figure}
+
+\clearpage
+\section*{Tiểu sử tác giả}
+%% make sure to add \vspace{-.7em} before \begin{biography}
+\vspace{-.7em} 
+\small
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{anh}}]
+\textbf{Tran Hong-Viet} %% Affiliation and educational background.
+\href{https://orcid.org/0000-0002-4675-2123}
+{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?user=ZhHdldUAAAAJ&hl=vi}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=6506883494}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/M-5802-2017/}
+%{\includegraphics[width=0.02\textwidth]{wos.png}} {Hong-Viet Tran} 
+nhận bằng tiến sĩ Khoa học máy tính và hiện là nghiên cứu viên tại Viện Trí tuệ nhân tạo. Các hướng nghiên cứu chính gồm xử lý ngôn ngữ tự nhiên (NLP) và ứng dụng trong tài chính, y tế và hệ thống thông tin khoa học. Công trình gần đây của ông tập trung vào việc ứng dụng mô hình ngôn ngữ lớn (LLM) cho suy luận chuyên ngành, trích xuất tri thức và hỗ trợ ra quyết định thông minh. Có thể liên hệ qua email thviet@vnu.edu.vn hoặc thviet79@gmail.com.
+\vspace{.5em}
+\end{biography}
+ 
+
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/ducanh.jpg}}]
+\textbf{Nguyen Duc-Anh} %% Affiliation and educational background.
+%\href{https://orcid.org/0000-0001-5798-1426}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+%\href{https://scholar.google.com/citations?user=Ts6JtfMAAAAJ&hl=en}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=7006491873}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/B-3611-2013}{\includegraphics[width=0.02\textwidth]{wos.png}} 
+có bằng kỹ sư ngành Trí tuệ nhân tạo của Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội (VNU-UET). Anh cũng là thành viên Phòng thí nghiệm Xử lý ngôn ngữ tự nhiên tại Viện Trí tuệ nhân tạo, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội. Các hướng quan tâm gồm mô hình ngôn ngữ lớn, xử lý ngôn ngữ tự nhiên, báo cáo tài chính, sinh tăng cường truy xuất (RAG) và đồ thị tri thức. Có thể liên hệ qua email ducanhnguyen.work@gmail.com.
+\vspace{.5em}
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{anh3}}]
+\textbf{Do Thi Thanh-Tam} %% Affiliation and educational background.
+\href{https://orcid.org/0000-0002-7594-276X}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?user=j5a-U-YAAAAJ&hl=id&oi=ao}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}{\includegraphics[width=0.02\textwidth]{wos.png}} nhận bằng thạc sĩ Khoa học máy tính tại Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội (VNU-UET). Bà là giảng viên Khoa học máy tính tại Trường Đại học Thương mại, Hà Nội, và là nghiên cứu sinh ngành Khoa học máy tính tại Viện Trí tuệ nhân tạo, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội từ năm 2025. Các hướng nghiên cứu gồm mô hình ngôn ngữ lớn, xử lý ngôn ngữ tự nhiên, báo cáo tài chính, sinh tăng cường truy xuất và đồ thị tri thức. Có thể liên hệ qua email dtttam@tm.edu.vn.
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/anh4.png}}]
+\textbf{Nguyen Phuong-Thai} %% Affiliation and educational background.
+%\href{https://orcid.org/0000-0002-7594-276X}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+\href{https://scholar.google.com/citations?hl=en&user=dbH77wcAAAAJ&view_op=list_works&sortby=pubdate}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}
+{\includegraphics[width=0.02\textwidth]{wos.png}} phụ trách Phòng thí nghiệm Xử lý ngôn ngữ tự nhiên tại Viện Trí tuệ nhân tạo, Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội. Ông nhận bằng tiến sĩ Khoa học máy tính tại Viện Khoa học và Công nghệ Tiên tiến Nhật Bản năm 2008 và được bổ nhiệm chức danh phó giáo sư tại Trường Đại học Công nghệ năm 2015. Ông là tác giả hoặc đồng tác giả của hơn 60 bài báo khoa học và chương sách, đồng thời phụ trách nhiều đề tài nghiên cứu. Các hướng nghiên cứu gồm xử lý ngôn ngữ tự nhiên, gán nhãn ngôn ngữ và học máy. Có thể liên hệ qua email thainp@vnu.edu.vn.
+\end{biography}
+\begin{biography}[{\includegraphics[width=2.5cm,height=4cm,clip,keepaspectratio]{image/anh5.png}}]
+\textbf{Nguyen Van-Tang} %% Affiliation and educational background.
+\href{https://orcid.org/0009-0009-7266-2437}{\includegraphics[width=0.02\textwidth]{orcid.png}} 
+%\href{https://scholar.google.com/citations?hl=en&user=dbH77wcAAAAJ&view_op=list_works&sortby=pubdate}{\includegraphics[width=0.02\textwidth]{gscholar.png}}
+%\href{https://www.scopus.com/authid/detail.uri?authorId=57200210834}{\includegraphics[width=0.02\textwidth]{scopus.png}}
+%\href{https://www.webofscience.com/wos/author/record/AAT-4290-2020}
+nhận bằng cử nhân và thạc sĩ tại Đại học Quốc gia Hà Nội lần lượt vào năm 2002 và 2005. Ông nhận bằng tiến sĩ Khoa học máy tính tại Viện Khoa học và Công nghệ Tiên tiến Nhật Bản năm 2009. Từ năm 2009 đến 2013, ông là nghiên cứu viên tại Viện Khoa học và Công nghệ Công nghiệp Tiên tiến Quốc gia Nhật Bản (AIST). Từ năm 2014 đến 2023, ông làm công tác nghiên cứu và quản lý tại Bộ Khoa học và Công nghệ, đồng thời giảng dạy tại một số trường ở Hà Nội như Trường Đại học Công nghiệp Hà Nội, Trường Đại học FPT và Trường Đại học Việt Nhật. Từ năm 2024, ông là Phó trưởng Khoa Công nghệ và Khoa học dữ liệu, Trường Đại học Ngoại thương. Ông là tác giả hoặc đồng tác giả của hơn 30 bài báo khoa học và chương sách, đồng thời phụ trách nhiều dự án nghiên cứu và phát triển (R\&D) khoa học và công nghiệp. Các hướng nghiên cứu gồm ngôn ngữ hình thức, kiểm chứng và xác nhận hình thức, kiểm thử phần mềm tự động, kiểm tra mô hình, chuỗi khối, học máy và phân tích dữ liệu. Có thể liên hệ qua email tangnv@ftu.edu.vn.
+\end{biography}
+\end{document}
