@@ -63,6 +63,14 @@ def chatbot_markdown_script() -> FileResponse:
     )
 
 
+@app.get("/assets/financial-report.webp", response_class=FileResponse, include_in_schema=False)
+def chatbot_report_illustration() -> FileResponse:
+    return FileResponse(
+        Path(__file__).with_name("assets") / "financial-report.webp",
+        media_type="image/webp",
+    )
+
+
 class ExpansionRequest(BaseModel):
     question: str = Field(min_length=1, examples=["ROE của VNM năm 2023 là bao nhiêu?"])
     session_id: str | None = Field(
