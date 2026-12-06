@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from operator import add
 from typing import Annotated, Any, TypedDict
 
@@ -25,6 +26,7 @@ from langgraph_agents.reviewer.graph import review_entity as review_one_entity
 from langgraph_agents.reviewer.state import ReviewIssue
 from langgraph_agents.retrieval.graph import build_retrieval_graph
 from langgraph_agents.shared.chat_model import build_chat_model
+from langgraph_agents.shared.schema import normalize_reporting_period
 from langgraph_agents.solving.graph import build_solving_graph
 from langgraph_agents.solving.run_log import LoggedGraph, record_agent_event
 from langgraph_agents.solving.validators import SolvingError
@@ -46,8 +48,37 @@ def expand_for_review(
     max_review_rounds: int,
 ) -> dict[str, Any]:
     result = expand(state, expansion_graph=expansion_graph)
+    requested_years = {int(year) for year in re.findall(r"\b\d{4}\b", state["question"])}
+    opening_balance_labels = {"roe": "vốn chủ sở hữu", "roa": "tổng tài sản"}
+    opening_balance_scopes = {
+        (entity["company_code"], entity.get("report_type"), year - 1, opening_balance_labels[metric])
+        for item in result["queue"]
+        if (metric := item["entity_plan"].get("metric_key")) in opening_balance_labels
+        for entity in (item["entity"],)
+        if entity.get("company_code")
+        and (year := entity.get("report_year")) in requested_years
+        and normalize_reporting_period(entity.get("reporting_period")) == "cả năm"
+    }
+    queue = []
+    for item in result["queue"]:
+        entity = item["entity"]
+        year = entity.get("report_year")
+        scope = (entity.get("company_code"), entity.get("report_type"), year)
+        search_text = (entity.get("key") or {}).get("semantic_query", "").casefold()
+        if (
+            item["entity_plan"]["intent"] == "search"
+            and year not in requested_years
+            and any(
+                scope + (label,) in opening_balance_scopes and label in search_text
+                for label in opening_balance_labels.values()
+            )
+            and normalize_reporting_period(entity.get("reporting_period")) == "cả năm"
+        ):
+            continue
+        queue.append(item)
     return {
         **result,
+        "queue": queue,
         "review_round": 1,
         "max_review_rounds": max_review_rounds,
         "review_history": [],
@@ -310,6 +341,55 @@ def route_after_advance(state: ExpansionRetrievalSolvingState) -> str:
     return "finalize"
 
 
+def _annual_calculation_comparison(
+    question: str,
+    approved_answers: list[dict[str, Any]],
+    solvings: list[dict[str, Any]],
+) -> str | None:
+    if len(approved_answers) != 2:
+        return None
+    entities = [item["entity"] for item in approved_answers]
+    if any(normalize_reporting_period(entity.get("reporting_period")) != "cả năm" for entity in entities):
+        return None
+    company = entities[0].get("company_code")
+    if not company or any(
+        entities[0].get(key) != entities[1].get(key) for key in ("company_code", "report_type")
+    ):
+        return None
+    years = [entity.get("report_year") for entity in entities]
+    if not all(isinstance(year, int) for year in years) or years[0] == years[1]:
+        return None
+    by_index = {result["entity_index"]: result for result in solvings}
+    results = [by_index.get(item["entity_index"], {}) for item in approved_answers]
+    if any(result.get("status") != "calculated" for result in results):
+        return None
+    metric = results[0]["metric"]
+    unit = results[0]["unit"]
+    if (results[1]["metric"], results[1]["unit"]) != (metric, unit):
+        return None
+    question = question.casefold()
+    if unit == "%" and "điểm phần trăm" in question:
+        scale, decimals, label, delta_label = 1, 2, "%", "điểm phần trăm"
+    elif unit == "VND" and "tỷ đồng" in question and metric == "vốn lưu động ròng":
+        scale, decimals, label, delta_label = 1e9, 2, " tỷ đồng", "tỷ đồng"
+    elif unit == "lần" and metric == "tỷ số nợ trên vốn chủ sở hữu":
+        scale, decimals, label, delta_label = 1, 4, " lần", None
+    else:
+        return None
+    old, new = sorted(zip(years, (result["value"] for result in results)))
+    answer = (
+        f"{metric[0].upper()}{metric[1:]} của {company}:\n\n"
+        f"- Năm {old[0]}: **{old[1] / scale:.{decimals}f}{label}**.\n"
+        f"- Năm {new[0]}: **{new[1] / scale:.{decimals}f}{label}**."
+    )
+    if delta_label is None:
+        return answer
+    delta = (new[1] - old[1]) / scale
+    direction = "tăng" if delta > 0 else "giảm"
+    change = "không đổi" if delta == 0 else f"{direction} {abs(delta):.2f} {delta_label}"
+    return f"{answer}\n\nNăm {new[0]} **{change}** so với năm {old[0]}."
+
+
 def aggregate_reviewed_answers(
     state: ExpansionRetrievalSolvingState,
     *,
@@ -341,6 +421,13 @@ def aggregate_reviewed_answers(
                     "issues": review["issues"],
                 }
             )
+
+    comparison = None if unresolved_entities else _annual_calculation_comparison(
+        state["question"], approved_answers, state.get("solvings") or [],
+    )
+    if comparison is not None:
+        record_agent_event("answer_aggregation", "aggregate_answers", "output", {"answer": comparison})
+        return {"aggregate_answer": comparison}
 
     answer = aggregate_entity_answers(
         question=state["question"],

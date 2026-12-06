@@ -32,6 +32,18 @@ def _operand(
 
 
 FORMULA_PLANS: dict[str, dict[str, Any]] = {
+    "net_working_capital": {
+        "metric": "net_working_capital",
+        "display_name": "vốn lưu động ròng",
+        "meaning": "Tài sản ngắn hạn trừ nợ ngắn hạn tại cuối kỳ.",
+        "tool_name": "calculate_net_working_capital",
+        "formula": "current_assets - current_liabilities",
+        "result_unit": "currency",
+        "operands": [
+            _operand("current_assets", "tổng tài sản ngắn hạn cuối kỳ (mã 100)", ["tài sản ngắn hạn", "mã 100"]),
+            _operand("current_liabilities", "tổng nợ ngắn hạn cuối kỳ (mã 310)", ["nợ ngắn hạn", "mã 310"]),
+        ],
+    },
     "current_ratio": {
         "metric": "current_ratio",
         "display_name": "hệ số thanh toán hiện hành",
@@ -358,6 +370,7 @@ FORMULA_PLANS: dict[str, dict[str, Any]] = {
 }
 
 METRIC_ALIASES = {
+    "net_working_capital": "net_working_capital",
     "roe": "roe",
     "return_on_equity": "roe",
     "roa": "roa",

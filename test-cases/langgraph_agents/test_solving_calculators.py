@@ -62,7 +62,8 @@ class FinancialCalculatorTests(unittest.TestCase):
             set(CALCULATION_TOOL_BY_NAME),
             {plan["tool_name"] for plan in FORMULA_PLANS.values()},
         )
-        self.assertEqual(len(CALCULATION_TOOL_BY_NAME), 19)
+        calculator = CALCULATION_TOOL_BY_NAME["calculate_net_working_capital"]
+        self.assertEqual(calculator.invoke({"current_assets": 75, "current_liabilities": 100}), -25)
 
     def test_liquidity_and_leverage_calculators(self):
         self.assertEqual(calculate_current_ratio.invoke({

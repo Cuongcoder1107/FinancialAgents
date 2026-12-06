@@ -662,7 +662,10 @@ def _check_calculation(state: ReviewerState) -> list[ReviewIssue]:
                 retryable=False,
             )
         )
-    if solving.get("unit") != planned_result_unit:
+    expected_unit = planned_result_unit
+    if planned_result_unit == "currency" and len(currencies) == 1:
+        expected_unit = next(iter(currencies))
+    if solving.get("unit") != expected_unit:
         issues.append(
             _issue(
                 state,

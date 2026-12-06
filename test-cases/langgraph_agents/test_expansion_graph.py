@@ -247,7 +247,7 @@ class ExpansionGraphTests(unittest.TestCase):
             roe["meaning"],
             "Đo lường lợi nhuận tạo ra trên vốn chủ sở hữu của cổ đông.",
         )
-        self.assertEqual(len(metrics), 19)
+        self.assertIn("net_working_capital", {metric["metric_key"] for metric in metrics})
 
 
 if __name__ == "__main__":

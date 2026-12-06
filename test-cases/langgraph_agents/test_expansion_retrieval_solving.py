@@ -276,8 +276,8 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(len(solving_graph.calls), 1)
         self.assertEqual(solving_graph.calls[0]["entity_plan"]["formula_plan"], formula_plan)
         self.assertEqual(solving_graph.calls[0]["retrieval_result"]["entity_index"], 0)
-        self.assertEqual(result["answers"], ["ROE của Company AAA năm 2024 là 10.00%."])
-        self.assertEqual(result["answer"], "ROE của Company AAA năm 2024 là 10.00%.")
+        self.assertEqual(result["answers"], ["ROE của AAA năm 2024 là **10.00%**."])
+        self.assertEqual(result["answer"], "ROE của AAA năm 2024 là **10.00%**.")
         self.assertEqual(result["final_answer_review_status"], "approved")
         self.assertEqual(
             {citation["evidence_id"] for citation in result["citations"]},
@@ -292,7 +292,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             len(result["review_results"][0]["approved_answer"]["citations"]),
             3,
         )
-        self.assertEqual([call["intent"] for call in answer_llm.calls], ["calculate"])
+        self.assertEqual(answer_llm.calls, [])
         self.assertEqual(result["review_status"], "approved", result["review_history"])
         self.assertEqual(result["review_results"][0]["decision"], "approved")
         self.assertEqual(log_data["status"], "completed")

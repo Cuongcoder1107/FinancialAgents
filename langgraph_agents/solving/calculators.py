@@ -38,6 +38,15 @@ def _percentage(numerator: float, denominator: float, *, metric: str) -> float:
 
 
 @tool
+def calculate_net_working_capital(current_assets: float, current_liabilities: float) -> float:
+    """Subtract current liabilities from current assets in the same base currency."""
+    return _checked_result(
+        _number("current_assets", current_assets) - _number("current_liabilities", current_liabilities),
+        "net working capital",
+    )
+
+
+@tool
 def calculate_current_ratio(current_assets: float, current_liabilities: float) -> float:
     """Calculate current ratio as current_assets / current_liabilities, returned in times.
 
@@ -321,6 +330,7 @@ def calculate_roe(net_income: float, beginning_equity: float, ending_equity: flo
 
 
 CALCULATION_TOOLS: tuple[BaseTool, ...] = (
+    calculate_net_working_capital,
     calculate_current_ratio,
     calculate_quick_ratio,
     calculate_cash_ratio,

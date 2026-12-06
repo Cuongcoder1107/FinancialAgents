@@ -22,6 +22,7 @@ from langgraph_agents.solving.run_log import record_solving_event
 from langgraph_agents.solving.state import SolvingState
 from langgraph_agents.solving.validators import (
     SolvingError,
+    parse_normalized_number,
     validate_extraction,
     validate_input,
     validate_normalized_inputs,
@@ -44,27 +45,35 @@ def _invoke_json(
     *,
     step: str,
 ) -> Any:
-    _log_step(step, "llm_input", {"system_prompt": prompt, "payload": payload})
-    try:
-        message = llm.invoke(
-            [
-                SystemMessage(content=prompt),
-                HumanMessage(content=json.dumps(payload, ensure_ascii=False, indent=2)),
-            ]
-        )
-    except Exception as error:
-        _log_step(step, "llm_error", {"error": str(error)})
-        raise SolvingError(f"LLM call failed: {error}") from error
-    content = message.content if isinstance(message.content, str) else json.dumps(message.content)
-    _log_step(step, "llm_raw_output", content)
-    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
-    try:
-        response = json.loads(content)
-    except json.JSONDecodeError as error:
-        _log_step(step, "json_error", {"error": str(error), "content": content})
-        raise SolvingError(f"LLM returned invalid JSON: {error}") from error
-    _log_step(step, "llm_parsed_output", response)
-    return response
+    request = json.dumps(payload, ensure_ascii=False, indent=2)
+    for attempt in range(1, 3):
+        instruction = prompt
+        if attempt == 2:
+            instruction += (
+                "\nThe previous response was invalid JSON. Return one JSON object only. "
+                "Use double quotes around every key and string value, including status."
+            )
+        _log_step(step, "llm_input", {"system_prompt": instruction, "payload": payload})
+        try:
+            message = llm.invoke(
+                [SystemMessage(content=instruction), HumanMessage(content=request)]
+            )
+        except Exception as error:
+            _log_step(step, "llm_error", {"error": str(error)})
+            raise SolvingError(f"LLM call failed: {error}") from error
+        content = message.content if isinstance(message.content, str) else json.dumps(message.content)
+        _log_step(step, "llm_raw_output", content)
+        content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+        try:
+            response = json.loads(content)
+        except json.JSONDecodeError as error:
+            _log_step(step, "json_error", {"error": str(error), "content": content, "attempt": attempt})
+            if attempt == 2:
+                raise SolvingError(f"LLM returned invalid JSON: {error}") from error
+        else:
+            _log_step(step, "llm_parsed_output", response)
+            return response
+
 
 
 def validate_and_initialize(state: SolvingState) -> dict[str, Any]:
@@ -395,6 +404,9 @@ def finalize(state: SolvingState) -> dict[str, Any]:
     value = state["calculated_value"]
     metric = formula.get("display_name") or formula.get("metric") or "chỉ số tài chính"
     unit = formula.get("result_unit") or ""
+    if unit == "currency":
+        name, amount = next(iter(state["operand_values"].items()))
+        _, unit = parse_normalized_number(amount, state["operand_units"][name])
     result = {
         "entity_index": state["entity_index"],
         "status": "calculated",
