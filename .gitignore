@@ -68,6 +68,8 @@ data
 *.json
 
 ungreduated_thesis
+/journal/
+/test-program.txt
 
 FS-Graph-journal-en.latex
 log.json
