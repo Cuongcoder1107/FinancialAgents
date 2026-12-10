@@ -17,7 +17,7 @@ PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, HTTPException, Path as PathParameter  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -37,7 +37,7 @@ from langgraph_agents.integration.answer_generation import (
 from langgraph_agents.reviewer.validators import ReviewerError  # noqa: E402
 from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
-from langgraph_agents.retrieval.neo4j_store import close_driver  # noqa: E402
+from langgraph_agents.retrieval.neo4j_store import close_driver, query_chunk_text  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
 from langgraph_agents.solving.graph import build_solving_graph  # noqa: E402
 from langgraph_agents.solving.run_log import solving_log_session  # noqa: E402
@@ -71,6 +71,17 @@ def chatbot_report_illustration() -> FileResponse:
         Path(__file__).with_name("assets") / "financial-report.webp",
         media_type="image/webp",
     )
+
+
+@app.get("/sources/{evidence_id}", include_in_schema=False)
+def chatbot_source(evidence_id: str = PathParameter(pattern=r"^[a-f0-9]{64}$")) -> dict[str, str]:
+    try:
+        text = query_chunk_text(evidence_id)
+    except RetrievalError as error:
+        raise HTTPException(status_code=503, detail="Không thể tải nội dung nguồn.") from error
+    if text is None:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đoạn trích.")
+    return {"text": text}
 
 
 class ExpansionRequest(BaseModel):

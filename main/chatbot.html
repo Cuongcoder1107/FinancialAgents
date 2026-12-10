@@ -6,15 +6,17 @@
   <title>FinAsk – Hỏi đáp báo cáo tài chính</title>
   <link rel="stylesheet" href="./assets/fonts/fonts.css">
   <style>
-    :root { --red: #b42318; --ink: #14202b; --muted: #566574; --line: #e1e5ea; --paper: #fbf1f0; }
+    :root { --red: #b42318; --ink: #14202b; --muted: #566574; --line: #e1e5ea; --paper: #fbf1f0; --header-height: 64px; }
     * { box-sizing: border-box; }
     body { margin: 0; color: var(--ink); background: var(--paper); font: 14px/1.5 Inter, Arial, sans-serif; }
-    .layout { display: grid; grid-template-columns: 268px minmax(0, 1fr) 340px; height: 100vh; height: 100dvh; }
+    .layout { display: grid; grid-template-columns: 268px minmax(0, 1fr); height: 100vh; height: 100dvh; }
     aside { background: #fff; min-height: 0; }
-    .side { display: flex; flex-direction: column; gap: 20px; padding: 20px 16px; border-right: 1px solid var(--line); }
+    .side { display: flex; flex-direction: column; gap: 20px; min-width: 0; padding: 20px 16px; border-right: 1px solid var(--line); }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 700; }
     .brand-icon, .avatar { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 8px; color: #fff; background: var(--red); }
     .avatar { font-size: 13px; font-weight: 700; }
+    .user-avatar { color: var(--red); background: #f5ddd8; }
+    .user-avatar .icon { width: 18px; height: 18px; }
     .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
     .brand-icon .icon, .history-item .icon { width: 18px; height: 18px; }
     .icon-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -24,16 +26,30 @@
     :focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
     .primary { min-height: 44px; border: 0; border-radius: 10px; padding: 0 14px; background: var(--red); color: #fff; font-weight: 600; }
     .primary:hover:enabled { background: #8a1a10; }
-    .history { flex: 1; min-height: 0; overflow-y: auto; }
+    .history { flex: 1; min-height: 0; min-width: 0; overflow-x: hidden; overflow-y: auto; }
     .history h2 { margin: 0 0 8px; color: var(--muted); font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
-    #conversations { display: grid; gap: 2px; }
-    .history-item { display: block; width: 100%; border: 0; border-radius: 8px; padding: 10px 12px; background: #fff; color: #3d4c5a; text-align: left; }
+    #conversations { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .history-row { display: flex; align-items: center; gap: 2px; min-width: 0; border-radius: 8px; }
+    .history-row:has([aria-current="true"]) { background: #f5e6e4; }
+    .history-item { display: block; width: 100%; min-width: 0; border: 0; border-radius: 8px; padding: 10px 12px; background: #fff; color: #3d4c5a; text-align: left; }
     .history-item span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .history-item .icon { display: none; }
     .history-item:hover, .history-item[aria-current="true"] { background: #f5e6e4; color: var(--ink); }
     .history-item[aria-current="true"] { font-weight: 500; }
+    .history-menu { flex: none; width: 34px; height: 36px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 20px; }
+    .history-menu:hover { background: var(--paper); color: var(--red); }
+    #conversation-menu { position: fixed; inset: auto; margin: 0; min-width: 132px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 6px 20px #14202b22; }
+    #conversation-menu button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); text-align: left; }
+    #conversation-menu button:hover { background: var(--paper); }
+    #conversation-menu #delete-conversation { color: var(--red); }
+    #conversation-dialog { width: min(420px, calc(100% - 28px)); padding: 20px; border: 1px solid var(--line); border-radius: 14px; color: var(--ink); }
+    #conversation-dialog::backdrop { background: #14202b55; }
+    #conversation-dialog h2 { margin: 0 0 14px; font-size: 17px; }
+    #conversation-name { width: 100%; margin: 6px 0 12px; padding: 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+    .dialog-actions { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+    #conversation-error { color: var(--red); }
     main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    header { min-height: 64px; padding: 8px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); background: #fff; }
+    header { flex: none; min-height: var(--header-height); padding: 8px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); background: #fff; }
     .topic { min-width: 0; }
     h1 { margin: 0; font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .scope { color: var(--muted); font-size: 12px; }
@@ -43,11 +59,9 @@
     #messages, .welcome, footer { width: 100%; max-width: 820px; margin: 0 auto; padding: 28px; }
     #messages { display: flex; flex-direction: column; gap: 22px; }
     [hidden] { display: none !important; }
-    .welcome { padding-top: 36px; }
-    .welcome h2 { margin: 0 0 12px; font-size: 23px; }
-    .welcome p { color: var(--muted); margin: 0 0 16px; }
-    .suggestions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .suggestions button { border-radius: 999px; padding-inline: 14px; }
+    .welcome { min-height: 100%; display: grid; align-content: safe center; text-align: center; }
+    .welcome h2 { margin: 0 0 6px; color: var(--red); font-size: clamp(26px, 4vw, 44px); line-height: 1.15; overflow-wrap: anywhere; }
+    .welcome p { color: var(--muted); margin: 0; }
     article { display: flex; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
     .message-body { min-width: 0; background: #fff; border: 1px solid var(--line); border-radius: 14px 14px 14px 4px; padding: 18px 20px; }
     article.user { align-self: flex-end; max-width: min(100%, 520px); }
@@ -66,32 +80,58 @@
     textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 24vh; field-sizing: content; border: 0; padding: 11px 0; resize: none; color: inherit; background: transparent; }
     textarea:focus { outline: none; }
     #send { display: grid; place-items: center; width: 44px; padding: 0; flex: none; }
-    .src { overflow-y: auto; border-left: 1px solid var(--line); padding: 20px; }
-    .src h2 { font-size: 15px; margin: 0 0 14px; }
-    #source-cards { display: flex; flex-direction: column; gap: 14px; }
+    .source-list { display: grid; gap: 10px; list-style: none; padding: 0; margin: 10px 0 0; }
     .source-card { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; overflow-wrap: anywhere; }
-    .source-card:first-child { border-color: var(--red); }
-    .source-heading { padding: 10px 14px; background: #f5e6e4; color: #3d4c5a; font-size: 12px; }
-    .source-card:first-child .source-heading { background: #fde8e6; color: #8a1a10; }
-    .source-card p { margin: 0; padding: 12px 14px; color: #3d4c5a; font-size: 13px; }
+    .source-card:has([aria-expanded="true"]) { border-color: var(--red); }
+    .source-heading { display: block; width: 100%; border: 0; padding: 10px 14px; background: #f5e6e4; color: #3d4c5a; font-size: 12px; text-align: left; overflow-wrap: anywhere; }
+    .source-heading:hover, .source-heading[aria-expanded="true"] { background: #fde8e6; color: #8a1a10; }
+    .source-heading:focus-visible { outline-offset: -2px; }
     .source-card a { display: inline-block; margin: 0 14px 12px; color: var(--red); font-weight: 600; }
-    .source-empty { margin: 0; font-size: 13px; color: var(--muted); }
+    .layout:has(.source-panel:not([hidden])) { grid-template-columns: 268px minmax(0, 1fr) clamp(300px, var(--source-width, 32vw), calc(100% - 588px)); }
+    .source-panel { position: relative; min-width: 0; display: flex; flex-direction: column; border-left: 1px solid var(--line); padding: 0 16px 16px; }
+    .source-resize { position: absolute; z-index: 1; inset: 0 auto 0 -5px; width: 9px; cursor: col-resize; touch-action: none; }
+    .source-resize:hover, .source-resize:focus-visible { background: #b4231826; }
+    body.resizing-source, body.resizing-source * { cursor: col-resize !important; user-select: none; }
+    .source-panel header { padding-inline: 0; }
+    .source-panel h2 { margin: 0; font-size: 15px; }
+    .source-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    #close-source { display: grid; place-items: center; flex: none; width: 44px; padding: 0; border: 0; background: transparent; }
+    #close-source:hover { background: var(--paper); }
+    #source-title { overflow-wrap: anywhere; margin: 10px 0 0; font-weight: 600; }
+    #source-meta { margin: 2px 0 8px; color: var(--muted); font-size: 12px; }
+    #source-content, #source-preview { min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 10px; }
+    #source-content { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--paper); padding: 12px; margin: 0; font: 13px/1.55 ui-monospace, Consolas, monospace; }
+    #source-mode {
+      min-height: 32px;
+      padding: 0 8px;
+      border-radius: 8px;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    #source-preview table { width: max-content; min-width: 100%; border-collapse: collapse; font-size: 13px; }
+    #source-preview table + table { margin-top: 12px; }
+    #source-preview th, #source-preview td { padding: 7px 10px; border: 1px solid var(--line); vertical-align: top; }
+    #source-preview th, #source-preview tr:first-child { background: var(--paper); }
+    #source-preview td { min-width: 3ch; max-width: 34ch; overflow-wrap: anywhere; }
     .view-sources { margin-top: 10px; }
-    #source-toggle { display: none; }
+    .view-sources summary { width: fit-content; padding-block: 11px; cursor: pointer; }
     @media (max-width: 1100px) {
       .layout { grid-template-columns: 218px minmax(0, 1fr); }
-      .src { display: none; }
-      .src.is-open { display: block; position: fixed; z-index: 2; inset: 0 0 0 auto; width: min(340px, 88vw); box-shadow: -10px 0 30px #14202b26; }
-      #source-toggle { display: inline-block; }
+      .layout:has(.source-panel:not([hidden])) { grid-template-columns: 218px minmax(0, 1fr); }
+      .source-panel { position: fixed; inset: 0 0 0 auto; z-index: 2; width: min(420px, 92vw); box-shadow: -12px 0 28px #14202b25; }
+      .source-resize { display: none; }
     }
     @media (max-width: 680px) {
-      .layout { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+      .layout, .layout:has(.source-panel:not([hidden])) { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
       .side { padding: 8px 12px; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); }
       #reset { margin-left: auto; }
       .history { flex: 1 0 100%; }
       .history h2 { display: none; }
       #conversations { display: flex; overflow-x: auto; }
-      .history-item { width: auto; flex: none; max-width: 72vw; }
+      .history-row { flex: none; max-width: 72vw; }
+      .history-item { width: auto; }
       header { padding-inline: 12px; }
       #messages, .welcome, footer { padding-inline: 12px; }
       .message-body { padding: 12px; }
@@ -102,6 +142,7 @@
   <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <symbol id="icon-report" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
     <symbol id="icon-send" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5.5 20v-1a6.5 6.5 0 0 1 13 0v1"/></symbol>
   </svg>
   <div class="layout">
     <aside class="side" aria-label="Điều khiển cuộc trò chuyện">
@@ -116,17 +157,11 @@
     <main>
       <header>
         <div class="topic"><h1 id="conversation-title">Hỏi đáp báo cáo tài chính</h1><div class="scope">Tìm trong toàn bộ kho báo cáo</div></div>
-        <button class="outline" id="export" type="button" disabled>Xuất cuộc trò chuyện</button>
-        <button class="outline" id="source-toggle" type="button" aria-controls="sources" aria-expanded="false">Nguồn</button>
       </header>
       <div class="transcript">
         <section class="welcome">
-          <h2>Bạn muốn tìm hiểu điều gì?</h2>
-          <p>Nhập mã doanh nghiệp và kỳ báo cáo để tra cứu số liệu.</p>
-          <div class="suggestions">
-            <button class="outline suggestion" type="button">ROE của AAA năm 2023 là bao nhiêu?</button>
-            <button class="outline suggestion" type="button">So sánh doanh thu của AAA năm 2022 và 2023.</button>
-          </div>
+          <h2>VietFinDocAgent</h2>
+          <p>Hỏi đáp và phân tích báo cáo tài chính.</p>
         </section>
         <section id="messages" role="log" aria-label="Tin nhắn" hidden></section>
       </div>
@@ -139,12 +174,41 @@
         </form>
       </footer>
     </main>
-    <aside class="src" id="sources" aria-labelledby="sources-heading">
-      <h2 id="sources-heading">Nguồn trích dẫn</h2>
-      <button class="outline" id="close-sources" type="button" hidden>Đóng</button>
-      <div id="source-cards"><p class="source-empty">Nguồn sẽ xuất hiện cùng câu trả lời.</p></div>
+    <aside class="source-panel" id="source-panel" aria-labelledby="source-heading" hidden>
+      <div class="source-resize" id="source-resize" role="separator" tabindex="0" aria-orientation="vertical"
+           aria-label="Điều chỉnh độ rộng khung trích xuất" aria-controls="source-panel"
+           aria-valuemin="300" aria-valuenow="300"></div>
+      <header>
+        <h2 id="source-heading">Nội dung trích xuất</h2>
+        <div class="source-actions">
+          <button class="outline" id="source-mode" type="button" aria-label="Xem nội dung thô" title="Xem nội dung thô" hidden>Mã thô</button>
+          <button class="outline" id="close-source" type="button" aria-label="Đóng nội dung trích xuất" title="Đóng">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <p id="source-title"></p>
+      <p id="source-meta"></p>
+      <div id="source-preview" role="region" aria-label="Bảng trích xuất" tabindex="0" hidden></div>
+      <pre id="source-content" tabindex="0" aria-live="polite"></pre>
     </aside>
   </div>
+  <div popover id="conversation-menu" role="group" aria-label="Thao tác cuộc trò chuyện">
+    <button id="delete-conversation" type="button">Xóa</button>
+    <button id="rename-conversation" type="button">Đổi tên</button>
+  </div>
+  <dialog id="conversation-dialog" aria-labelledby="conversation-dialog-title">
+    <form id="conversation-settings">
+      <h2 id="conversation-dialog-title">Đổi tên cuộc trò chuyện</h2>
+      <label for="conversation-name">Tên cuộc trò chuyện</label>
+      <input id="conversation-name" type="text" required maxlength="200" autofocus>
+      <p id="conversation-error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button class="outline" id="cancel-conversation" type="button">Hủy</button>
+        <button class="primary" type="submit">Lưu</button>
+      </div>
+    </form>
+  </dialog>
   <script src="./assets/markdown-it.min.js"></script>
   <script>
 
@@ -152,22 +216,36 @@
     const question = document.querySelector("#question");
     const send = document.querySelector("#send");
     const reset = document.querySelector("#reset");
-    const exportButton = document.querySelector("#export");
     const messages = document.querySelector("#messages");
     const transcript = document.querySelector(".transcript");
     const welcome = document.querySelector(".welcome");
     const historyList = document.querySelector("#conversations");
     const storageStatus = document.querySelector("#storage-status");
     const title = document.querySelector("#conversation-title");
-    const sources = document.querySelector("#sources");
-    const cards = document.querySelector("#source-cards");
-    const sourceToggle = document.querySelector("#source-toggle");
-    const closeSources = document.querySelector("#close-sources");
-    const narrowScreen = matchMedia("(max-width: 1100px)");
+    const sourcePanel = document.querySelector("#source-panel");
+    const sourceTitle = document.querySelector("#source-title");
+    const sourceMeta = document.querySelector("#source-meta");
+    const sourceContent = document.querySelector("#source-content");
+    const sourcePreview = document.querySelector("#source-preview");
+    const sourceMode = document.querySelector("#source-mode");
+    const closeSource = document.querySelector("#close-source");
+    const sourceResize = document.querySelector("#source-resize");
+    const layout = document.querySelector(".layout");
+    const conversationDialog = document.querySelector("#conversation-dialog");
+    const conversationMenu = document.querySelector("#conversation-menu");
+    const conversationSettings = document.querySelector("#conversation-settings");
+    const conversationName = document.querySelector("#conversation-name");
+    const conversationError = document.querySelector("#conversation-error");
+    const deleteConversation = document.querySelector("#delete-conversation");
     const markdown = window.markdownit?.({ html: false, breaks: true }).disable("image");
     const storagePrefix = "finask.conversation.v1.";
     let current = null;
-    let sourceTrigger = null;
+    let editingConversation = null;
+    let menuConversation = null;
+    let menuTrigger = null;
+    let selectedSource = null;
+    let sourceRequest = null;
+    let sourceDrag = null;
 
     function element(tag, text, className) {
       const node = document.createElement(tag);
@@ -176,38 +254,123 @@
       return node;
     }
 
-    function setSourceDrawer(open, trigger = sourceToggle) {
-      const visible = open && narrowScreen.matches;
-      sources.classList.toggle("is-open", visible);
-      sourceToggle.setAttribute("aria-expanded", String(visible));
-      closeSources.hidden = !visible;
-      if (visible) {
-        sourceTrigger = trigger;
-        closeSources.focus();
-      } else if (sourceTrigger) {
-        sourceTrigger.focus();
-        sourceTrigger = null;
+    function hideSource(restoreFocus = false) {
+      sourceRequest?.abort();
+      sourceRequest = null;
+      selectedSource?.setAttribute("aria-expanded", "false");
+      sourcePanel.hidden = true;
+      stopSourceResize();
+      if (restoreFocus) selectedSource?.focus();
+      selectedSource = null;
+    }
+
+    function updateSourceResize() {
+      if (sourcePanel.hidden || !sourceResize.getClientRects().length) return;
+      const maximum = layout.clientWidth - document.querySelector(".side").offsetWidth - 320;
+      sourceResize.setAttribute("aria-valuemax", String(maximum));
+      sourceResize.setAttribute("aria-valuenow", String(Math.round(sourcePanel.getBoundingClientRect().width)));
+    }
+
+    function resizeSource(width) {
+      layout.style.setProperty("--source-width", Math.round(width) + "px");
+      updateSourceResize();
+      layout.style.setProperty("--source-width", sourceResize.getAttribute("aria-valuenow") + "px");
+    }
+
+    function stopSourceResize() {
+      sourceDrag = null;
+      document.body.classList.remove("resizing-source");
+    }
+
+    function setTablePreview(visible) {
+      sourcePreview.hidden = !visible;
+      sourceContent.hidden = visible;
+      const label = visible ? "Xem nội dung thô" : "Xem bảng";
+      sourceMode.textContent = visible ? "Mã thô" : "Bảng";
+      sourceMode.title = label;
+      sourceMode.setAttribute("aria-label", label);
+    }
+
+    function renderSourceText(text) {
+      sourceContent.textContent = text;
+      sourcePreview.replaceChildren();
+      if (/<table(?:\s|>)/i.test(text)) {
+        const template = document.createElement("template");
+        template.innerHTML = text;
+        for (const original of template.content.querySelectorAll("table")) {
+          if (!original.rows.length) continue;
+          // Rebuild the table from cells and plain text. Source markup remains inert.
+          const table = document.createElement("table");
+          for (const originalRow of original.rows) {
+            const row = table.insertRow();
+            for (const originalCell of originalRow.cells) {
+              const cell = element(originalCell.localName, originalCell.textContent);
+              cell.colSpan = originalCell.colSpan;
+              cell.rowSpan = originalCell.rowSpan;
+              row.append(cell);
+            }
+          }
+          sourcePreview.append(table);
+        }
+      }
+      const hasTable = sourcePreview.childElementCount > 0;
+      sourceMode.hidden = !hasTable;
+      setTablePreview(hasTable);
+      sourceContent.scrollTop = sourcePreview.scrollTop = sourcePreview.scrollLeft = 0;
+    }
+
+    async function showSource(trigger, citation, name, metadata) {
+      hideSource();
+      selectedSource = trigger;
+      trigger.setAttribute("aria-expanded", "true");
+      sourceTitle.textContent = name;
+      sourceMeta.textContent = metadata;
+      renderSourceText("Đang tải đoạn trích…");
+      sourcePanel.hidden = false;
+      updateSourceResize();
+      closeSource.focus();
+      if (typeof citation.text === "string" && citation.text.trim()) {
+        renderSourceText(citation.text);
+        return;
+      }
+      const id = citation.evidence_id;
+      if (typeof id !== "string" || !/^[a-f0-9]{64}$/.test(id)) {
+        sourceContent.textContent = "Nguồn này chưa có nội dung trích xuất.";
+        return;
+      }
+      const request = new AbortController();
+      sourceRequest = request;
+      try {
+        const response = await fetch("./sources/" + id, { signal: request.signal });
+        if (!response.ok) throw new Error(String(response.status));
+        const data = await response.json();
+        if (sourceRequest === request) renderSourceText(data.text || "Đoạn trích không có nội dung.");
+      } catch {
+        if (sourceRequest === request) sourceContent.textContent = "Không thể tải nội dung đoạn trích.";
+      } finally {
+        if (sourceRequest === request) sourceRequest = null;
       }
     }
 
-    function showSources(citations) {
-      cards.replaceChildren();
-      if (!citations.length) {
-        cards.append(element("p", "Chưa có nguồn trích dẫn cho câu trả lời này.", "source-empty"));
-        return;
-      }
+    function createSourceList(citations) {
+      const list = element("ol", "", "source-list");
       citations.forEach((citation, index) => {
-        const card = element("div", "", "source-card");
-        const heading = element("div", "", "source-heading");
+        const card = element("li", "", "source-card");
+        const heading = element("button", "", "source-heading");
+        heading.type = "button";
+        heading.setAttribute("aria-controls", "source-panel");
+        heading.setAttribute("aria-expanded", "false");
         const source = String(citation.source || citation.document_id || citation.evidence_id || "Báo cáo tài chính");
         const name = source.split(/[\\/]/).filter(Boolean).at(-1) || source;
         heading.append(element("strong", "[" + (index + 1) + "] " + name));
         const start = citation.page_start ?? citation.page ?? citation.page_number;
         const end = citation.page_end;
         const page = start == null ? "" : "Trang " + start + (end != null && end !== start ? "–" + end : "");
-        heading.append(element("div", [citation.report_type, citation.reporting_period, citation.report_year, page].filter(Boolean).join(" · ")));
+        const metadata = [citation.report_type, citation.reporting_period, citation.report_year, page].filter(Boolean).join(" · ");
+        heading.append(element("span", metadata));
+        heading.firstChild.style.display = "block";
+        heading.addEventListener("click", () => showSource(heading, citation, name, metadata));
         card.append(heading);
-        if (typeof citation.text === "string" && citation.text.trim()) card.append(element("p", citation.text));
         const url = [citation.url, source].find(value => typeof value === "string" && /^https?:\/\//i.test(value));
         if (url) {
           const link = element("a", "Mở trang gốc →");
@@ -216,8 +379,9 @@
           link.rel = "noopener noreferrer";
           card.append(link);
         }
-        cards.append(card);
+        list.append(card);
       });
+      return list;
     }
 
     function validCitations(citations) {
@@ -231,20 +395,23 @@
       storageStatus.hidden = !message;
     }
 
-    function saveConversation(conversation) {
+    function saveConversation(conversation, nextTitle = conversation.title) {
       try {
         localStorage.setItem(storagePrefix + conversation.id, JSON.stringify({
-          title: conversation.title,
+          title: nextTitle,
           turns: conversation.turns,
           updatedAt: Date.now(),
         }));
         storageWarning("");
+        return true;
       } catch {
-        storageWarning("Không thể lưu vào trình duyệt. Bạn có thể xuất cuộc trò chuyện để giữ lại.");
+        storageWarning("Không thể lưu cuộc trò chuyện vào trình duyệt.");
+        return false;
       }
     }
 
     function selectConversation(conversation) {
+      hideSource();
       if (current) {
         current.content.append(...messages.childNodes);
         current.button.removeAttribute("aria-current");
@@ -254,7 +421,6 @@
       welcome.hidden = !!current;
       question.value = "";
       title.textContent = current?.title || "Hỏi đáp báo cáo tài chính";
-      exportButton.disabled = !current;
       if (current) {
         current.button.setAttribute("aria-current", "true");
         if (current.content) {
@@ -267,20 +433,46 @@
           }
         }
       }
-      showSources(current?.citations || []);
       transcript.scrollTop = transcript.scrollHeight;
     }
 
     function registerConversation(id, text, turns = []) {
+      const row = element("div", "", "history-row");
       const button = element("button", "", "history-item");
       button.type = "button";
       button.title = text;
       button.append(element("span", text));
-      const conversation = { id, title: text, button, content: null, citations: turns.at(-1)?.citations || [], turns };
+      const menu = element("button", "⋮", "history-menu");
+      menu.type = "button";
+      menu.setAttribute("aria-label", "Quản lý: " + text);
+      menu.setAttribute("aria-controls", "conversation-menu");
+      menu.setAttribute("aria-expanded", "false");
+      const conversation = { id, title: text, row, button, content: null, turns };
       button.addEventListener("click", () => {
         if (current !== conversation) selectConversation(conversation);
       });
-      historyList.prepend(button);
+      menu.addEventListener("click", () => {
+        if (menuTrigger === menu && conversationMenu.matches(":popover-open")) {
+          conversationMenu.hidePopover();
+          return;
+        }
+        menuTrigger?.setAttribute("aria-expanded", "false");
+        menuTrigger = menu;
+        menuConversation = conversation;
+        conversationMenu.showPopover({ source: menu });
+        menu.setAttribute("aria-expanded", "true");
+        const position = menu.getBoundingClientRect();
+        const gap = 4;
+        const top = position.bottom + gap + conversationMenu.offsetHeight <= innerHeight
+          ? position.bottom + gap
+          : Math.max(gap, position.top - gap - conversationMenu.offsetHeight);
+        const left = Math.max(gap, Math.min(position.right, innerWidth - gap) - conversationMenu.offsetWidth);
+        conversationMenu.style.top = top + "px";
+        conversationMenu.style.left = left + "px";
+        deleteConversation.focus({ preventScroll: true });
+      });
+      row.append(button, menu);
+      historyList.prepend(row);
       return conversation;
     }
 
@@ -314,6 +506,18 @@
       const body = element("div", "", "message-body");
       body.append(element("p", text));
       article.append(body);
+      if (user) {
+        const avatar = element("span", "", "avatar user-avatar");
+        const namespace = "http://www.w3.org/2000/svg";
+        const icon = document.createElementNS(namespace, "svg");
+        const shape = document.createElementNS(namespace, "use");
+        icon.setAttribute("class", "icon");
+        icon.setAttribute("aria-hidden", "true");
+        shape.setAttribute("href", "#icon-user");
+        icon.append(shape);
+        avatar.append(icon);
+        article.append(avatar);
+      }
       messages.append(article);
       transcript.scrollTop = transcript.scrollHeight;
       return body;
@@ -329,47 +533,101 @@
         body.firstChild.textContent = answer;
       }
       if (citations.length) {
-        const button = element("button", "Xem nguồn (" + citations.length + ")", "outline view-sources");
-        button.type = "button";
-        button.addEventListener("click", () => {
-          current.citations = citations;
-          showSources(citations);
-          setSourceDrawer(true, button);
-        });
-        body.append(button);
+        const details = element("details", "", "view-sources");
+        const summary = element("summary", "Xem ngu\u1ed3n (" + citations.length + ")", "outline");
+        details.append(summary, createSourceList(citations));
+        body.append(details);
       }
     }
 
     function setBusy(busy) {
       send.disabled = reset.disabled = busy;
-      exportButton.disabled = busy || !current;
-      for (const button of historyList.children) button.disabled = busy;
+      for (const button of historyList.querySelectorAll("button")) button.disabled = busy;
     }
 
-    for (const option of document.querySelectorAll(".suggestion")) {
-      option.addEventListener("click", () => {
-        question.value = option.textContent.trim();
-        question.focus();
-      });
-    }
     reset.addEventListener("click", () => {
       selectConversation(null);
       question.focus();
     });
-    sourceToggle.addEventListener("click", () => setSourceDrawer(!sources.classList.contains("is-open")));
-    closeSources.addEventListener("click", () => setSourceDrawer(false));
-    narrowScreen.addEventListener("change", () => setSourceDrawer(false));
-    document.addEventListener("keydown", event => {
-      if (event.key === "Escape" && sources.classList.contains("is-open")) setSourceDrawer(false);
+    document.querySelector("#cancel-conversation").addEventListener("click", () => conversationDialog.close());
+    conversationMenu.addEventListener("toggle", () => {
+      if (!conversationMenu.matches(":popover-open")) {
+        menuTrigger?.setAttribute("aria-expanded", "false");
+        menuTrigger = null;
+        menuConversation = null;
+      }
     });
-    exportButton.addEventListener("click", () => {
-      const text = current.turns.map(turn => "Bạn: " + turn.question + "\n\nFinAsk: " + turn.answer).join("\n\n");
-      const url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-      const link = element("a");
-      link.href = url;
-      link.download = "finask-cuoc-tro-chuyen.txt";
-      link.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    document.querySelector("#rename-conversation").addEventListener("click", () => {
+      if (!menuConversation) return;
+      editingConversation = menuConversation;
+      conversationMenu.hidePopover();
+      conversationName.value = editingConversation.title;
+      conversationError.hidden = true;
+      conversationDialog.showModal();
+      conversationName.select();
+    });
+    conversationDialog.addEventListener("close", () => {
+      editingConversation?.row.querySelector(".history-menu").focus();
+      editingConversation = null;
+    });
+    conversationSettings.addEventListener("submit", event => {
+      event.preventDefault();
+      const conversation = editingConversation;
+      const name = conversationName.value.trim();
+      if (!conversation) return;
+      if (!name || name.length > 200) {
+        conversationError.textContent = "Hãy nhập tên có từ 1 đến 200 ký tự.";
+        conversationError.hidden = false;
+        return;
+      }
+      if (!saveConversation(conversation, name)) {
+        conversationError.textContent = "Không thể lưu tên mới.";
+        conversationError.hidden = false;
+        return;
+      }
+      conversation.title = name;
+      conversation.button.title = name;
+      conversation.button.firstChild.textContent = name;
+      conversation.row.querySelector(".history-menu").setAttribute("aria-label", "Quản lý: " + name);
+      if (current === conversation) title.textContent = name;
+      historyList.prepend(conversation.row);
+      conversationDialog.close();
+    });
+    deleteConversation.addEventListener("click", () => {
+      const conversation = menuConversation;
+      if (!conversation) return;
+      conversationMenu.hidePopover();
+      if (!window.confirm("Xóa cuộc trò chuyện “" + conversation.title + "”?")) return;
+      try {
+        localStorage.removeItem(storagePrefix + conversation.id);
+      } catch {
+        storageWarning("Không thể xóa cuộc trò chuyện đã lưu.");
+        return;
+      }
+      if (current === conversation) selectConversation(null);
+      conversation.row.remove();
+      reset.focus();
+    });
+    closeSource.addEventListener("click", () => hideSource(true));
+    sourceResize.addEventListener("pointerdown", event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      sourceDrag = { id: event.pointerId, x: event.clientX, width: sourcePanel.getBoundingClientRect().width };
+      sourceResize.setPointerCapture(event.pointerId);
+      document.body.classList.add("resizing-source");
+    });
+    sourceResize.addEventListener("pointermove", event => {
+      if (sourceDrag?.id === event.pointerId) resizeSource(sourceDrag.width + sourceDrag.x - event.clientX);
+    });
+    sourceResize.addEventListener("lostpointercapture", stopSourceResize);
+    sourceResize.addEventListener("keydown", event => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      resizeSource(sourcePanel.getBoundingClientRect().width + (event.key === "ArrowLeft" ? 24 : -24));
+    });
+    window.addEventListener("resize", updateSourceResize);
+    sourceMode.addEventListener("click", () => setTablePreview(sourcePreview.hidden));
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !sourcePanel.hidden) hideSource(true);
     });
     question.addEventListener("keydown", event => {
       if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -407,9 +665,7 @@
         const answerText = (typeof answer === "string" && answer.trim()) || approved || "Chưa có câu trả lời đã xác minh cho câu hỏi này.";
         const turn = { question: text, answer: answerText, citations: validCitations(citations) };
         renderAnswer(pending, turn);
-        current.citations = turn.citations;
         current.turns.push(turn);
-        showSources(turn.citations);
       } catch (error) {
         const feedback = "Không thể lấy câu trả lời. " + error.message;
         pending.firstChild.textContent = feedback;
@@ -417,7 +673,7 @@
         if (!question.value) question.value = text;
       } finally {
         saveConversation(current);
-        historyList.prepend(current.button);
+        historyList.prepend(current.row);
         setBusy(false);
         transcript.scrollTop = transcript.scrollHeight;
       }

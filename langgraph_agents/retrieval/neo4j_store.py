@@ -119,3 +119,19 @@ def query_entity_chunks(
             company_code, company_name, report_year, reporting_period, report_type, required_chunk_type
         )
     )
+
+
+def query_chunk_text(evidence_id: str) -> str | None:
+    """Read the extracted content of a single evidence chunk."""
+
+    driver, database = get_driver()
+    try:
+        with driver.session(database=database) as session:
+            record = session.run(
+                "MATCH (chunk:Chunk {node_id: $evidence_id}) "
+                "RETURN chunk.text AS text LIMIT 1",
+                evidence_id=evidence_id,
+            ).single()
+    except Exception as error:
+        raise RetrievalError("Không thể đọc nội dung nguồn từ Neo4j.") from error
+    return record["text"] if record is not None else None
