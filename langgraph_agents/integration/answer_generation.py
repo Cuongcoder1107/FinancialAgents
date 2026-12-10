@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 import re
+from decimal import Decimal
 from typing import Any
 
 from langchain_core.language_models.chat_models import BaseChatModel
@@ -36,6 +37,34 @@ def _formatted_calculation_result(calculation: dict[str, Any] | None) -> str | N
     if unit == "lần":
         return f"{value:.4f} lần"
     return f"{value:.4f} {unit}".strip()
+
+
+def _format_operand(value: str | int | float) -> str:
+    whole, _, fraction = format(Decimal(str(value)), ",f").partition(".")
+    fraction = fraction.rstrip("0")
+    return whole.replace(",", ".") + (f",{fraction}" if fraction else "")
+
+
+def calculation_details(formula_plan: dict[str, Any], result: dict[str, Any]) -> str:
+    """Display recorded inputs and substitute normalized values in the registered formula."""
+    values = result.get("operand_values") or {}
+    units = result.get("operand_units") or {}
+    inputs = result.get("calculator_inputs") or {}
+    lines = []
+    for operand in formula_plan.get("operands", []):
+        name = operand["name"]
+        if name in values:
+            label = operand["description"].split(";")[0].split(". ")[0].rstrip(".")
+            amount = f"{_format_operand(values[name])} {units.get(name) or ''}".strip()
+            lines.append(f"- {label}: **{amount}**")
+    formula = formula_plan.get("formula")
+    if formula and inputs:
+        names = re.findall(r"[a-zA-Z_]\w*", formula)
+        if set(names) <= inputs.keys():
+            expression = re.sub(r"[a-zA-Z_]\w*", lambda match: _format_operand(inputs[match[0]]), formula)
+            expression = expression.replace("/", "÷").replace("*", "×")
+            lines.append(f"- Thay số theo đơn vị cơ sở: {expression} = **{_formatted_calculation_result(result)}**.")
+    return "\n".join(lines)
 
 
 ANSWER_GENERATION_PROMPT = """
@@ -378,6 +407,9 @@ def generate_answer(state: dict[str, Any], *, llm: BaseChatModel) -> dict[str, A
                     citation["evidence_id"] for citation in solving_result.get("citations", [])
                 ],
             }
+            details = calculation_details(item["entity_plan"].get("formula_plan") or {}, solving_result)
+            if details:
+                result["answer"] += f"\n\n**Cách tính**\n\n{details}"
         else:
             result = _invoke_answer(llm, payload)
         chunks_by_id = {chunk["chunk_id"]: chunk for chunk in chunks}

@@ -19,6 +19,7 @@ if str(PROJECT_DIR) not in sys.path:
 
 from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 from langgraph_agents.expansion.graph import build_expansion_graph  # noqa: E402
@@ -48,6 +49,7 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name
 LOGGER = logging.getLogger(__name__)
 
 app = FastAPI(title="Financial report agents (LangGraph)", version="0.1.0")
+app.mount("/assets/fonts", StaticFiles(directory=Path(__file__).with_name("assets") / "fonts"), name="chatbot_fonts")
 
 
 @app.get("/", response_class=FileResponse, include_in_schema=False)

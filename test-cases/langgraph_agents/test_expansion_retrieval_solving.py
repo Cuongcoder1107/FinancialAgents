@@ -172,6 +172,7 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
             "metric": "roe",
             "display_name": "ROE",
             "tool_name": "calculate_roe",
+            "formula": "net_income / ((beginning_equity + ending_equity) / 2) * 100",
             "result_unit": "%",
             "operands": [
                 {"name": "net_income", "description": "lợi nhuận sau thuế", "search_terms": ["lợi nhuận sau thuế"]},
@@ -276,8 +277,10 @@ class ExpansionRetrievalSolvingTests(unittest.TestCase):
         self.assertEqual(len(solving_graph.calls), 1)
         self.assertEqual(solving_graph.calls[0]["entity_plan"]["formula_plan"], formula_plan)
         self.assertEqual(solving_graph.calls[0]["retrieval_result"]["entity_index"], 0)
-        self.assertEqual(result["answers"], ["ROE của AAA năm 2024 là **10.00%**."])
-        self.assertEqual(result["answer"], "ROE của AAA năm 2024 là **10.00%**.")
+        self.assertEqual(result["answers"], [result["answer"]])
+        self.assertTrue(result["answer"].startswith("ROE của AAA năm 2024 là **10.00%**."))
+        self.assertIn("vốn chủ sở hữu đầu kỳ: **80 VND**", result["answer"])
+        self.assertIn("10 ÷ ((80 + 120) ÷ 2) × 100 = **10.00%**", result["answer"])
         self.assertEqual(result["final_answer_review_status"], "approved")
         self.assertEqual(
             {citation["evidence_id"] for citation in result["citations"]},

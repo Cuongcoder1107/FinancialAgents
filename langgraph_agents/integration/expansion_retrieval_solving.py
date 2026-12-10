@@ -20,6 +20,7 @@ from langgraph_agents.integration.expansion_retrieval import (
 from langgraph_agents.expansion.validators import QueryExpansionError
 from langgraph_agents.integration.answer_generation import (
     aggregate_entity_answers,
+    calculation_details,
     generate_answer,
 )
 from langgraph_agents.reviewer.graph import review_entity as review_one_entity
@@ -399,16 +400,32 @@ def aggregate_reviewed_answers(
     queue_by_index = {item["entity_index"]: item for item in state.get("queue") or []}
     approved_answers = []
     unresolved_entities = []
+    details = []
+    solvings = state.get("solvings") or []
+    solving_by_index = {result["entity_index"]: result for result in solvings}
     for entity_index in sorted(latest_reviews):
         review = latest_reviews[entity_index]
         item = queue_by_index[entity_index]
         if review["decision"] == "approved":
             approved_answer = review["approved_answer"]
+            answer_text = approved_answer["answer"]
+            calculation = solving_by_index.get(entity_index, {})
+            if calculation.get("status") == "calculated":
+                formula_plan = item["entity_plan"].get("formula_plan") or {}
+                inputs = calculation_details(formula_plan, calculation)
+                if inputs:
+                    entity = item["entity"]
+                    scope = " ".join(str(value) for value in (
+                        calculation["metric"], entity.get("company_code") or entity.get("company_name"),
+                        entity.get("reporting_period"), entity.get("report_year"),
+                    ) if value)
+                    details.append(f"**{scope}**\n\n{inputs}")
+                    answer_text = answer_text.split("\n\n**Cách tính**", 1)[0]
             approved_answers.append(
                 {
                     "entity_index": entity_index,
                     "entity": item["entity"],
-                    "answer": approved_answer["answer"],
+                    "answer": answer_text,
                     "citations": approved_answer["citations"],
                 }
             )
@@ -423,18 +440,20 @@ def aggregate_reviewed_answers(
             )
 
     comparison = None if unresolved_entities else _annual_calculation_comparison(
-        state["question"], approved_answers, state.get("solvings") or [],
+        state["question"], approved_answers, solvings,
     )
-    if comparison is not None:
-        record_agent_event("answer_aggregation", "aggregate_answers", "output", {"answer": comparison})
-        return {"aggregate_answer": comparison}
-
-    answer = aggregate_entity_answers(
-        question=state["question"],
-        entity_answers=approved_answers,
-        unresolved_entities=unresolved_entities,
-        llm=aggregate_llm,
-    )
+    answer = comparison
+    if answer is None:
+        answer = aggregate_entity_answers(
+            question=state["question"],
+            entity_answers=approved_answers,
+            unresolved_entities=unresolved_entities,
+            llm=aggregate_llm,
+        )
+    if details:
+        answer += "\n\n**Cách tính**\n\n" + "\n\n".join(details)
+    if comparison is not None or details:
+        record_agent_event("answer_aggregation", "aggregate_answers", "output", {"answer": answer})
     return {"aggregate_answer": answer}
 
 
