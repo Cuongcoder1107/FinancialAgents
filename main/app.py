@@ -8,16 +8,20 @@ Open http://127.0.0.1:8000 for the chatbot or /docs for the API.
 from __future__ import annotations
 
 import logging
+import os
+import re
 import sys
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 if str(PROJECT_DIR) not in sys.path:
     sys.path.insert(0, str(PROJECT_DIR))
 
-from fastapi import FastAPI, HTTPException, Path as PathParameter  # noqa: E402
+import requests  # noqa: E402
+from fastapi import FastAPI, File, HTTPException, Path as PathParameter, Response, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
@@ -39,6 +43,7 @@ from langgraph_agents.retrieval.errors import RetrievalError  # noqa: E402
 from langgraph_agents.retrieval.graph import build_retrieval_graph  # noqa: E402
 from langgraph_agents.retrieval.neo4j_store import close_driver, query_chunk_text  # noqa: E402
 from langgraph_agents.shared.chat_model import ChatModelConfigError  # noqa: E402
+from langgraph_agents.shared.config import load_dotenv  # noqa: E402
 from langgraph_agents.solving.graph import build_solving_graph  # noqa: E402
 from langgraph_agents.solving.run_log import solving_log_session  # noqa: E402
 from langgraph_agents.solving.validators import SolvingError  # noqa: E402
@@ -291,6 +296,136 @@ class ReviewPipelineRequest(PipelineRequest):
 class ClearMySQLRecordsRequest(BaseModel):
     confirm: bool = Field(
         description="Must be true to permanently delete all application records in MySQL."
+    )
+
+
+def format_ocr_pages(pages: Any) -> str:
+    """Join Mistral OCR pages using the extraction file's page markers."""
+
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("Mistral OCR response contains no pages.")
+
+    ordered_pages: list[tuple[int, str]] = []
+    for page in pages:
+        if not isinstance(page, dict):
+            raise ValueError("Mistral OCR returned an invalid page.")
+        page_index = page.get("index")
+        markdown = page.get("markdown")
+        if type(page_index) is not int or page_index < 0 or not isinstance(markdown, str):
+            raise ValueError("Mistral OCR returned an invalid page index or content.")
+        tables = {}
+        for table in page.get("tables") or []:
+            table_id = table.get("id")
+            content = table.get("content")
+            if not isinstance(table_id, str) or not isinstance(content, str):
+                raise ValueError("Mistral OCR returned an invalid HTML table.")
+            tables[table_id] = content
+
+        def replace_reference(match: re.Match[str]) -> str:
+            return tables.pop(match[1], match[0])
+
+        text = re.sub(r"!?\[[^\]\n]*\]\((tbl-[^\s()]+)\)", replace_reference, markdown).strip()
+        for table in tables.values():
+            if table not in text:
+                text = f"{text}\n\n{table}" if text else table
+        text = re.sub(
+            r"<table\b.*?</table>",
+            lambda match: " ".join(line.strip() for line in match[0].splitlines()),
+            text,
+            flags=re.IGNORECASE | re.DOTALL,
+        )
+        ordered_pages.append((page_index, text))
+
+    ordered_pages.sort(key=lambda page: page[0])
+    return "\n\n".join(
+        f"===== PAGE {page_index + 1} =====\n{markdown}"
+        for page_index, markdown in ordered_pages
+    ) + "\n"
+
+
+@app.post("/documents/ocr", response_class=Response)
+def extract_pdf(file: UploadFile = File(...)) -> Response:
+    """Return only extracted PDF text, preserving HTML tables and page boundaries."""
+
+    filename = file.filename or ""
+    if not filename.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Vui lòng tải lên tệp PDF.")
+
+    pdf_content = file.file.read()
+    if not pdf_content.startswith(b"%PDF-"):
+        raise HTTPException(status_code=400, detail="Tệp tải lên không phải PDF hợp lệ.")
+
+    load_dotenv()
+    api_key = os.getenv("OCR_API_KEY", "").strip()
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Chưa cấu hình OCR_API_KEY.")
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+    mistral_file_id: str | None = None
+    try:
+        upload_response = requests.post(
+            "https://api.mistral.ai/v1/files",
+            headers=headers,
+            data={"purpose": "ocr"},
+            files={"file": (Path(filename).name, pdf_content, "application/pdf")},
+            timeout=120,
+        )
+        upload_response.raise_for_status()
+        upload_payload = upload_response.json()
+        mistral_file_id = upload_payload.get("id")
+        if not isinstance(mistral_file_id, str) or not mistral_file_id:
+            raise ValueError("Mistral Files API returned no file id.")
+
+        ocr_response = requests.post(
+            "https://api.mistral.ai/v1/ocr",
+            headers={**headers, "Content-Type": "application/json"},
+            json={
+                "model": "mistral-ocr-latest",
+                "document": {"type": "file", "file_id": mistral_file_id},
+                "table_format": "html",
+                "include_image_base64": False,
+            },
+            timeout=180,
+        )
+        ocr_response.raise_for_status()
+        extracted_text = format_ocr_pages(ocr_response.json().get("pages"))
+    except requests.HTTPError as error:
+        status_code = error.response.status_code if error.response is not None else "unknown"
+        LOGGER.warning("Mistral OCR returned HTTP %s.", status_code, exc_info=True)
+        raise HTTPException(
+            status_code=502,
+            detail=f"Mistral OCR trả về lỗi HTTP {status_code}.",
+        ) from error
+    except requests.RequestException as error:
+        LOGGER.exception("Mistral OCR request failed.")
+        raise HTTPException(status_code=502, detail="Không thể kết nối Mistral OCR.") from error
+    except (ValueError, AttributeError) as error:
+        LOGGER.exception("Mistral OCR returned an invalid response.")
+        raise HTTPException(
+            status_code=502,
+            detail="Mistral OCR trả về dữ liệu không hợp lệ.",
+        ) from error
+    finally:
+        if mistral_file_id:
+            try:
+                delete_response = requests.delete(
+                    f"https://api.mistral.ai/v1/files/{mistral_file_id}",
+                    headers=headers,
+                    timeout=30,
+                )
+                delete_response.raise_for_status()
+            except requests.RequestException:
+                LOGGER.warning(
+                    "Could not delete temporary Mistral file %s.",
+                    mistral_file_id,
+                    exc_info=True,
+                )
+
+    download_name = quote(f"{Path(filename).stem}_extracted.txt", safe="")
+    return Response(
+        content=extracted_text,
+        media_type="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename*=UTF-8''{download_name}"},
     )
 
 
